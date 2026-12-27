@@ -65,6 +65,23 @@
           <input type="search" id="search" placeholder="mesto, krajina…" autocomplete="off">
         </label>
 
+        <label class="control">Verdikt
+          <select id="verdict">
+            <option value="any">všetky</option>
+            <option value="buy">kúpiť teraz</option>
+            <option value="watch">sledovať</option>
+            <option value="wait">počkať</option>
+          </select>
+        </label>
+
+        <label class="control">Aerolinka
+          <select id="airline"><option value="any">všetky</option></select>
+        </label>
+
+        <label class="control">Aliancia
+          <select id="alliance"><option value="any">všetky</option></select>
+        </label>
+
         <label class="control">Prestupy
           <select id="stops">
             <option value="any">akékoľvek</option>
@@ -150,26 +167,27 @@
       <div class="how">
         <div class="how-card">
           <h3>Deals radar 3× denne</h3>
-          <p>Ráno, na obed a večer stiahne Google Flights Deals pre letiská <code>VIE, BUD, PRG, KSC</code>. Filtruje business lety 5–16 nocí, max 1 prestup, zľava aspoň 25 % a cena do 4 000 €.</p>
+          <p>Ráno <code>VIE</code>, na obed <code>BUD</code>, večer <code>PRG</code> – pri tesnom rozpočte sa letiská striedajú v slotoch, pri väčšom rozpočte bežia všetky každý beh. Filtruje business lety 5–16 nocí, max 1 prestup, zľava ≥ 25 %, cena do 4 000 €.</p>
         </div>
         <div class="how-card">
-          <h3>Typ lietadla a úseky</h3>
-          <p>K novej ponuke scraper doplní detail letu – lietadlo na každom úseku, časy, prestupy a trvanie. V modále „Detaily letu“ vidíš celú cestu v business triede.</p>
+          <h3>Detaily letu + verdikt</h3>
+          <p>Ku každej ponuke scraper doplní lietadlo na úsekoch, časy a prestupy. Verdikt <b>kúpiť teraz / sledovať / počkať</b> porovnáva cenu s bežnou cenou (Google), spodnou hranicou bežného rozpätia a vlastným mediánom trasy.</p>
         </div>
         <div class="how-card">
-          <h3>Skóre 0–100</h3>
-          <p><b>55 %</b> zľava voči bežnej cene, <b>20 %</b> kvalita letu (priamy let, trvanie), <b>25 %</b> cena voči vlastnej histórii trasy. Nad 55 bodov ide ponuka do prehľadu.</p>
+          <h3>Flexibilné dátumy a trvanie</h3>
+          <p>Deals hľadajú v okne 180 dní s pobytom 5–16 nocí. Watchlist každý týždeň posúva mesiac aj dĺžku pobytu (min–max) a ukladá ceny do cenovej mriežky – vidíš najlacnejšie dátumy, aké sme zatiaľ našli.</p>
         </div>
         <div class="how-card">
-          <h3>Email bez spamu</h3>
-          <p>Keď sa nájde nová ponuka nad prahom, príde jeden digest. Rovnaká ponuka sa neposiela dvakrát a trasa má 7-dňový cooldown, pokiaľ cena neklesne aspoň o 15 %.</p>
+          <h3>Email / Telegram bez spamu</h3>
+          <p>Nová ponuka nad prahom = jeden digest (prípadne aj Telegram push). Rovnaká ponuka sa neposiela dvakrát a trasa má 7-dňový cooldown, pokiaľ cena neklesne aspoň o 15 %.</p>
         </div>
       </div>
-      <p class="note">Ceny sú orientačné snapshoty z Google Flights v čase behu, nie rezervácia. Typ lietadla je z itinerára Google Flights a môže sa zmeniť pri zmene letového poriadku. Pred kúpou skontroluj podmienky business triedy (batožina, zmeny, prestupy) priamo u leteckej spoločnosti.</p>
+      <p class="note">Ceny sú orientačné snapshoty z Google Flights v čase behu, nie rezervácia. Typ lietadla je z itinerára Google Flights a môže sa zmeniť pri zmene letového poriadku. Rozpočet SerpApi je tvrdý strop <code>monthly_requests: 220</code> z 250 free vyhľadávaní – scraper nikdy nepošle viac.</p>
     </section>
 
     <footer class="site-footer">
       <span>Letenky · osobný radar na business deals</span>
+      <span id="usage-line"></span>
       <span>Dáta: Google Flights cez SerpApi · <a href="https://github.com/renchomova/letenky" target="_blank" rel="noopener">GitHub</a></span>
     </footer>
   </main>

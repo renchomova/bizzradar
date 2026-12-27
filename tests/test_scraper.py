@@ -165,11 +165,25 @@ class HistoryTests(unittest.TestCase):
 
 
 class WatchDatesTests(unittest.TestCase):
-    def test_sample_dates_second_wednesday(self):
+    def test_sample_dates_properties(self):
         route = {"months_ahead": [2, 4], "weekday": 2, "trip_nights": [10, 14]}
         picks = scraper.sample_dates(route, date(2026, 12, 27))
-        self.assertEqual(picks[0], ("2027-02-10", "2027-02-22"))
-        self.assertEqual(picks[1], ("2027-04-14", "2027-04-26"))
+        self.assertEqual(len(picks), 2)
+        for dep, ret in picks:
+            d = date.fromisoformat(dep)
+            self.assertEqual(d.weekday(), 2)  # streda
+            self.assertGreater(d, date(2027, 1, 10))
+            nights = (date.fromisoformat(ret) - d).days
+            self.assertGreaterEqual(nights, 10)
+            self.assertLessEqual(nights, 14)
+
+    def test_sample_dates_rotate_across_weeks(self):
+        route = {"months_ahead": [2, 4], "weekday": 2, "trip_nights": [10, 14]}
+        seen = set()
+        for day in (4, 11, 18, 25):
+            picks = scraper.sample_dates(route, date(2027, 1, day))
+            seen.update(p[0] for p in picks)
+        self.assertGreaterEqual(len(seen), 3)  # v priebehu 4 týždňov aspoň 3 rôzne dátumy
 
     def test_skips_too_soon(self):
         route = {"months_ahead": [0], "weekday": 2, "trip_nights": [7, 7]}
@@ -352,18 +366,25 @@ class DetailTests(unittest.TestCase):
 
 
 class PlannerTests(unittest.TestCase):
-    def test_free_budget_rotates_origins(self):
+    def test_free_budget_rotates_by_slot(self):
         cfg = test_cfg()
-        cfg["budget"]["monthly_requests"] = 230
-        today = date(2027, 1, 1)
+        cfg["budget"]["monthly_requests"] = 150  # tesný rozpočet → 1 letisko na beh
+        today = date(2027, 1, 4)
         state = {}
-        seen = set()
-        for _ in range(4):
-            picked = scraper.plan_deal_origins(cfg, state, today)
-            self.assertGreaterEqual(len(picked), 1)
-            self.assertLess(len(picked), 4)
-            seen.update(picked)
-        self.assertEqual(seen, set(cfg["deals"]["origins"]))
+        got = {}
+        for hour in (6, 12, 18):
+            now = datetime(2027, 1, 4, hour, 30, tzinfo=timezone.utc)
+            got[hour] = scraper.plan_deal_origins(cfg, state, today, now=now)
+        self.assertEqual(got[6], ["VIE"])
+        self.assertEqual(got[12], ["BUD"])
+        self.assertEqual(got[18], ["PRG"])
+
+    def test_budget_never_exceeds_cap(self):
+        cfg = test_cfg()
+        state = {"usage": {"month": "2027-01", "requests": 220}}
+        plan = scraper.plan_deal_origins(cfg, state, date(2027, 1, 10),
+                                         now=datetime(2027, 1, 10, 6, 30, tzinfo=timezone.utc))
+        self.assertEqual(plan, [])
 
     def test_large_budget_returns_all_origins(self):
         cfg = test_cfg()
@@ -440,6 +461,76 @@ class WatchIssueTests(unittest.TestCase):
             cfg, routes, self.airports, self.aliases)
         self.assertIsNone(route)
         self.assertIn("Neznáme letisko odletu", comment)
+
+
+class VerdictTests(unittest.TestCase):
+    def test_buy_on_big_discount(self):
+        v = scraper.verdict_for({"price": 1000, "avg_price": 2500})
+        self.assertEqual(v["code"], "buy")
+        self.assertIn("pod bežnou cenou", v["reason"])
+
+    def test_wait_when_price_above_usual(self):
+        v = scraper.verdict_for({"price": 950, "avg_price": 1000}, hist_median=900)
+        self.assertEqual(v["code"], "wait")
+
+    def test_watch_for_moderate_discount(self):
+        v = scraper.verdict_for({"price": 1500, "avg_price": 2000})
+        self.assertEqual(v["code"], "watch")
+
+    def test_buy_below_typical_low(self):
+        v = scraper.verdict_for({"price": 1600, "avg_price": 1800}, hist_median=1600, typical_low=1700)
+        self.assertEqual(v["code"], "buy")
+
+
+class MergeTests(unittest.TestCase):
+    def test_merge_buckets_by_origin_and_score(self):
+        cfg = test_cfg()
+        buckets = {
+            "VIE": {"deals": [{"id": "a", "origin": "VIE", "score": 60, "price": 900}]},
+            "BUD": {"deals": [{"id": "b", "origin": "BUD", "score": 80, "price": 1100}]},
+            "PRG": {"deals": []},
+        }
+        merged = scraper.merge_deal_buckets(cfg, buckets)
+        self.assertEqual([d["id"] for d in merged], ["b", "a"])
+
+
+WATCH_RESPONSE = {
+    "best_flights": DETAIL_DATA["best_flights"],
+    "other_flights": DETAIL_DATA["other_flights"],
+    "price_insights": {"lowest_price": 1290, "price_level": "low",
+                       "typical_price_range": [1800, 2400]},
+}
+
+
+class WatchDatesStateTests(unittest.TestCase):
+    def test_fetch_watchlist_records_dates_and_verdict(self):
+        from unittest import mock
+        cfg = test_cfg()
+        cfg["watchlist"] = [{"id": "vie-bkk", "label": "Bangkok", "origin": "VIE",
+                             "destination": "BKK", "cabin": "business", "max_price": 1450,
+                             "trip_nights": [10, 14], "months_ahead": [2, 4], "weekday": 2}]
+        state, history = {}, {}
+        with mock.patch.object(scraper, "serpapi_search", return_value=WATCH_RESPONSE):
+            hits = scraper.fetch_watchlist(cfg, state, history, date(2026, 12, 27))
+        self.assertEqual(len(state["watch_dates"]["vie-bkk"]), 2)
+        rows = scraper.watch_rows(cfg, state)
+        self.assertEqual(len(rows[0]["dates"]), 2)
+        prices = [d["price"] for d in rows[0]["dates"]]
+        self.assertEqual(prices, sorted(prices))
+        self.assertEqual(rows[0]["verdict"]["code"], "buy")  # 1290 ≤ typical_low 1800
+        self.assertEqual(len(hits), 1)                        # 1290 ≤ prah 1450
+        self.assertEqual(hits[0]["verdict"]["code"], "buy")
+        self.assertIn("segments", rows[0]["detail"])
+
+
+class TelegramTests(unittest.TestCase):
+    def test_not_configured(self):
+        import os
+        for key in ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"):
+            os.environ.pop(key, None)
+        result = mailer.send_telegram([], test_cfg())
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["reason"], "telegram_not_configured")
 
 
 if __name__ == "__main__":

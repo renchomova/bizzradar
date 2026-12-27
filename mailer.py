@@ -54,6 +54,16 @@ def _row(item: dict, currency: str) -> str:
         if disc >= 10 else ""
     )
     score = int(item.get("score") or 0)
+    verdict = item.get("verdict") or {}
+    vmap = {"buy": ("#0f6b4f", "#d1fae5", "kúpiť teraz"),
+            "wait": ("#8a5a00", "#fef3c7", "počkať"),
+            "watch": ("#334155", "#e2e8f0", "sledovať")}
+    vcolors = vmap.get(verdict.get("code") or "", None)
+    verdict_badge = ""
+    if vcolors:
+        verdict_badge = (f'<span style="display:inline-block;background:{vcolors[1]};color:{vcolors[0]};'
+                         f'border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800;">'
+                         f'{html.escape(verdict.get("label") or vcolors[2])}</span>')
     kind = "watchlist" if item.get("kind") == "watch" else "deal"
     kind_label = "Sledovaná trasa" if kind == "watch" else "Deal radar"
     link = html.escape(item.get("link") or "#", quote=True)
@@ -62,7 +72,7 @@ def _row(item: dict, currency: str) -> str:
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
         <tr>
           <td style="vertical-align:top;">
-            <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6b7a94;font-weight:700;">{kind_label} · skóre {score}</div>
+            <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6b7a94;font-weight:700;">{kind_label} · skóre {score} {verdict_badge}</div>
             <div style="font-size:18px;font-weight:800;color:#101828;margin-top:2px;">{html.escape(item.get('city') or item.get('destination') or '')}
               <span style="font-weight:500;color:#5b6b85;font-size:13px;">{html.escape(item.get('country') or '')}</span></div>
             <div style="font-size:13px;color:#5b6b85;margin-top:3px;">{html.escape(meta)}</div>
@@ -160,6 +170,39 @@ def _send_gmail(subject: str, html_body: str, text_body: str, to: str, sender: s
         smtp.login(user, password)
         smtp.sendmail(user, [to], msg.as_string())
     return {"ok": True, "reason": "gmail_smtp"}
+
+
+def send_telegram(items: list, cfg: dict) -> dict:
+    """Voliteľný push: pošle krátky súhrn nových ponúk cez Telegram bota."""
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not token or not chat_id:
+        return {"ok": False, "reason": "telegram_not_configured"}
+    currency = cfg.get("currency", "EUR")
+    site_url = (cfg.get("notifications") or {}).get("site_url") or ""
+    lines = ["✈️ Letenky – nové ponuky:"]
+    for item in items[:6]:
+        verdict = (item.get("verdict") or {}).get("label") or ""
+        lines.append(
+            f"• {item.get('origin')} → {item.get('destination')} · {_fmt_price(item.get('price'), currency)}"
+            + (f" (−{item.get('discount')} %)" if item.get("discount") else "")
+            + (f" · {verdict}" if verdict else "")
+            + f"\n  {item.get('city') or ''}"
+        )
+    if site_url:
+        lines.append(site_url)
+    text = "\n".join(lines)[:4000]
+    try:
+        resp = requests.post(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            json={"chat_id": chat_id, "text": text, "disable_web_page_preview": True},
+            timeout=20,
+        )
+        if resp.status_code >= 300:
+            return {"ok": False, "reason": f"telegram_http_{resp.status_code}: {resp.text[:160]}"}
+        return {"ok": True, "reason": "telegram"}
+    except Exception as exc:
+        return {"ok": False, "reason": f"telegram_error: {exc}"}
 
 
 def send_digest(items: list, payload: dict, cfg: dict) -> dict:

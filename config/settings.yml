@@ -6,18 +6,19 @@ gl: sk
 hl: en
 
 budget:
-  # SerpApi Free = 250 vyhľadávaní / mesiac. Držíme rezervu na ručné behy a retry.
-  # Po upgrade na SerpApi Starter (1 000/mes.) nastav napr. 950 a enrich_monthly 120.
-  monthly_requests: 230
-  enrich_monthly: 45          # strop requestov na detaily letov (typ lietadla) za mesiac
+  # SerpApi Free = 250 vyhľadávaní / mesiac – scraper NIKDY nepošle viac než monthly_requests.
+  # Rozpočet: deals ~93 + watchlist ~40 + detaily 40 = ~173 / mes, zvyšok je rezerva.
+  # Po upgrade na SerpApi Starter (1 000/mes.) nastav monthly_requests: 950 a enrich_monthly: 120.
+  monthly_requests: 220
+  enrich_monthly: 40          # strop requestov na detaily letov (typ lietadla) za mesiac
 
 deals:
   enabled: true
-  cabins: [business]          # neskôr pridaj "economy"
+  cabins: [business]          # neskôr pridaj "economy" (pozor: každá kabína = +1 request/letisko)
   origins: [VIE, BUD, PRG]    # KSC má len krátke lety (< 5 h) → v deals nemá zmysel
-  runs_per_day: 3             # koľkokrát denne beží cron (06:30, 12:30, 18:30 UTC)
+  runs_per_day: 3             # cron 06:30, 12:30, 18:30 UTC; pri tesnom rozpočte slot 0=VIE, 1=BUD, 2=PRG
   enrich_per_run: 2           # max nových detailov letu (typ lietadla) na jeden beh
-  window_days: 180            # okno odletu od dnes
+  window_days: 180            # okno odletu od dnes (flexibilné dátumy aj dĺžka 5–16 nocí)
   trip_length: "5,16"         # min,max nocí
   max_stops: 1                # 0 = len priame, 1 = max 1 prestup
   min_flight_minutes: 300     # let pod 5 h pri business nemá zmysel
@@ -27,9 +28,9 @@ deals:
   keep_per_origin: 10
   exclude_destinations: []    # IATA kódy, ktoré nechceme (napr. [IST])
 
-# Watchlist sa kontroluje len v tieto dni (0 = pondelok, 2 = streda, 4 = piatok),
-# a to vždy len pri prvom behu dňa (06:30 UTC).
-watchlist_days: [0, 3]
+# Watchlist beží 1× týždenne v pondelok ráno (06:30 UTC, len prvý beh dňa).
+# 5 trás × 2 vzorky = 10 requestov / týždeň ≈ 40 / mesiac.
+watchlist_days: [0]
 
 # Letiská, z ktorých sa dá pridať trasa na watchlist cez formulár na webe
 watchlist_origins: [VIE, BUD, PRG, KSC]

@@ -799,3 +799,45 @@ body.modal-open { overflow: hidden; }
   .seg-airport { display: none; }
   .layover { margin-left: 8px; }
 }
+
+/* ---------- verdict badges, cheapest dates ---------- */
+.vbadge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  line-height: 1.35;
+}
+.vbadge.v-buy { background: rgba(74, 222, 128, 0.16); color: #86efac; border: 1px solid rgba(74, 222, 128, 0.45); }
+.vbadge.v-watch { background: rgba(94, 234, 212, 0.1); color: var(--accent); border: 1px solid rgba(94, 234, 212, 0.3); }
+.vbadge.v-wait { background: rgba(251, 191, 36, 0.12); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.4); }
+
+.deal-verdict-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: -3px; }
+.v-reason { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+
+.watch-route .vbadge { margin-left: 4px; }
+.watch-cheapest { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+.watch-cheapest span { color: var(--faint); }
+
+.modal-verdict {
+  margin-top: 12px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.modal-verdict.mv-buy { background: rgba(74, 222, 128, 0.12); border: 1px solid rgba(74, 222, 128, 0.4); color: #bbf7d0; }
+.modal-verdict.mv-watch { background: rgba(94, 234, 212, 0.08); border: 1px solid rgba(94, 234, 212, 0.28); color: #c7f5ee; }
+.modal-verdict.mv-wait { background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.35); color: #fde68a; }
+.modal-verdict b { font-weight: 800; }
+
+.dates-block { margin-top: 14px; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: rgba(8, 15, 30, 0.5); }
+.dates-title { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); margin-bottom: 8px; }
+.drow { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; padding: 5px 0; border-bottom: 1px solid rgba(150, 180, 230, 0.08); }
+.drow:last-child { border-bottom: 0; }
+.drow span { color: var(--muted); }
+.drow b { color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }

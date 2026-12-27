@@ -204,6 +204,46 @@ def score_deal(deal: dict, hist_median: float | None = None) -> int:
     return int(round(0.55 * disc_score + 0.20 * quality + 0.25 * hist_score))
 
 
+def verdict_for(item: dict, hist_median: float | None = None,
+                typical_low: int | None = None) -> dict:
+    """Verdikt „kúpiť teraz / sledovať / počkať“ podľa bežnej ceny, Google pásma a histórie."""
+    price = float(item.get("price") or 0)
+    avg = float(item.get("avg_price") or 0)
+    reasons = []
+    buy = False
+    wait_votes = 0
+    votes = 0
+    if avg > 0 and price > 0:
+        votes += 1
+        ratio = price / avg
+        if ratio <= 0.6:
+            buy = True
+            reasons.append(f"{int(round((1 - ratio) * 100))} % pod bežnou cenou")
+        elif ratio >= 0.9:
+            wait_votes += 1
+        else:
+            reasons.append(f"{int(round((1 - ratio) * 100))} % pod bežnou cenou")
+    if typical_low and price and price <= typical_low:
+        buy = True
+        reasons.append("pod spodnou hranicou bežného rozpätia")
+    if hist_median and hist_median > 0 and price > 0:
+        votes += 1
+        diff = (hist_median - price) / hist_median
+        if diff >= 0.10:
+            buy = True
+            reasons.append(f"{int(round(diff * 100))} % pod vlastným mediánom")
+        elif diff <= -0.05:
+            wait_votes += 1
+    if buy:
+        return {"code": "buy", "label": "kúpiť teraz",
+                "reason": " · ".join(reasons[:2]) or "cena je pod obvyklou úrovňou"}
+    if votes and wait_votes == votes:
+        return {"code": "wait", "label": "počkať",
+                "reason": "cena je nad obvyklou úrovňou – možno ešte klesne"}
+    return {"code": "watch", "label": "sledovať",
+            "reason": " · ".join(reasons[:2]) or "primeraná cena"}
+
+
 def normalize_deal(raw: dict, cabin: str, found_at: str) -> dict | None:
     """Prevedie jednu položku z google_flights_deals na interný tvar."""
     origin = str(raw.get("departure_airport_code") or "").upper()
@@ -332,6 +372,7 @@ def filter_deals(raw_deals: list, cfg: dict, history: dict, discovered: dict,
                 continue
             key = route_key(deal["origin"], deal["destination"], cabin)
             deal["score"] = score_deal(deal, history_median(history, key))
+            deal["verdict"] = verdict_for(deal, history_median(history, key))
             if deal["score"] < min_score:
                 bump("low_score")
                 continue
@@ -452,17 +493,27 @@ def fetch_deals(cfg: dict, state: dict, history: dict, today: date,
 # Watchlist
 # --------------------------------------------------------------------------- #
 def sample_dates(route: dict, today: date) -> list:
-    """Vráti zoznam (odlet, návrat) pre sledovanú trasu."""
+    """Vráti zoznam (odlet, návrat) pre sledovanú trasu.
+
+    Aby cheapest-dates mriežka postupne pokryla viac dátumov a trvaní:
+    - každý druhý týždeň sa mesiac posunie o +1 (iné dátumy),
+    - dĺžka pobytu sa strieda medzi stredom, max a min z trip_nights.
+    """
     nights = route.get("trip_nights") or [10, 14]
-    mid = int(round((nights[0] + nights[-1]) / 2))
+    lo, hi = int(nights[0]), int(nights[-1])
+    mid = int(round((lo + hi) / 2))
+    variants = [mid, hi, lo]
+    week = today.isocalendar()[1]
     weekday = int(route.get("weekday", 2))
     picks = []
-    for offset in route.get("months_ahead", [2, 4]):
-        target = add_months(today, int(offset))
+    for i, offset in enumerate(route.get("months_ahead", [2, 4])):
+        months_shift = (week // 2 + i) % 2
+        target = add_months(today, int(offset) + months_shift)
         dep = nth_weekday(target.year, target.month, weekday, 2)
         if dep <= today + timedelta(days=14):
             continue
-        picks.append((dep.isoformat(), (dep + timedelta(days=mid)).isoformat()))
+        n = variants[(week + i) % 3]
+        picks.append((dep.isoformat(), (dep + timedelta(days=n)).isoformat()))
     return picks
 
 
@@ -628,7 +679,7 @@ def days_in_month(d: date) -> int:
 def watch_reserve_requests(cfg: dict, today: date) -> int:
     """Odhad, koľko requestov ešte tento mesiac zhltne watchlist."""
     routes = cfg.get("watchlist") or []
-    days = cfg.get("watchlist_days", [0, 3])
+    days = cfg.get("watchlist_days", [0])
     if not routes:
         return 0
     per_watch_run = sum(max(1, len(r.get("months_ahead", [2, 4]))) for r in routes)
@@ -642,8 +693,9 @@ def watch_reserve_requests(cfg: dict, today: date) -> int:
     return total
 
 
-def plan_deal_origins(cfg: dict, state: dict, today: date) -> list:
-    """Rozdelí mesačný rozpočet medzi behy; pri tesnom rozpočte rotuje letiská."""
+def plan_deal_origins(cfg: dict, state: dict, today: date,
+                      now: datetime | None = None) -> list:
+    """Rozdelí mesačný rozpočet medzi behy; pri tesnom rozpočte rotuje letiská podľa slotu."""
     dcfg = cfg.get("deals", {})
     origins = [str(o).upper() for o in dcfg.get("origins", [])]
     if not origins:
@@ -665,9 +717,11 @@ def plan_deal_origins(cfg: dict, state: dict, today: date) -> list:
         return []
     if k >= len(origins):
         return origins
-    cursor = int(state.get("deal_cursor", 0)) % len(origins)
-    picked = [origins[(cursor + i) % len(origins)] for i in range(k)]
-    state["deal_cursor"] = (cursor + k) % len(origins)
+    now = now or now_utc()
+    # 3 behy denne: 06:30 → slot 0 (VIE), 12:30 → slot 1 (BUD), 18:30 → slot 2 (PRG)
+    slot = max(0, (now.hour // 6) - 1) % len(origins)
+    picked = [origins[(slot + i) % len(origins)] for i in range(k)]
+    state["deal_cursor"] = (slot + k) % len(origins)
     return picked
 
 
@@ -675,6 +729,7 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
                     only_route: str | None = None) -> list:
     """Skontroluje watchlist; vráti zoznam 'watch' kandidátov (aj neúspešných kvôli UI)."""
     watch_state = state.setdefault("watch", {})
+    watch_dates = state.setdefault("watch_dates", {})
     hits = []
     for route in cfg.get("watchlist", []):
         if only_route and route.get("id") != only_route:
@@ -707,8 +762,17 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
             price, option = _option_price(data)
             if price is None:
                 continue
+            # cenová mriežka: každý skontrolovaný dátum si pamätáme (cheapest dates)
+            dates_map = watch_dates.setdefault(route.get("id"), {})
+            dates_map[dep] = {"out_date": dep, "ret_date": ret, "price": price, "at": iso_now()}
             if best is None or price < best[0]:
                 best = (price, option, dep, ret, data.get("price_insights") or {})
+
+        # orež mriežku na 12 najnovších dátumov
+        if route.get("id") in watch_dates:
+            ordered = sorted(watch_dates[route.get("id")].values(),
+                             key=lambda x: x.get("at") or "", reverse=True)[:12]
+            watch_dates[route.get("id")] = {x["out_date"]: x for x in ordered}
 
         threshold = int(route.get("max_price", 10 ** 9))
         checked_at = iso_now()
@@ -724,6 +788,7 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
             low = _int(typical[0]) if typical else None
             high = _int(typical[1]) if len(typical) > 1 else None
             avg = int(round((low + high) / 2)) if low and high else None
+            hist = history_median(history, route_key(origin, destination, cabin))
             row = {
                 "id": route.get("id"),
                 "label": route.get("label", destination),
@@ -742,10 +807,12 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
                 "detail": detail,
                 "typical_low": low,
                 "typical_high": high,
+                "avg_price": avg,
                 "level": insights.get("price_level") or "",
                 "checked_at": checked_at,
                 "link": google_flights_link(origin, destination, dep, ret),
                 "hit": price <= threshold,
+                "verdict": verdict_for({"price": price, "avg_price": avg}, hist, low),
             }
             watch_state[route.get("id")] = {k: v for k, v in row.items() if k not in ("id", "label", "cabin", "max_price")}
             record_history(history, origin, destination, cabin, price, route.get("label", destination), today)
@@ -775,7 +842,8 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
                     "description": "",
                     "found_at": checked_at,
                 }
-                hit["score"] = score_deal(hit, history_median(history, route_key(origin, destination, cabin)))
+                hit["score"] = score_deal(hit, hist)
+                hit["verdict"] = verdict_for(hit, hist, low)
                 hits.append(hit)
         elif checked_any:
             # beh prebehol, ale nič sa nenašlo – zapíšeme aspoň čas kontroly
@@ -840,9 +908,12 @@ def _safe_dt(value: Any) -> datetime | None:
 # --------------------------------------------------------------------------- #
 def watch_rows(cfg: dict, state: dict) -> list:
     rows = []
+    dates_all = state.get("watch_dates") or {}
     for route in cfg.get("watchlist", []):
         rid = route.get("id")
         saved = (state.get("watch") or {}).get(rid) or {}
+        dates_map = dates_all.get(rid) or {}
+        dates_list = sorted(dates_map.values(), key=lambda x: (x.get("price") or 10 ** 9))[:8]
         row = {
             "id": rid,
             "label": route.get("label", route.get("destination")),
@@ -860,12 +931,15 @@ def watch_rows(cfg: dict, state: dict) -> list:
             "detail": saved.get("detail") or {},
             "typical_low": saved.get("typical_low"),
             "typical_high": saved.get("typical_high"),
+            "avg_price": saved.get("avg_price"),
             "level": saved.get("level") or "",
             "checked_at": saved.get("checked_at"),
             "link": saved.get("link") or google_flights_link(
                 str(route["origin"]).upper(), str(route["destination"]).upper(),
                 (date.today() + timedelta(days=60)).isoformat(), ""),
             "hit": bool(saved.get("price") and int(saved["price"]) <= int(route.get("max_price", 10 ** 9))),
+            "verdict": saved.get("verdict") or {},
+            "dates": dates_list,
         }
         rows.append(row)
     return rows
@@ -886,6 +960,17 @@ def carry_over_fields(deals: list, prev_payload: dict) -> None:
             deal["prev_price"] = None
 
 
+def merge_deal_buckets(cfg: dict, buckets: dict) -> list:
+    """Spojí posledné snapshoty deals po letiskách (rotácia behov zachová všetky letiská)."""
+    out = []
+    for origin in [str(o).upper() for o in cfg.get("deals", {}).get("origins", [])]:
+        bucket = buckets.get(origin) or {}
+        for deal in bucket.get("deals") or []:
+            out.append(dict(deal))
+    out.sort(key=lambda d: (-d.get("score", 0), d.get("price", 0)))
+    return out
+
+
 def build_payload(deals: list, watch: list, history: dict, state: dict,
                   cfg: dict, usage: dict) -> dict:
     discounts = [d["discount"] for d in deals if d.get("discount")]
@@ -899,10 +984,11 @@ def build_payload(deals: list, watch: list, history: dict, state: dict,
         "watch": watch,
         "history": history,
         "settings": {
-            "watchlist_days": cfg.get("watchlist_days", [0, 3]),
+            "watchlist_days": cfg.get("watchlist_days", [0]),
             "origins": cfg.get("deals", {}).get("origins", []),
             "watchlist_origins": cfg.get("watchlist_origins", ["VIE", "BUD", "PRG", "KSC"]),
             "runs_per_day": cfg.get("deals", {}).get("runs_per_day", 3),
+            "monthly_requests": cfg.get("budget", {}).get("monthly_requests", 220),
             "site_url": cfg.get("notifications", {}).get("site_url", ""),
         },
         "stats": {
@@ -974,7 +1060,7 @@ def main(argv: list | None = None) -> int:
     do_watch = args.mode in ("watch", "both") or (
         # v auto režime len prvý beh dňa (06:30 UTC) v sledované dni
         args.mode == "auto"
-        and today.weekday() in cfg.get("watchlist_days", [0, 3])
+        and today.weekday() in cfg.get("watchlist_days", [0])
         and now_utc().hour < 12
     )
     if args.route:
@@ -986,6 +1072,7 @@ def main(argv: list | None = None) -> int:
         return 0
 
     prev_deals = [dict(d) for d in (prev_payload.get("deals") or []) if isinstance(d, dict)]
+    fresh_deals: list = []
     deals = [] if do_deals else prev_deals
     watch_hits = []
     if do_deals:
@@ -995,14 +1082,24 @@ def main(argv: list | None = None) -> int:
             print("deals: rozpočet na tento mesiac je vyčerpaný – preskakujem")
             deals = prev_deals
         elif len(origins_plan) < len(all_origins):
-            print(f"deals: rozpočet je tesný → rotácia letísk, tento beh: {','.join(origins_plan)}")
+            print(f"deals: rozpočet je tesný → tento beh letiská: {','.join(origins_plan)}")
         try:
             if origins_plan:
-                deals = fetch_deals(cfg, state, history, today, origins=origins_plan)
-            print(f"deals: {len(deals)} ponúk (requesty celkovo: {usage.get('requests')})")
-            if deals:
-                enriched = enrich_deals(deals, cfg, state, today)
-                print(f"enrich: {enriched} nových detailov (requesty celkovo: {usage.get('requests')})")
+                fresh_deals = fetch_deals(cfg, state, history, today, origins=origins_plan)
+                print(f"deals: {len(fresh_deals)} ponúk z {','.join(origins_plan)} "
+                      f"(requesty celkovo: {usage.get('requests')})")
+                if fresh_deals:
+                    enriched = enrich_deals(fresh_deals, cfg, state, today)
+                    print(f"enrich: {enriched} nových detailov (requesty celkovo: {usage.get('requests')})")
+                # snapshot po letiskách: rotácia behov tak nezmaze deals ostatných letísk
+                buckets = state.setdefault("deals_by_origin", {})
+                fetched_at = iso_now()
+                for origin in origins_plan:
+                    buckets[origin] = {"fetched_at": fetched_at,
+                                       "deals": [d for d in fresh_deals if d["origin"] == origin]}
+                deals = merge_deal_buckets(cfg, buckets)
+            else:
+                deals = prev_deals
             prune_enrichment(state, deals)
         except BudgetExceeded as exc:
             print(f"! deals: {exc}", file=sys.stderr)
@@ -1022,8 +1119,8 @@ def main(argv: list | None = None) -> int:
         except SerpApiError as exc:
             print(f"CHYBA watchlist: {exc}", file=sys.stderr)
 
-    # história z deals (najlepšia cena trasy za dnešok)
-    for deal in deals:
+    # história z deals (najlepšia cena trasy za dnešok) – len z čerstvo stiahnutých
+    for deal in fresh_deals:
         record_history(history, deal["origin"], deal["destination"], deal["cabin"],
                        deal["price"], deal["city"], today)
     # orež históriu na 180 bodov
@@ -1031,7 +1128,7 @@ def main(argv: list | None = None) -> int:
         entry["points"] = (entry.get("points") or [])[-180:]
 
     # kandidáti na alert: nové deals + watchlist hity
-    candidates = [dict(d) for d in deals] + watch_hits
+    candidates = [dict(d) for d in fresh_deals] + watch_hits
     alerts = [c for c in candidates if should_alert(c, state)]
     alerts.sort(key=lambda x: (-x.get("score", 0), x["price"]))
     max_items = int(cfg.get("notifications", {}).get("max_items", 8))
@@ -1051,6 +1148,13 @@ def main(argv: list | None = None) -> int:
             result = mailer.send_digest(alerts_to_send, payload, cfg)
             sent_ok = bool(result.get("ok"))
             print(f"email: {result.get('reason') or result.get('id') or 'odoslané'}")
+            # voliteľný Telegram push (ak sú nastavené TELEGRAM_BOT_TOKEN a TELEGRAM_CHAT_ID)
+            try:
+                tg = mailer.send_telegram(alerts_to_send, cfg)
+                if tg.get("ok") or tg.get("reason") != "telegram_not_configured":
+                    print(f"telegram: {tg.get('reason') or tg.get('ok')}")
+            except Exception as exc:
+                print(f"! telegram zlyhal: {exc}", file=sys.stderr)
         except Exception as exc:  # email nesmie zhodiť zvyšok behu
             print(f"! email zlyhal: {exc}", file=sys.stderr)
     elif args.no_email:

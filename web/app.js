@@ -15,7 +15,10 @@
     q: '',
     stops: 'any',
     maxPrice: null,
-    sort: 'score'
+    sort: 'score',
+    verdict: 'any',
+    airline: 'any',
+    alliance: 'any'
   };
 
   var ALL_ORIGINS = [];
@@ -110,6 +113,58 @@
     return map[cabinKey(cabin)] || (cabin ? String(cabin) : 'Business');
   }
 
+  var ALLIANCES = {
+    'Star Alliance': ['lufthansa', 'austrian', 'swiss', 'lot', 'united', 'all nippon', 'ana', 'singapore airlines',
+      'turkish', 'air china', 'egyptair', 'ethiopian', 'thai', 'aegean', 'air canada', 'brussels airlines',
+      'croatia airlines', 'sas', 'tap air portugal', 'asiana', 'eva air', 'air new zealand', 'south african',
+      'avianca', 'copa', 'shenzhen', 'air india'],
+    'SkyTeam': ['air france', 'klm', 'delta', 'korean air', 'china airlines', 'vietnam airlines', 'saudia',
+      'tarom', 'kenya airways', 'middle east airlines', 'xiamen', 'garuda', 'aerolineas', 'aeromexico',
+      'china eastern', 'shanghai airlines', 'czech airlines', 'ita airways'],
+    'Oneworld': ['qatar airways', 'british airways', 'iberia', 'finnair', 'american airlines', 'japan airlines',
+      'malaysia airlines', 'royal jordanian', 'sri lankan', 'qantas', 'cathay pacific', 'alaska airlines',
+      'royal air maroc', 'oman air']
+  };
+
+  function patternMatch(airline, pat) {
+    if (airline === pat) return true;
+    if (airline.indexOf(pat + ' ') === 0) return true;
+    if (airline.indexOf(' ' + pat + ' ') !== -1) return true;
+    return false;
+  }
+
+  function allianceOf(airline) {
+    var a = String(airline || '').toLowerCase().trim();
+    if (!a) return '';
+    for (var name in ALLIANCES) {
+      if (!Object.prototype.hasOwnProperty.call(ALLIANCES, name)) continue;
+      var list = ALLIANCES[name];
+      for (var i = 0; i < list.length; i++) {
+        if (patternMatch(a, list[i])) return name;
+      }
+    }
+    return '';
+  }
+
+  function verdictOf(d) {
+    if (d && d.verdict && d.verdict.label) return d.verdict;
+    if (d && d.avg_price && d.price) {
+      var r = d.price / d.avg_price;
+      if (r <= 0.6) return { code: 'buy', label: 'kúpiť teraz', reason: Math.round((1 - r) * 100) + ' % pod bežnou cenou' };
+      if (r <= 0.85) return { code: 'watch', label: 'sledovať', reason: Math.round((1 - r) * 100) + ' % pod bežnou cenou' };
+      return { code: 'wait', label: 'počkať', reason: 'cena je nad bežnou úrovňou' };
+    }
+    return null;
+  }
+
+  function nightsBetween(a, b) {
+    if (!a || !b) return null;
+    var d1 = new Date(String(a).slice(0, 10) + 'T00:00:00Z');
+    var d2 = new Date(String(b).slice(0, 10) + 'T00:00:00Z');
+    var n = Math.round((d2 - d1) / 86400000);
+    return isFinite(n) && n > 0 ? n : null;
+  }
+
   // ---------- stats ----------
   function renderStats() {
     var bestDiscount = 0, cheapest = null;
@@ -148,6 +203,15 @@
       if (state.origin !== 'all' && d.origin !== state.origin) return false;
       if (state.stops !== 'any' && Number(d.stops || 0) > Number(state.stops)) return false;
       if (state.maxPrice !== null && Number(d.price) > state.maxPrice) return false;
+      if (state.verdict !== 'any') {
+        var vd = verdictOf(d);
+        if (!vd || vd.code !== state.verdict) return false;
+      }
+      if (state.airline !== 'any' && String(d.airline || '') !== state.airline) return false;
+      if (state.alliance !== 'any') {
+        var al = allianceOf(d.airline);
+        if (state.alliance === 'none' ? al !== '' : al !== state.alliance) return false;
+      }
       if (q) {
         var hay = [d.city, d.country, d.destination, d.origin, d.airline, d.aircraft_summary].join(' ').toLowerCase();
         if (hay.indexOf(q) === -1) return false;
@@ -175,11 +239,7 @@
     if (d.nights) meta.push('<span>' + esc(nightsLabel(d.nights)) + '</span>');
     if (d.flight_minutes) meta.push('<span>' + esc(fmtDuration(d.flight_minutes)) + '</span>');
 
-    var verdict = '';
-    if (d.avg_price && d.price) {
-      var ratio = d.price / d.avg_price;
-      verdict = ratio <= 0.5 ? 'výborná cena' : (ratio <= 0.65 ? 'dobrá cena' : '');
-    }
+    var verdict = verdictOf(d);
     var aircraft = d.aircraft_summary
       ? '<div class="deal-aircraft">' + PLANE_SVG + '<span>' + esc(d.aircraft_summary) + '</span></div>'
       : '';
@@ -198,7 +258,8 @@
             '<span class="deal-price">' + fmtPrice(d.price) + '</span>' +
             (d.avg_price ? '<span class="deal-avg">' + fmtPrice(d.avg_price) + '</span>' : '') +
           '</div>' +
-          (verdict ? '<div class="deal-verdict">' + esc(verdict) + '</div>' : '') +
+          (verdict ? '<div class="deal-verdict-row"><span class="vbadge v-' + esc(verdict.code) + '">' + esc(verdict.label) + '</span>' +
+            (verdict.reason ? '<span class="v-reason">' + esc(verdict.reason) + '</span>' : '') + '</div>' : '') +
           '<div class="deal-dates">' + esc(fmtDate(d.out_date)) + (d.ret_date ? ' – ' + esc(fmtDate(d.ret_date)) : '') + '</div>' +
           '<div class="deal-meta">' + meta.join('') + '</div>' +
           aircraft +
@@ -267,13 +328,20 @@
     var dates = w.out_date ? fmtDate(w.out_date) + (w.ret_date ? ' – ' + fmtDate(w.ret_date) : '') : 'zatiaľ nekontrolované';
     var checked = w.checked_at ? 'kontrola ' + fmtDateTime(w.checked_at) : '';
     var aircraft = w.aircraft_summary ? '<span class="watch-aircraft">' + PLANE_SVG + esc(w.aircraft_summary) + '</span>' : '';
+    var wv = verdictOf(w);
+    var datesList = Array.isArray(w.dates) ? w.dates : [];
+    var cheapest = datesList.length
+      ? '<div class="watch-cheapest">najlacnejšie z dát: ' + esc(fmtDate(datesList[0].out_date)) + ' · ' + fmtPrice(datesList[0].price) +
+        (datesList.length > 1 ? ' <span>· ' + datesList.length + ' dátumy v mriežke</span>' : '') + '</div>'
+      : '';
     return '' +
       '<div class="watch-row' + (w.hit ? ' hit' : '') + '">' +
         '<div>' +
           '<div class="watch-route"><span class="watch-code">' + esc(w.origin) + '</span><span class="watch-arrow">→</span>' +
-            '<span class="watch-code">' + esc(w.destination) + '</span></div>' +
+            '<span class="watch-code">' + esc(w.destination) + '</span>' +
+            (wv ? ' <span class="vbadge v-' + esc(wv.code) + '">' + esc(wv.label) + '</span>' : '') + '</div>' +
           '<div class="watch-label">' + esc(w.label || '') + ' · ' + esc(dates) + '</div>' +
-          aircraft +
+          aircraft + cheapest +
         '</div>' +
         '<div class="watch-price-block">' + priceHtml +
           '<div class="watch-target">cieľ <b>≤ ' + fmtPrice(w.max_price) + '</b>' + (w.hit ? ' · <span style="color:var(--good);font-weight:700;">pod prahom</span>' : '') + '</div>' +
@@ -394,10 +462,25 @@
         ') – over podmienky, kým zaplatíš.</div>'
       : '';
 
-    return header + priceBlock +
+    var v = verdictOf(item);
+    var verdictBlock = v
+      ? '<div class="modal-verdict mv-' + esc(v.code) + '"><b>' + esc(v.label) + '</b>' + (v.reason ? ' · ' + esc(v.reason) : '') + '</div>'
+      : '';
+    var datesHtml = '';
+    if (isWatch && Array.isArray(item.dates) && item.dates.length) {
+      var drows = item.dates.map(function (x) {
+        var nn = nightsBetween(x.out_date, x.ret_date);
+        return '<div class="drow"><span>' + esc(fmtDate(x.out_date)) + ' – ' + esc(fmtDate(x.ret_date)) +
+          (nn ? ' · ' + esc(nightsLabel(nn)) : '') + '</span><b>' + fmtPrice(x.price) + '</b></div>';
+      }).join('');
+      datesHtml = '<div class="dates-block"><div class="dates-title">Cenová mriežka – najlacnejšie dátumy z našich kontrol</div>' + drows + '</div>';
+    }
+
+    return header + priceBlock + verdictBlock +
       '<div class="modal-meta">' + meta.join('') + '</div>' +
       cabinNote + cabinWarn +
       body +
+      datesHtml +
       '<div class="modal-actions">' +
         '<a class="deal-btn" href="' + esc(item.link || '#') + '" target="_blank" rel="noopener">Otvoriť na Google Flights ↗</a>' +
       '</div>' +
@@ -621,12 +704,29 @@
   }
 
   // ---------- init ----------
+  function populateAirlineFilters() {
+    var airlines = {};
+    DEALS.forEach(function (d) { if (d.airline) airlines[d.airline] = true; });
+    WATCH.forEach(function (w) { if (w.airline) airlines[w.airline] = true; });
+    var list = Object.keys(airlines).sort();
+    $('airline').innerHTML = '<option value="any">všetky</option>' +
+      list.map(function (a) { return '<option value="' + esc(a) + '">' + esc(a) + '</option>'; }).join('');
+    $('alliance').innerHTML = '<option value="any">všetky</option>' +
+      '<option value="Star Alliance">Star Alliance</option>' +
+      '<option value="SkyTeam">SkyTeam</option>' +
+      '<option value="Oneworld">Oneworld</option>' +
+      '<option value="none">bez aliancie</option>';
+  }
+
   function bind() {
     var search = $('search');
     search.addEventListener('input', function () { state.q = search.value; renderDeals(); });
 
     $('stops').addEventListener('change', function (e) { state.stops = e.target.value; renderDeals(); });
     $('sort').addEventListener('change', function (e) { state.sort = e.target.value; renderDeals(); });
+    $('verdict').addEventListener('change', function (e) { state.verdict = e.target.value; renderDeals(); });
+    $('airline').addEventListener('change', function (e) { state.airline = e.target.value; renderDeals(); });
+    $('alliance').addEventListener('change', function (e) { state.alliance = e.target.value; renderDeals(); });
 
     var range = $('price-range');
     range.min = 0;
@@ -666,11 +766,17 @@
     if (DATA.demo) $('demo-banner').classList.add('show');
     renderStats();
     renderOriginChips();
+    populateAirlineFilters();
     bind();
     renderDeals();
     renderWatch();
     setupAddForm();
     setupAddToggle();
+    var usage = DATA.usage || {};
+    if (usage.month) {
+      var cap = SETTINGS.monthly_requests || 220;
+      $('usage-line').textContent = 'SerpApi ' + usage.month + ': ' + (usage.requests || 0) + ' / ' + cap + ' vyhľadávaní';
+    }
   }
 
   if (document.readyState === 'loading') {
