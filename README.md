@@ -17,7 +17,7 @@ Osobný nástroj na sledovanie **business triedy** z letísk **VIE, BUD, PRG, KS
 - **Web**: statická PWA na GitHub Pages – karty dealov, detaily letu, sparkline vývoja ceny, cenová mriežka, watchlist, využitie SerpApi v pätičke.
 - **Email digest / Telegram push**: keď sa nájde nová ponuka nad prahom, príde email (Resend alebo Gmail SMTP); voliteľne Telegram. Bez noviniek = ticho.
 
-Web: <https://renchomova.github.io/letenky/>
+Web: <https://renchomova.github.io/bizzradar/>
 
 ## Ako to beží
 
@@ -74,7 +74,7 @@ Cena sa ukáže po najbližšom watch behu (pondelok ráno). Ručne sa dá watch
 ## Manuálne spustenie
 
 ```bash
-cd ~/Projects/letenky
+cd ~/Projects/bizzradar
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 

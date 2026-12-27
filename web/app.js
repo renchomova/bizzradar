@@ -8,7 +8,7 @@
   var HISTORY = DATA.history || {};
   var CURRENCY = DATA.currency || 'EUR';
   var SETTINGS = DATA.settings || {};
-  var REPO_URL = 'https://github.com/renchomova/letenky';
+  var REPO_URL = 'https://github.com/renchomova/bizzradar';
 
   var state = {
     origin: 'all',

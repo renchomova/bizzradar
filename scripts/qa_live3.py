@@ -2,7 +2,7 @@
 import base64
 from playwright.sync_api import sync_playwright
 
-URL = "https://renchomova.github.io/letenky/?v=12"
+URL = "https://renchomova.github.io/bizzradar/?v=12"
 OUT = "/Users/renatachomova/Projects/letenky/scripts"
 
 with sync_playwright() as p:

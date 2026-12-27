@@ -1,7 +1,7 @@
 """QA: kontinentový filter + viditeľné mazanie z watchlistu."""
 from playwright.sync_api import sync_playwright
 
-URL = "https://renchomova.github.io/letenky/?v=30"
+URL = "https://renchomova.github.io/bizzradar/?v=30"
 OUT = "/Users/renatachomova/Projects/letenky/scripts"
 
 with sync_playwright() as p:

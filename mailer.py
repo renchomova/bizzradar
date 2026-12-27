@@ -93,7 +93,7 @@ def _row(item: dict, currency: str) -> str:
 
 def build_digest(items: list, payload: dict, cfg: dict) -> tuple:
     currency = cfg.get("currency", "EUR")
-    site_url = (cfg.get("notifications") or {}).get("site_url") or "https://renchomova.github.io/letenky/"
+    site_url = (cfg.get("notifications") or {}).get("site_url") or "https://renchomova.github.io/bizzradar/"
     n = len(items)
     cheapest = min((int(i.get("price") or 0) for i in items), default=0)
     noun = "nová ponuka" if n == 1 else ("nové ponuky" if 2 <= n <= 4 else "nových ponúk")

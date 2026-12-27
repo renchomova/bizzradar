@@ -1,7 +1,7 @@
 """QA živého webu: detaily letu s reálnymi dátami (deal + watchlist), autocomplete."""
 from playwright.sync_api import sync_playwright
 
-URL = "https://renchomova.github.io/letenky/?v=5"
+URL = "https://renchomova.github.io/bizzradar/?v=5"
 OUT = "/Users/renatachomova/Projects/letenky/scripts"
 
 with sync_playwright() as p:
