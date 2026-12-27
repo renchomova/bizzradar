@@ -1,7 +1,10 @@
 {
  "usage": {
   "month": "2026-12",
-  "requests": 161
+  "requests": 166,
+  "daily": {
+   "2026-12-27": 5
+  }
  },
  "watch": {
   "vie-bkk": {
@@ -1213,7 +1216,7 @@
    }
   }
  },
- "last_run_at": "2026-12-27T22:20:25Z",
+ "last_run_at": "2026-12-27T22:28:04Z",
  "last_modes": {
   "deals": true,
   "watch": false
@@ -2830,15 +2833,121 @@
     "aircraft_summary": "Embraer 195 E2 · Airbus A320",
     "fetched_at": "2026-12-27T22:20:25Z"
    }
+  },
+  "deal:BUD:GYD:2027-02-02:2027-02-08:business": {
+   "detail": {
+    "segments": [
+     {
+      "airline": "Lufthansa",
+      "flight_number": "LH 1337",
+      "airplane": "Airbus A319",
+      "from": "BUD",
+      "from_name": "Budapest Ferenc Liszt International Airport",
+      "to": "FRA",
+      "to_name": "Frankfurt Airport",
+      "departure": "2027-02-02 14:25",
+      "arrival": "2027-02-02 16:10",
+      "duration": 105,
+      "travel_class": "Business Class"
+     },
+     {
+      "airline": "Lufthansa",
+      "flight_number": "LH 612",
+      "airplane": "Airbus A320neo",
+      "from": "FRA",
+      "from_name": "Frankfurt Airport",
+      "to": "GYD",
+      "to_name": "Heydar Aliyev International Airport",
+      "departure": "2027-02-02 19:50",
+      "arrival": "2027-02-03 03:35",
+      "duration": 285,
+      "travel_class": "Business Class"
+     }
+    ],
+    "layovers": [
+     {
+      "id": "FRA",
+      "name": "Frankfurt Airport",
+      "duration": 220,
+      "overnight": false
+     }
+    ],
+    "airlines": [
+     "Lufthansa"
+    ],
+    "airline_label": "Lufthansa",
+    "total_duration": 610,
+    "price": 612,
+    "carbon_kg": 572,
+    "aircraft": [
+     "Airbus A319",
+     "Airbus A320neo"
+    ],
+    "aircraft_summary": "Airbus A319 · Airbus A320neo",
+    "fetched_at": "2026-12-27T22:27:57Z"
+   }
+  },
+  "deal:BUD:CKG:2027-03-02:2027-03-09:business": {
+   "detail": {
+    "segments": [
+     {
+      "airline": "China Southern",
+      "flight_number": "CZ 650",
+      "airplane": "Boeing 787",
+      "from": "BUD",
+      "from_name": "Budapest Ferenc Liszt International Airport",
+      "to": "CAN",
+      "to_name": "Guangzhou Baiyun International Airport",
+      "departure": "2027-03-02 11:45",
+      "arrival": "2027-03-03 05:30",
+      "duration": 645,
+      "travel_class": "Business Class"
+     },
+     {
+      "airline": "China Southern",
+      "flight_number": "CZ 2369",
+      "airplane": "Airbus A320neo",
+      "from": "CAN",
+      "from_name": "Guangzhou Baiyun International Airport",
+      "to": "CKG",
+      "to_name": "Chongqing Jiangbei International Airport",
+      "departure": "2027-03-03 07:30",
+      "arrival": "2027-03-03 09:40",
+      "duration": 130,
+      "travel_class": "Economy"
+     }
+    ],
+    "layovers": [
+     {
+      "id": "CAN",
+      "name": "Guangzhou Baiyun International Airport",
+      "duration": 120,
+      "overnight": false
+     }
+    ],
+    "airlines": [
+     "China Southern"
+    ],
+    "airline_label": "China Southern",
+    "total_duration": 895,
+    "price": 1757,
+    "carbon_kg": 2547,
+    "aircraft": [
+     "Boeing 787",
+     "Airbus A320neo"
+    ],
+    "aircraft_summary": "Boeing 787 · Airbus A320neo",
+    "fetched_at": "2026-12-27T22:28:04Z"
+   }
   }
  },
  "enrich_usage": {
   "month": "2026-12",
-  "requests": 26
+  "requests": 28
  },
  "deals_by_origin": {
   "VIE": {
-   "fetched_at": "2026-12-27T22:20:25Z",
+   "fetched_at": "2026-12-27T22:28:04Z",
    "deals": [
     {
      "id": "deal:VIE:ADB:2027-06-02:2027-06-07:business",
@@ -2860,7 +2969,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTA2LTAyKAFqBwgBEgNWSUVyDQgCEgkvbS8wMnMyeHkaJhIKMjAyNy0wNi0wNygBag0IAhIJL20vMDJzMnh5cgcIARIDVklFQAFIA1IDRVVSYKAfenxDalJJT1ZOWmJWcG1NR1I2UjBGQlZGaEtTRkZDUnkwdExTMHRMVzk1WjI0eE1DMXVNa0ZCUVVGQlIzTjRaV2hqUW0wNWFXVkJFaEpFWldGc1EyOXVjM1J5WVdsdWRITXdMVGthQ3dpcW5RTVFBaG9EUlZWU09EaHcxN29E&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcSBu427hS4tlb45yq8J_rqgF82CO_HcIpzoyjsgAQ2u-GKe_3XWT4kTQBNs_YjUcAVxpRJS2g",
      "description": "Turkish city (ancient Smyrna) has Roman ruins & Kadifekale Castle, dating to Alexander the Great.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 65,
      "verdict": {
       "code": "watch",
@@ -2947,7 +3056,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTAyLTAxKAFqBwgBEgNWSUVyDQgCEgkvbS8wMXAxOXIaJhIKMjAyNy0wMi0xMCgBag0IAhIJL20vMDFwMTlycgcIARIDVklFQAFIA1IDRVVSYKAfenxDalJJT1ZOWmJWcG1NR1I2UjBGQlZGaEtTRkZDUnkwdExTMHRMVzk1WjI0eE1DMXVNa0ZCUVVGQlIzTjRaV2hqUW0wNWFXVkJFaEpFWldGc1EyOXVjM1J5WVdsdWRITXdMVFVhQ3dqRW93TVFBaG9EUlZWU09EaHdxY0VE&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcTlQx3XTWFy0EoPLEMp_H_35lduAbKdX7_Bc8RYxWO70B653yIXUNE73AifyfJcPKJFrZH3Zg",
      "description": "Moroccan coastal city with a wide crescent beach, golf courses & vibrant Souk El Had market.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 63,
      "verdict": {
       "code": "buy",
@@ -3034,7 +3143,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTA1LTExKAFqBwgBEgNWSUVyDQgCEgkvbS8wM243YnIaJhIKMjAyNy0wNS0yNigBag0IAhIJL20vMDNuN2JycgcIARIDVklFQAFIA1IDRVVSYKAfenxDalJJT1ZOWmJWcG1NR1I2UjBGQlZGaEtTRkZDUnkwdExTMHRMVzk1WjI0eE1DMXVNa0ZCUVVGQlIzTjRaV2hqUW0wNWFXVkJFaEpFWldGc1EyOXVjM1J5WVdsdWRITXdMVFFhQ3dpVjNRY1FBaG9EUlZWU09EaHd0S01J&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcRpZxrmWqMVuUCVmzuv3bJlF_C8CyY4clOvULjTZuu_LTTHU5tuUZX3FjzuAIAPi30EowijwA",
      "description": "",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 62,
      "verdict": {
       "code": "buy",
@@ -3119,7 +3228,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI2LTEyLTMxKAFqBwgBEgNWSUVyDQgCEgkvbS8wNXltanAaJhIKMjAyNy0wMS0wNygBag0IAhIJL20vMDV5bWpwcgcIARIDVklFQAFIA1IDRVVSYKAfeoABQ2pSSU9WTlpiVnBtTUdSNlIwRkJWRmhLU0ZGQ1J5MHRMUzB0TFc5NVoyNHhNQzF1TWtGQlFVRkJSM040WldoalFtMDVhV1ZCRWhORVpXRnNRMjl1YzNSeVlXbHVkSE13TFRFeEdnc0k2Y2tFRUFJYUEwVlZVamc0Y0xiekJBPT0&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn0.gstatic.com/licensed-image?q=tbn:ANd9GcQPsyE6g4vd598NrwguYW5NS4kN93kfsrF8crLllATC-TaV1jG_EBrJJgA0Ys3oaUxcnePtVfehKiqIDEJdHQp769_mfnV0NSI",
      "description": "Finnish Lapland village known for Northern Lights sightings & as the folkloric home of Santa Claus.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 61,
      "verdict": {
       "code": "watch",
@@ -3204,7 +3313,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAxLTE2KAFqBwgBEgNWSUVyDAgCEggvbS8wMzFobRolEgoyMDI3LTAxLTIzKAFqDAgCEggvbS8wMzFobXIHCAESA1ZJRUABSANSA0VVUmCgH3qAAUNqUklPVk5aYlZwbU1HUjZSMEZCVkZoS1NGRkNSeTB0TFMwdExXOTVaMjR4TUMxdU1rRkJRVUZCUjNONFpXaGpRbTA1YVdWQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xUSXpHZ3NJKy9RQ0VBSWFBMFZWVWpnNGNMbVBBdz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR9zf3XWvSIGs46_EqsQ5uVYkimn1p_oKd-YIyarxCoH8_U2GwKI1QX_Dqzq9-88FmlaQoNSg",
      "description": "Canary Island whose beaches & constant winds draw surfers, sailors & divers year-round.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 60,
      "verdict": {
       "code": "watch",
@@ -3268,7 +3377,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTAzLTA5KAFqBwgBEgNWSUVyDQgCEgkvbS8wMThiNnEaJhIKMjAyNy0wMy0xNigBag0IAhIJL20vMDE4YjZxcgcIARIDVklFQAFIA1IDRVVSYKAfeoABQ2pSSU9WTlpiVnBtTUdSNlIwRkJWRmhLU0ZGQ1J5MHRMUzB0TFc5NVoyNHhNQzF1TWtGQlFVRkJSM040WldoalFtMDVhV1ZCRWhORVpXRnNRMjl1YzNSeVlXbHVkSE13TFRFM0dnc0k1OWdGRUFJYUEwVlZVamc0Y01lTUJnPT0&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcRnDU4bOAUqYiqp_HabPlE_V8ychtaCaEHpZHPZY2MNfPIreqyC_U8QtjTlwJ-ZCQ3Q7yUpmA",
      "description": "",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 60,
      "verdict": {
       "code": "watch",
@@ -3355,7 +3464,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAyLTEyKAFqBwgBEgNWSUVyDAgCEggvbS8wOTVsMBolEgoyMDI3LTAyLTIwKAFqDAgCEggvbS8wOTVsMHIHCAESA1ZJRUABSANSA0VVUmCgH3qAAUNqUklPVk5aYlZwbU1HUjZSMEZCVkZoS1NGRkNSeTB0TFMwdExXOTVaMjR4TUMxdU1rRkJRVUZCUjNONFpXaGpRbTA1YVdWQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURTRHZ3NJbWFnREVBSWFBMFZWVWpnNGNLbkdBdz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcRGLGdzyzJdk_GVcyM2Ia4SOBSQsW_BUZyjhiV5Ix3ZnlxPzGkheEyAho7mBMutUc0aLjMV2A",
      "description": "City with a harbourside cultural hub, SS Great Britain, Clifton Suspension Bridge and Banksy art.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 59,
      "verdict": {
       "code": "watch",
@@ -3442,7 +3551,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTA1LTMwKAFqBwgBEgNWSUVyDAgCEggvbS8wNTJwNxolEgoyMDI3LTA2LTEyKAFqDAgCEggvbS8wNTJwN3IHCAESA1ZJRUABSANSA0VVUmCgH3p8Q2pSSU9WTlpiVnBtTUdSNlIwRkJWRmhLU0ZGQ1J5MHRMUzB0TFc5NVoyNHhNQzF1TWtGQlFVRkJSM040WldoalFtMDVhV1ZCRWhKRVpXRnNRMjl1YzNSeVlXbHVkSE13TFRZYUN3aitqZzBRQWhvRFJWVlNPRGh3bTRZTw&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTLcktxBnR4V_Msujpe4_PbveJbSJ7DgeMomdvzM6LNzl2zgNUXBNe5gSS_E45U3CGPCe4-tg",
      "description": "Canadian city known for Vieux-Montréal (old city), Notre-Dame Basilica & Montreal Botanical Garden.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 59,
      "verdict": {
       "code": "buy",
@@ -3527,7 +3636,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAhopEgoyMDI3LTAyLTE3KAFqBwgBEgNWSUVyEAgCEgwvZy8xMTl4NzZqMXAaKRIKMjAyNy0wMi0yMygBahAIAhIML2cvMTE5eDc2ajFwcgcIARIDVklFQAFIA1IDRVVSYKAfeoABQ2pSSU9WTlpiVnBtTUdSNlIwRkJWRmhLU0ZGQ1J5MHRMUzB0TFc5NVoyNHhNQzF1TWtGQlFVRkJSM040WldoalFtMDVhV1ZCRWhORVpXRnNRMjl1YzNSeVlXbHVkSE13TFRFd0dnc0luSzRFRUFJYUEwVlZVamc0Y083VkJBPT0&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn1.gstatic.com/licensed-image?q=tbn:ANd9GcR9pjEt7avnJ29A1lZqfEWJvAKH9EtYcATds7hwENCVKzImgKujhVm8kMqVT1TTwlTtO63CWNRAtzS9BTjyZEXcWF_hgLV4F0w",
      "description": "",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 53,
      "verdict": {
       "code": "watch",
@@ -3556,7 +3665,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTA1LTEzKAFqBwgBEgNWSUVyDAgCEggvbS8wMWN4XxolEgoyMDI3LTA1LTI0KAFqDAgCEggvbS8wMWN4X3IHCAESA1ZJRUABSANSA0VVUmCgH3qAAUNqUklPVk5aYlZwbU1HUjZSMEZCVkZoS1NGRkNSeTB0TFMwdExXOTVaMjR4TUMxdU1rRkJRVUZCUjNONFpXaGpRbTA1YVdWQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURXlHZ3NJM3JBUEVBSWFBMFZWVWpnNGNNUzhFQT09&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcTAJgdBFtHbYDoMmLoSFnvHTeNX45_-ixwuINtTQcw5wEbrVl5kKbZqlLqWMVRYWkNp4P_Gug",
      "description": "Massachusetts capital known for Revolutionary War history, Red Sox baseball & clam chowder.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 52,
      "verdict": {
       "code": "watch",
@@ -3585,7 +3694,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAxLTI5KAFqBwgBEgNWSUVyDAgCEggvbS8waDdoNholEgoyMDI3LTAyLTA5KAFqDAgCEggvbS8waDdoNnIHCAESA1ZJRUABSANSA0VVUmCgH3qAAUNqUklPVk5aYlZwbU1HUjZSMEZCVkZoS1NGRkNSeTB0TFMwdExXOTVaMjR4TUMxdU1rRkJRVUZCUjNONFpXaGpRbTA1YVdWQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURTBHZ3NJanFvTUVBSWFBMFZWVWpnNGNKYWFEUT09&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcShuF7ATlX0sKNVnHeTLoHMm5OHkrYL9fK_ioWEA1I4F99HjDg1BJUxMtkKfp2DVUMl1hxhUQ",
      "description": "Big Canadian city with the soaring CN Tower, many parks, a large Chinatown & Royal Ontario Museum.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 51,
      "verdict": {
       "code": "watch",
@@ -3614,7 +3723,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTA2LTA3KAFqBwgBEgNWSUVyDAgCEggvbS8waHNxZholEgoyMDI3LTA2LTIxKAFqDAgCEggvbS8waHNxZnIHCAESA1ZJRUABSANSA0VVUmCgH3qAAUNqUklPVk5aYlZwbU1HUjZSMEZCVkZoS1NGRkNSeTB0TFMwdExXOTVaMjR4TUMxdU1rRkJRVUZCUjNONFpXaGpRbTA1YVdWQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xUSTVHZ3NJN0lvT0VBSWFBMFZWVWpnNGNPK0tEdz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTo3p9tkecWJiNCgcKGJilWgqXRWTyTNcrRj7x_JfexN1iM5semWRM5NfDuE8XSZ9Fb5YoC8Q",
      "description": "South Korean capital with modern skyscrapers, ancient temples, Gyeongbokgung Palace & N Seoul Tower.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 50,
      "verdict": {
       "code": "watch",
@@ -3643,7 +3752,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAhokEgoyMDI3LTAzLTAyKAFqBwgBEgNWSUVyCwgCEgcvbS8wZ3hqGiQSCjIwMjctMDMtMTQoAWoLCAISBy9tLzBneGpyBwgBEgNWSUVAAUgDUgNFVVJgoB96gAFDalJJT1ZOWmJWcG1NR1I2UjBGQlZGaEtTRkZDUnkwdExTMHRMVzk1WjI0eE1DMXVNa0ZCUVVGQlIzTjRaV2hqUW0wNWFXVkJFaE5FWldGc1EyOXVjM1J5WVdsdWRITXdMVEV6R2dzSXg1c0hFQUlhQTBWVlVqZzRjSkhkQnc9PQ&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcSfqKVIj-WaUF8UGRDgz7xtAWUXw2pl884mrNgDCTtk89IwhHr5FcpPpwrjLfE4TNMA-MVFew",
      "description": "UAE capital with skyscrapers, beachside Corniche, Sheikh Zayed Grand Mosque, giant malls & souks.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 49,
      "verdict": {
       "code": "watch",
@@ -3655,7 +3764,7 @@
    ]
   },
   "BUD": {
-   "fetched_at": "2026-12-27T22:20:25Z",
+   "fetched_at": "2026-12-27T22:28:04Z",
    "deals": [
     {
      "id": "deal:BUD:DOH:2026-12-29:2027-01-09:business",
@@ -3677,7 +3786,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI2LTEyLTI5KAFqBwgBEgNCVURyDAgCEggvbS8wZjJ5dxolEgoyMDI3LTAxLTA5KAFqDAgCEggvbS8wZjJ5d3IHCAESA0JVREABSANSA0VVUmCgH3p8Q2pSSVVYcHNTVEJJWWxWbU4yTkJUakZGWkVGQ1J5MHRMUzB0TFMwdExXVnFaV1F4TVVGQlFVRkJSM040Wld4elJFdFJkekpCRWhKRVpXRnNRMjl1YzNSeVlXbHVkSE13TFRBYUN3amUzUVlRQWhvRFJWVlNPRGh3OTVvSA&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzPfPfb2p8crKViKcjZWx89e0qRbneH5hC6xtcziInnC37FRio7-btrf82Gkrth_19OIv00A",
      "description": "Capital city on Doha Bay with a waterfront promenade, the Museum of Islamic Art & Souq Waqif market.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 78,
      "verdict": {
       "code": "buy",
@@ -3762,7 +3871,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTA1LTE5KAFqBwgBEgNCVURyDQgCEgkvbS8wMV9oaHAaJhIKMjAyNy0wNS0yNigBag0IAhIJL20vMDFfaGhwcgcIARIDQlVEQAFIA1IDRVVSYKAfenxDalJJVVhwc1NUQklZbFZtTjJOQlRqRkZaRUZDUnkwdExTMHRMUzB0TFdWcVpXUXhNVUZCUVVGQlIzTjRaV3h6UkV0UmR6SkJFaEpFWldGc1EyOXVjM1J5WVdsdWRITXdMVEVhQ3dpNmp3TVFBaG9EUlZWU09EaHc2YXNE&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcRQluzl3AaE3sVY13eq9lKVMsfVcbma9YgmdCS_kgrQXfCHfpftZq_Aw57gNCBgzSKouO-vNA",
      "description": "Resort city on the Turkish coast, known for its Kaleiçi historic quarter, Roman ruins & beaches.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 64,
      "verdict": {
       "code": "buy",
@@ -3850,7 +3959,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAhokEgoyMDI3LTAyLTAyKAFqBwgBEgNCVURyCwgCEgcvbS8wcnR2GiQSCjIwMjctMDItMDcoAWoLCAISBy9tLzBydHZyBwgBEgNCVURAAUgDUgNFVVJgoB96gAFDalJJVVhwc1NUQklZbFZtTjJOQlRqRkZaRUZDUnkwdExTMHRMUzB0TFdWcVpXUXhNVUZCUVVGQlIzTjRaV3h6UkV0UmR6SkJFaE5FWldGc1EyOXVjM1J5WVdsdWRITXdMVEV5R2dzSXBMVURFQUlhQTBWVlVqZzRjS3ZVQXc9PQ&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcR-MLXbn7zsUuZRNO0Wi8vsvOmsfcZxVVTb8YLTBMXRTfbTN8Z9y70t4I26GBvRY9uNeQTpvg",
      "description": "Algerian capital, with the whitewashed Kasbah district, Ketchaoua Mosque & Maqam Echahid monument.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 58,
      "verdict": {
       "code": "watch",
@@ -3934,7 +4043,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAzLTIwKAFqBwgBEgNCVURyDAgCEggvbS8wZzg2aBolEgoyMDI3LTAzLTI3KAFqDAgCEggvbS8wZzg2aHIHCAESA0JVREABSANSA0VVUmCgH3qAAUNqUklVWHBzU1RCSVlsVm1OMk5CVGpGRlpFRkNSeTB0TFMwdExTMHRMV1ZxWldReE1VRkJRVUZCUjNONFpXeHpSRXRSZHpKQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURTFHZ3NJZ1pzRUVBSWFBMFZWVWpnNGNLVEJCQT09&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRaivIiLzjPepNCFpfI5i0uKwfHlK6jer84T1RyAPY3wDH94jzuZQrj_99a5pErp6xR2Wu0pg",
      "description": "City on the Greek island of Crete, with Venetian harbor, 16th-century lighthouse & Nautical Museum.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 58,
      "verdict": {
       "code": "watch",
@@ -4019,7 +4128,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAxLTAyKAFqBwgBEgNCVURyDAgCEggvbS8wZnE1aholEgoyMDI3LTAxLTA4KAFqDAgCEggvbS8wZnE1anIHCAESA0JVREABSANSA0VVUmCgH3p8Q2pSSVVYcHNTVEJJWWxWbU4yTkJUakZGWkVGQ1J5MHRMUzB0TFMwdExXVnFaV1F4TVVGQlFVRkJSM040Wld4elJFdFJkekpCRWhKRVpXRnNRMjl1YzNSeVlXbHVkSE13TFRJYUN3anJqUWdRQWhvRFJWVlNPRGh3eE5jSQ&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcQK0YJ7f6SrY27ODwZzoMaa5bXIaR6m22vrcV40Eky6HFjDuy9xFeC_hvbz8Ja8UZqP0tBttQ",
      "description": "Kuwait’s capital city, known for its Grand Mosque, Seif Palace watchtower & Souk Al-Mubarakiya.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 58,
      "verdict": {
       "code": "buy",
@@ -4104,7 +4213,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTA0LTE0KAFqBwgBEgNCVURyDAgCEggvbS8waHNxZholEgoyMDI3LTA0LTIwKAFqDAgCEggvbS8waHNxZnIHCAESA0JVREABSANSA0VVUmCgH3p8Q2pSSVVYcHNTVEJJWWxWbU4yTkJUakZGWkVGQ1J5MHRMUzB0TFMwdExXVnFaV1F4TVVGQlFVRkJSM040Wld4elJFdFJkekpCRWhKRVpXRnNRMjl1YzNSeVlXbHVkSE13TFRnYUN3ajR2QXdRQWhvRFJWVlNPRGh3cTY0Tg&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTo3p9tkecWJiNCgcKGJilWgqXRWTyTNcrRj7x_JfexN1iM5semWRM5NfDuE8XSZ9Fb5YoC8Q",
      "description": "South Korean capital with modern skyscrapers, ancient temples, Gyeongbokgung Palace & N Seoul Tower.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 58,
      "verdict": {
       "code": "watch",
@@ -4189,7 +4298,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAyLTE0KAFqBwgBEgNCVURyDAgCEggvbS8wNF96MRolEgoyMDI3LTAyLTIwKAFqDAgCEggvbS8wNF96MXIHCAESA0JVREABSANSA0VVUmCgH3p8Q2pSSVVYcHNTVEJJWWxWbU4yTkJUakZGWkVGQ1J5MHRMUzB0TFMwdExXVnFaV1F4TVVGQlFVRkJSM040Wld4elJFdFJkekpCRWhKRVpXRnNRMjl1YzNSeVlXbHVkSE13TFRVYUN3ajcyd01RQWhvRFJWVlNPRGh3NGYwRA&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQYRGcaMwi5VCh59wzFFZgJHOTLQJeWTl_LeSaFKuP5FaheREPTQ7VG2qRoCkwWvg4lFW7yWQ",
      "description": "Volcanic Portuguese islands home to Madeira wine, capital Funchal & trails along old aqueducts.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 57,
      "verdict": {
       "code": "watch",
@@ -4274,7 +4383,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTAzLTI4KAFqBwgBEgNCVURyDQgCEgkvbS8wMWYwOHIaJhIKMjAyNy0wNC0wMigBag0IAhIJL20vMDFmMDhycgcIARIDQlVEQAFIA1IDRVVSYKAfenxDalJJVVhwc1NUQklZbFZtTjJOQlRqRkZaRUZDUnkwdExTMHRMUzB0TFdWcVpXUXhNVUZCUVVGQlIzTjRaV3h6UkV0UmR6SkJFaEpFWldGc1EyOXVjM1J5WVdsdWRITXdMVFFhQ3dqZjJnWVFBaG9EUlZWU09EaHczSmNI&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcRC33pKEajeWLvqnU2QbRPQPuUOaaje0rOmLW83IXxxBldpuTTZiqOKqvTSZQZHpV163YYLPA",
      "description": "Gulf city with skyscrapers like Burj Khalifa, huge malls & Atlantis, a resort on artificial islands.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 57,
      "verdict": {
       "code": "watch",
@@ -4359,7 +4468,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAzLTE3KAFqBwgBEgNCVURyDAgCEggvbS8wNmZsZxolEgoyMDI3LTAzLTI3KAFqDAgCEggvbS8wNmZsZ3IHCAESA0JVREABSANSA0VVUmCgH3p8Q2pSSVVYcHNTVEJJWWxWbU4yTkJUakZGWkVGQ1J5MHRMUzB0TFMwdExXVnFaV1F4TVVGQlFVRkJSM040Wld4elJFdFJkekpCRWhKRVpXRnNRMjl1YzNSeVlXbHVkSE13TFRZYUN3aVhwQU1RQWhvRFJWVlNPRGh3Z3NJRA&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcTqnB6AXO1zobRMmgYUXvPJxrghHf8MW-U10tbG-KxTnZ2CaZcjGRMREC0A2n4VPEOrBW2HIg",
      "description": "Capital city with museums tracing Viking history, Hallgrimskirkja church, bars & Blue Lagoon spa.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 56,
      "verdict": {
       "code": "watch",
@@ -4447,14 +4556,70 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAyLTAyKAFqBwgBEgNCVURyDAgCEggvbS8wMWdmNRolEgoyMDI3LTAyLTA4KAFqDAgCEggvbS8wMWdmNXIHCAESA0JVREABSANSA0VVUmCgH3qAAUNqUklVWHBzU1RCSVlsVm1OMk5CVGpGRlpFRkNSeTB0TFMwdExTMHRMV1ZxWldReE1VRkJRVUZCUjNONFpXeHpSRXRSZHpKQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURXpHZ3NJOGQwREVBSWFBMFZWVWpnNGNPbi9Bdz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcSqMrxrUxXLhhwdDmX4GrnOy5i0RHO9oFTtHYSSgjN1cBPvojSjpMS6GkDiIHU05CYUEHTaTA",
      "description": "Capital of Azerbaijan known for its medieval walled city, home to the iconic Maiden Tower. \n\n\n\n",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 56,
      "verdict": {
       "code": "watch",
       "label": "sledovať",
       "reason": "29 % pod bežnou cenou"
      },
-     "preferred": true
+     "preferred": true,
+     "detail": {
+      "segments": [
+       {
+        "airline": "Lufthansa",
+        "flight_number": "LH 1337",
+        "airplane": "Airbus A319",
+        "from": "BUD",
+        "from_name": "Budapest Ferenc Liszt International Airport",
+        "to": "FRA",
+        "to_name": "Frankfurt Airport",
+        "departure": "2027-02-02 14:25",
+        "arrival": "2027-02-02 16:10",
+        "duration": 105,
+        "travel_class": "Business Class"
+       },
+       {
+        "airline": "Lufthansa",
+        "flight_number": "LH 612",
+        "airplane": "Airbus A320neo",
+        "from": "FRA",
+        "from_name": "Frankfurt Airport",
+        "to": "GYD",
+        "to_name": "Heydar Aliyev International Airport",
+        "departure": "2027-02-02 19:50",
+        "arrival": "2027-02-03 03:35",
+        "duration": 285,
+        "travel_class": "Business Class"
+       }
+      ],
+      "layovers": [
+       {
+        "id": "FRA",
+        "name": "Frankfurt Airport",
+        "duration": 220,
+        "overnight": false
+       }
+      ],
+      "airlines": [
+       "Lufthansa"
+      ],
+      "airline_label": "Lufthansa",
+      "total_duration": 610,
+      "price": 612,
+      "carbon_kg": 572,
+      "aircraft": [
+       "Airbus A319",
+       "Airbus A320neo"
+      ],
+      "aircraft_summary": "Airbus A319 · Airbus A320neo",
+      "fetched_at": "2026-12-27T22:27:57Z"
+     },
+     "aircraft_summary": "Airbus A319 · Airbus A320neo",
+     "airlines": [
+      "Lufthansa"
+     ],
+     "airline_main": "Lufthansa"
     },
     {
      "id": "deal:BUD:CKG:2027-03-02:2027-03-09:business",
@@ -4476,14 +4641,70 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTAzLTAyKAFqBwgBEgNCVURyDQgCEgkvbS8wMTcyMzYaJhIKMjAyNy0wMy0wOSgBag0IAhIJL20vMDE3MjM2cgcIARIDQlVEQAFIA1IDRVVSYKAfenxDalJJVVhwc1NUQklZbFZtTjJOQlRqRkZaRUZDUnkwdExTMHRMUzB0TFdWcVpXUXhNVUZCUVVGQlIzTjRaV3h6UkV0UmR6SkJFaEpFWldGc1EyOXVjM1J5WVdsdWRITXdMVE1hQ3dqeDJ3b1FBaG9EUlZWU09EaHdwcjBM&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcRrgrEH28qjtgoUQWJ94MOZTa92RRY2fpxuhR2YI8IMk1qkwMf9UBd9CJss--9P2DlkgICQBA",
      "description": "Massive Yangtze River city with access to Three Gorges Dam, hot springs & Dazu rock carvings.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 55,
      "verdict": {
       "code": "buy",
       "label": "kúpiť teraz",
       "reason": "40 % pod bežnou cenou"
      },
-     "preferred": false
+     "preferred": false,
+     "detail": {
+      "segments": [
+       {
+        "airline": "China Southern",
+        "flight_number": "CZ 650",
+        "airplane": "Boeing 787",
+        "from": "BUD",
+        "from_name": "Budapest Ferenc Liszt International Airport",
+        "to": "CAN",
+        "to_name": "Guangzhou Baiyun International Airport",
+        "departure": "2027-03-02 11:45",
+        "arrival": "2027-03-03 05:30",
+        "duration": 645,
+        "travel_class": "Business Class"
+       },
+       {
+        "airline": "China Southern",
+        "flight_number": "CZ 2369",
+        "airplane": "Airbus A320neo",
+        "from": "CAN",
+        "from_name": "Guangzhou Baiyun International Airport",
+        "to": "CKG",
+        "to_name": "Chongqing Jiangbei International Airport",
+        "departure": "2027-03-03 07:30",
+        "arrival": "2027-03-03 09:40",
+        "duration": 130,
+        "travel_class": "Economy"
+       }
+      ],
+      "layovers": [
+       {
+        "id": "CAN",
+        "name": "Guangzhou Baiyun International Airport",
+        "duration": 120,
+        "overnight": false
+       }
+      ],
+      "airlines": [
+       "China Southern"
+      ],
+      "airline_label": "China Southern",
+      "total_duration": 895,
+      "price": 1757,
+      "carbon_kg": 2547,
+      "aircraft": [
+       "Boeing 787",
+       "Airbus A320neo"
+      ],
+      "aircraft_summary": "Boeing 787 · Airbus A320neo",
+      "fetched_at": "2026-12-27T22:28:04Z"
+     },
+     "aircraft_summary": "Boeing 787 · Airbus A320neo",
+     "airlines": [
+      "China Southern"
+     ],
+     "airline_main": "China Southern"
     },
     {
      "id": "deal:BUD:HER:2027-04-02:2027-04-09:business",
@@ -4505,7 +4726,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTA0LTAyKAFqBwgBEgNCVURyDAgCEggvbS8wZzg3YholEgoyMDI3LTA0LTA5KAFqDAgCEggvbS8wZzg3YnIHCAESA0JVREABSANSA0VVUmCgH3qAAUNqUklVWHBzU1RCSVlsVm1OMk5CVGpGRlpFRkNSeTB0TFMwdExTMHRMV1ZxWldReE1VRkJRVUZCUjNONFpXeHpSRXRSZHpKQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xUSXlHZ3NJeTVFREVBSWFBMFZWVWpnNGNJMnVBdz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcQP9-J4xOoVmW5wK35T5aZO7nfzvnK6a1Eh3BGmyIKbE6b3DzIRGcEWoXcEaDCfqiqvZLs_Hw",
      "description": "Port city on the Greek island of Crete, with the Palace of Knossos & 16th-century Koules fortress.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 52,
      "verdict": {
       "code": "watch",
@@ -4534,7 +4755,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAyLTEyKAFqBwgBEgNCVURyDAgCEggvbS8wOTVsMBolEgoyMDI3LTAyLTIwKAFqDAgCEggvbS8wOTVsMHIHCAESA0JVREABSANSA0VVUmCgH3qAAUNqUklVWHBzU1RCSVlsVm1OMk5CVGpGRlpFRkNSeTB0TFMwdExTMHRMV1ZxWldReE1VRkJRVUZCUjNONFpXeHpSRXRSZHpKQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xUSXpHZ3NJcXI4REVBSWFBMFZWVWpnNGNJemZBdz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcRGLGdzyzJdk_GVcyM2Ia4SOBSQsW_BUZyjhiV5Ix3ZnlxPzGkheEyAho7mBMutUc0aLjMV2A",
      "description": "City with a harbourside cultural hub, SS Great Britain, Clifton Suspension Bridge and Banksy art.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 52,
      "verdict": {
       "code": "watch",
@@ -4563,7 +4784,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAzLTI3KAFqBwgBEgNCVURyDAgCEggvbS8wZmJ3cRolEgoyMDI3LTA0LTAxKAFqDAgCEggvbS8wZmJ3cXIHCAESA0JVREABSANSA0VVUmCgH3qAAUNqUklVWHBzU1RCSVlsVm1OMk5CVGpGRlpFRkNSeTB0TFMwdExTMHRMV1ZxWldReE1VRkJRVUZCUjNONFpXeHpSRXRSZHpKQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURXdHZ3NJM2NnREVBSWFBMFZWVWpnNGNKVHBBdz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRZh6ZGlrjpV_6dTFVT2alRYkshFGruG6x40WAvGcZBnsHr90Dc41YOXTr4561ZxTh-rv2fiw",
      "description": "Croatian coast city with a walled Old Town, Banje beach, art galleries & a baroque cathedral.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 49,
      "verdict": {
       "code": "watch",
@@ -4592,7 +4813,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTA1LTA0KAFqBwgBEgNCVURyDQgCEgkvbS8wOWxna3oaJhIKMjAyNy0wNS0xMigBag0IAhIJL20vMDlsZ2t6cgcIARIDQlVEQAFIA1IDRVVSYKAfeoABQ2pSSVVYcHNTVEJJWWxWbU4yTkJUakZGWkVGQ1J5MHRMUzB0TFMwdExXVnFaV1F4TVVGQlFVRkJSM040Wld4elJFdFJkekpCRWhORVpXRnNRMjl1YzNSeVlXbHVkSE13TFRFMkdnc0k4WXdERUFJYUEwVlZVamc0Y0lpcEF3PT0&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcRXFmaLOGoswYN64_qnvq6UnPJO1oRf_otPw9n9x-6XKlJM0tfn34zlSwuGREReGc5-VU39WA",
      "description": "Capital of Corfu island, with Venetian architecture, 15th-century Old Fortress & Esplanade park.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 48,
      "verdict": {
       "code": "watch",
@@ -4621,7 +4842,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAyLTA5KAFqBwgBEgNCVURyDAgCEggvbS8wMXcydholEgoyMDI3LTAyLTIyKAFqDAgCEggvbS8wMXcydnIHCAESA0JVREABSANSA0VVUmCgH3qAAUNqUklVWHBzU1RCSVlsVm1OMk5CVGpGRlpFRkNSeTB0TFMwdExTMHRMV1ZxWldReE1VRkJRVUZCUjNONFpXeHpSRXRSZHpKQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURTBHZ3NJL3U0REVBSWFBMFZWVWpnNGNKR1NCQT09&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcSL38djCFDAHsWx11s9I7iR5CbeJ-x-l-SUH5SeifEGojQ8oHmV3byEy70aTP-3HkEMEP6GfQ",
      "description": "Egypt's capital with Egyptian Museum artifacts, plus the Pyramids of Giza & Great Sphinx monument.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 48,
      "verdict": {
       "code": "watch",
@@ -4633,7 +4854,7 @@
    ]
   },
   "PRG": {
-   "fetched_at": "2026-12-27T22:20:25Z",
+   "fetched_at": "2026-12-27T22:28:04Z",
    "deals": [
     {
      "id": "deal:PRG:CFU:2027-04-03:2027-04-10:business",
@@ -4655,7 +4876,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTA0LTAzKAFqBwgBEgNQUkdyDQgCEgkvbS8wOWxna3oaJhIKMjAyNy0wNC0xMCgBag0IAhIJL20vMDlsZ2t6cgcIARIDUFJHQAFIA1IDRVVSYKAfenxDalJJWW5sdlJHeHVaMkpaY1VWQlZEYzRUMmRDUnkwdExTMHRMUzB0WldaaVpHRXlNRUZCUVVGQlIzTjRaV3gzUTFReVpIRkJFaEpFWldGc1EyOXVjM1J5WVdsdWRITXdMVEVhQ3dpUDV3SVFBaG9EUlZWU09EaHd6NEFE&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcRXFmaLOGoswYN64_qnvq6UnPJO1oRf_otPw9n9x-6XKlJM0tfn34zlSwuGREReGc5-VU39WA",
      "description": "Capital of Corfu island, with Venetian architecture, 15th-century Old Fortress & Esplanade park.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 81,
      "verdict": {
       "code": "buy",
@@ -4743,7 +4964,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAxLTIyKAFqBwgBEgNQUkdyDAgCEggvbS8wZm4wOBolEgoyMDI3LTAxLTI5KAFqDAgCEggvbS8wZm4wOHIHCAESA1BSR0ABSANSA0VVUmCgH3p8Q2pSSVlubHZSR3h1WjJKWmNVVkJWRGM0VDJkQ1J5MHRMUzB0TFMwdFpXWmlaR0V5TUVGQlFVRkJSM040Wld4M1ExUXlaSEZCRWhKRVpXRnNRMjl1YzNSeVlXbHVkSE13TFRBYUN3aVlpUVFRQWhvRFJWVlNPRGh3bWE0RQ&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcQtEgF04SXEFczYk_1OTQFi1KXmOVshIeHdlrIv5UrqC-x9QQewkhF3ve-PUmlMMjzwZrD6cg",
      "description": "Kazakh capital with Bayterek tower views, Ak Orda Palace & Khan Shatyr Entertainment Center.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 77,
      "verdict": {
       "code": "buy",
@@ -4827,7 +5048,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTAxLTIyKAFqBwgBEgNQUkdyDQgCEgkvbS8wMTUxczEaJhIKMjAyNy0wMS0yOSgBag0IAhIJL20vMDE1MXMxcgcIARIDUFJHQAFIA1IDRVVSYKAfenxDalJJWW5sdlJHeHVaMkpaY1VWQlZEYzRUMmRDUnkwdExTMHRMUzB0WldaaVpHRXlNRUZCUVVGQlIzTjRaV3gzUTFReVpIRkJFaEpFWldGc1EyOXVjM1J5WVdsdWRITXdMVElhQ3dpQ2hBVVFBaG9EUlZWU09EaHc0TEVG&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcSZrfvayQoBfo8g62Td6AuEM__Q33TjC38ceLtCCsVyt13No4xGiqC6WKwIXMTRzjCHVfe8UA",
      "description": "Kazakhstan's ex-capital, known for ornate Orthodox cathedrals, Panfilov Park & nearby mountains.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 72,
      "verdict": {
       "code": "buy",
@@ -4911,7 +5132,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTA0LTE2KAFqBwgBEgNQUkdyDQgCEgkvbS8wMV9oaHAaJhIKMjAyNy0wNC0yNSgBag0IAhIJL20vMDFfaGhwcgcIARIDUFJHQAFIA1IDRVVSYKAfenxDalJJWW5sdlJHeHVaMkpaY1VWQlZEYzRUMmRDUnkwdExTMHRMUzB0WldaaVpHRXlNRUZCUVVGQlIzTjRaV3gzUTFReVpIRkJFaEpFWldGc1EyOXVjM1J5WVdsdWRITXdMVFFhQ3dpdzl3SVFBaG9EUlZWU09EaHdoSklE&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcRQluzl3AaE3sVY13eq9lKVMsfVcbma9YgmdCS_kgrQXfCHfpftZq_Aw57gNCBgzSKouO-vNA",
      "description": "Resort city on the Turkish coast, known for its Kaleiçi historic quarter, Roman ruins & beaches.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 70,
      "verdict": {
       "code": "buy",
@@ -4999,7 +5220,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTAzLTEyKAFqBwgBEgNQUkdyDQgCEgkvbS8wMjFuN18aJhIKMjAyNy0wMy0yMCgBag0IAhIJL20vMDIxbjdfcgcIARIDUFJHQAFIA1IDRVVSYKAfeoABQ2pSSVlubHZSR3h1WjJKWmNVVkJWRGM0VDJkQ1J5MHRMUzB0TFMwdFpXWmlaR0V5TUVGQlFVRkJSM040Wld4M1ExUXlaSEZCRWhORVpXRnNRMjl1YzNSeVlXbHVkSE13TFRFMEdnc0l2UEVDRUFJYUEwVlZVamc0Y05xTEF3PT0&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcQJIFBi06u5mAqiuMA9lUZcQR3AVeRboSBaWTm7r40Y7ixDZx2hSJK2AGxOrMQhgsscyliOOA",
      "description": "City on the island of Ibiza, known for lively nightclubs, Dalt Vila old quarter & beaches.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 63,
      "verdict": {
       "code": "watch",
@@ -5087,7 +5308,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAzLTE4KAFqBwgBEgNQUkdyDAgCEggvbS8wMzFobRolEgoyMDI3LTAzLTI1KAFqDAgCEggvbS8wMzFobXIHCAESA1BSR0ABSANSA0VVUmCgH3qAAUNqUklZbmx2Ukd4dVoySlpjVVZCVkRjNFQyZENSeTB0TFMwdExTMHRaV1ppWkdFeU1FRkJRVUZCUjNONFpXeDNRMVF5WkhGQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURTFHZ3NJcElvREVBSWFBMFZWVWpnNGNLU21Bdz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR9zf3XWvSIGs46_EqsQ5uVYkimn1p_oKd-YIyarxCoH8_U2GwKI1QX_Dqzq9-88FmlaQoNSg",
      "description": "Canary Island whose beaches & constant winds draw surfers, sailors & divers year-round.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 63,
      "verdict": {
       "code": "watch",
@@ -5175,7 +5396,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAxLTE2KAFqBwgBEgNQUkdyDAgCEggvbS8wNF96MRolEgoyMDI3LTAxLTIzKAFqDAgCEggvbS8wNF96MXIHCAESA1BSR0ABSANSA0VVUmCgH3qAAUNqUklZbmx2Ukd4dVoySlpjVVZCVkRjNFQyZENSeTB0TFMwdExTMHRaV1ppWkdFeU1FRkJRVUZCUjNONFpXeDNRMVF5WkhGQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURTRHZ3NJZ2V3Q0VBSWFBMFZWVWpnNGNPNkZBdz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQYRGcaMwi5VCh59wzFFZgJHOTLQJeWTl_LeSaFKuP5FaheREPTQ7VG2qRoCkwWvg4lFW7yWQ",
      "description": "Volcanic Portuguese islands home to Madeira wine, capital Funchal & trails along old aqueducts.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 60,
      "verdict": {
       "code": "watch",
@@ -5263,7 +5484,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAyLTAyKAFqBwgBEgNQUkdyDAgCEggvbS8wMWdmNRolEgoyMDI3LTAyLTA4KAFqDAgCEggvbS8wMWdmNXIHCAESA1BSR0ABSANSA0VVUmCgH3qAAUNqUklZbmx2Ukd4dVoySlpjVVZCVkRjNFQyZENSeTB0TFMwdExTMHRaV1ppWkdFeU1FRkJRVUZCUjNONFpXeDNRMVF5WkhGQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURTVHZ3NJbTdRREVBSWFBMFZWVWpnNGNKalRBdz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcSqMrxrUxXLhhwdDmX4GrnOy5i0RHO9oFTtHYSSgjN1cBPvojSjpMS6GkDiIHU05CYUEHTaTA",
      "description": "Capital of Azerbaijan known for its medieval walled city, home to the iconic Maiden Tower. \n\n\n\n",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 59,
      "verdict": {
       "code": "watch",
@@ -5348,7 +5569,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI2LTEyLTI4KAFqBwgBEgNQUkdyDQgCEgkvbS8wMl8yODYaJhIKMjAyNy0wMS0wMygBag0IAhIJL20vMDJfMjg2cgcIARIDUFJHQAFIA1IDRVVSYKAfenxDalJJWW5sdlJHeHVaMkpaY1VWQlZEYzRUMmRDUnkwdExTMHRMUzB0WldaaVpHRXlNRUZCUVVGQlIzTjRaV3gzUTFReVpIRkJFaEpFWldGc1EyOXVjM1J5WVdsdWRITXdMVGNhQ3dpRHBRc1FBaG9EUlZWU09EaHcwWXNN&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcQ46_xCfGRQaK3ZPmyS7aDTW6zDWC_KSmhJs1egRHKcpH-ogxi369ajzdmBuBDjZoqzBLFCgA",
      "description": "Influential metropolis known for the Statue of Liberty, Empire State Building & Times Square.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 57,
      "verdict": {
       "code": "watch",
@@ -5433,7 +5654,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAhokEgoyMDI2LTEyLTMxKAFqBwgBEgNQUkdyCwgCEgcvbS8wZ3hqGiQSCjIwMjctMDEtMDYoAWoLCAISBy9tLzBneGpyBwgBEgNQUkdAAUgDUgNFVVJgoB96fENqUklZbmx2Ukd4dVoySlpjVVZCVkRjNFQyZENSeTB0TFMwdExTMHRaV1ppWkdFeU1FRkJRVUZCUjNONFpXeDNRMVF5WkhGQkVoSkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xUa2FDd2pPM2dnUUFob0RSVlZTT0Rod2hhNEo&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcSfqKVIj-WaUF8UGRDgz7xtAWUXw2pl884mrNgDCTtk89IwhHr5FcpPpwrjLfE4TNMA-MVFew",
      "description": "UAE capital with skyscrapers, beachside Corniche, Sheikh Zayed Grand Mosque, giant malls & souks.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 54,
      "verdict": {
       "code": "watch",
@@ -5462,7 +5683,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTAyLTI4KAFqBwgBEgNQUkdyDQgCEgkvbS8wMXM4d20aJhIKMjAyNy0wMy0wNygBag0IAhIJL20vMDFzOHdtcgcIARIDUFJHQAFIA1IDRVVSYKAfeoABQ2pSSVlubHZSR3h1WjJKWmNVVkJWRGM0VDJkQ1J5MHRMUzB0TFMwdFpXWmlaR0V5TUVGQlFVRkJSM040Wld4M1ExUXlaSEZCRWhORVpXRnNRMjl1YzNSeVlXbHVkSE13TFRJMEdnc0k5b29ERUFJYUEwVlZVamc0Y1B5bUF3PT0&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcQgkQs6kltfuM-3aGhcIbhzXLfBPnpvYTJZi3pkcTl9UVUAVYzuzOYH6dCsd4fb1UKem4mEug",
      "description": "Spanish volcanic island, with beaches, Timanfaya National Park & César Manrique art.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 53,
      "verdict": {
       "code": "watch",
@@ -5491,7 +5712,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAzLTAxKAFqBwgBEgNQUkdyDAgCEggvbS8wMXcydholEgoyMDI3LTAzLTE1KAFqDAgCEggvbS8wMXcydnIHCAESA1BSR0ABSANSA0VVUmCgH3qAAUNqUklZbmx2Ukd4dVoySlpjVVZCVkRjNFQyZENSeTB0TFMwdExTMHRaV1ppWkdFeU1FRkJRVUZCUjNONFpXeDNRMVF5WkhGQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURTJHZ3NJZ3VFREVBSWFBMFZWVWpnNGNKYURCQT09&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcSL38djCFDAHsWx11s9I7iR5CbeJ-x-l-SUH5SeifEGojQ8oHmV3byEy70aTP-3HkEMEP6GfQ",
      "description": "Egypt's capital with Egyptian Museum artifacts, plus the Pyramids of Giza & Great Sphinx monument.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 53,
      "verdict": {
       "code": "watch",
@@ -5520,7 +5741,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI2LTEyLTMxKAFqBwgBEgNQUkdyDAgCEggvbS8wZnE1aholEgoyMDI3LTAxLTA2KAFqDAgCEggvbS8wZnE1anIHCAESA1BSR0ABSANSA0VVUmCgH3qAAUNqUklZbmx2Ukd4dVoySlpjVVZCVkRjNFQyZENSeTB0TFMwdExTMHRaV1ppWkdFeU1FRkJRVUZCUjNONFpXeDNRMVF5WkhGQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURXhHZ3NJcm9RSkVBSWFBMFZWVWpnNGNMeldDUT09&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcQK0YJ7f6SrY27ODwZzoMaa5bXIaR6m22vrcV40Eky6HFjDuy9xFeC_hvbz8Ja8UZqP0tBttQ",
      "description": "Kuwait’s capital city, known for its Grand Mosque, Seif Palace watchtower & Souk Al-Mubarakiya.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 53,
      "verdict": {
       "code": "watch",
@@ -5549,7 +5770,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAzLTIxKAFqBwgBEgNQUkdyDAgCEggvbS8wZmJ3cRolEgoyMDI3LTAzLTI2KAFqDAgCEggvbS8wZmJ3cXIHCAESA1BSR0ABSANSA0VVUmCgH3qAAUNqUklZbmx2Ukd4dVoySlpjVVZCVkRjNFQyZENSeTB0TFMwdExTMHRaV1ppWkdFeU1FRkJRVUZCUjNONFpXeDNRMVF5WkhGQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xUSTRHZ3NJdXNVREVBSWFBMFZWVWpnNGNOVGxBdz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRZh6ZGlrjpV_6dTFVT2alRYkshFGruG6x40WAvGcZBnsHr90Dc41YOXTr4561ZxTh-rv2fiw",
      "description": "Croatian coast city with a walled Old Town, Banje beach, art galleries & a baroque cathedral.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 51,
      "verdict": {
       "code": "watch",
@@ -5578,7 +5799,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTAxLTIwKAFqBwgBEgNQUkdyDQgCEgkvbS8wMnhiemoaJhIKMjAyNy0wMi0wNSgBag0IAhIJL20vMDJ4YnpqcgcIARIDUFJHQAFIA1IDRVVSYKAfeoABQ2pSSVlubHZSR3h1WjJKWmNVVkJWRGM0VDJkQ1J5MHRMUzB0TFMwdFpXWmlaR0V5TUVGQlFVRkJSM040Wld4M1ExUXlaSEZCRWhORVpXRnNRMjl1YzNSeVlXbHVkSE13TFRJd0dnc0lzYXdGRUFJYUEwVlZVamc0Y1A3Y0JRPT0&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ_38m4ScWEVesROzugx8HzxI19bi1TpO6-HaeSR3b28q1KTU2UHcIX6k-xx2g2KZD8K8eGVg",
      "description": "Egyptian resort town with many diving & snorkeling sites like Giftun Island, plus sandy beaches.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 51,
      "verdict": {
       "code": "watch",
@@ -5607,7 +5828,7 @@
      "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI2LTEyLTI5KAFqBwgBEgNQUkdyDAgCEggvbS8wZjJ5dxolEgoyMDI3LTAxLTA0KAFqDAgCEggvbS8wZjJ5d3IHCAESA1BSR0ABSANSA0VVUmCgH3qAAUNqUklZbmx2Ukd4dVoySlpjVVZCVkRjNFQyZENSeTB0TFMwdExTMHRaV1ppWkdFeU1FRkJRVUZCUjNONFpXeDNRMVF5WkhGQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURTNHZ3NJOGF3S0VBSWFBMFZWVWpnNGNQdUtDdz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzPfPfb2p8crKViKcjZWx89e0qRbneH5hC6xtcziInnC37FRio7-btrf82Gkrth_19OIv00A",
      "description": "Capital city on Doha Bay with a waterfront promenade, the Museum of Islamic Art & Souq Waqif market.",
-     "found_at": "2026-12-27T22:20:12Z",
+     "found_at": "2026-12-27T22:27:49Z",
      "score": 49,
      "verdict": {
       "code": "watch",
