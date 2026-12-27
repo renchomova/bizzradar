@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-27T21:42:27Z",
+ "updated_at": "2026-12-27T21:49:41Z",
  "currency": "EUR",
  "demo": false,
  "cabin": "business",
@@ -850,7 +850,7 @@
    },
    "preferred": true,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": null
+   "prev_price": 750
   },
   {
    "id": "deal:PRG:FNC:2027-01-16:2027-01-23:business",
@@ -881,7 +881,7 @@
    },
    "preferred": true,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": null
+   "prev_price": 466
   },
   {
    "id": "deal:VIE:EVE:2027-03-09:2027-03-16:business",
@@ -912,7 +912,7 @@
    },
    "preferred": true,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": null
+   "prev_price": 933
   },
   {
    "id": "deal:VIE:BRS:2027-02-12:2027-02-20:business",
@@ -943,7 +943,7 @@
    },
    "preferred": true,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": null
+   "prev_price": 543
   },
   {
    "id": "deal:PRG:GYD:2027-02-02:2027-02-08:business",
@@ -974,7 +974,7 @@
    },
    "preferred": true,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": null
+   "prev_price": 559
   },
   {
    "id": "deal:VIE:YUL:2027-05-30:2027-06-12:business",
@@ -1084,7 +1084,7 @@
    },
    "preferred": true,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": null
+   "prev_price": 560
   },
   {
    "id": "deal:BUD:KWI:2027-01-02:2027-01-08:business",
@@ -1194,7 +1194,7 @@
    },
    "preferred": true,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": null
+   "prev_price": 2045
   },
   {
    "id": "deal:BUD:FNC:2027-02-14:2027-02-20:business",
@@ -1349,7 +1349,7 @@
    },
    "preferred": true,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": null
+   "prev_price": 612
   },
   {
    "id": "deal:BUD:CKG:2027-03-02:2027-03-09:business",
@@ -1411,7 +1411,7 @@
    },
    "preferred": false,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": null
+   "prev_price": 1432
   },
   {
    "id": "deal:PRG:ACE:2027-02-28:2027-03-07:business",
@@ -1442,7 +1442,7 @@
    },
    "preferred": true,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": null
+   "prev_price": 506
   },
   {
    "id": "deal:PRG:CAI:2027-03-01:2027-03-15:business",
@@ -1473,7 +1473,7 @@
    },
    "preferred": false,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": null
+   "prev_price": 616
   },
   {
    "id": "deal:VIE:AOK:2027-02-17:2027-02-23:business",
@@ -1504,7 +1504,7 @@
    },
    "preferred": false,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": null
+   "prev_price": 715
   },
   {
    "id": "deal:PRG:KWI:2026-12-31:2027-01-06:business",
@@ -1535,7 +1535,7 @@
    },
    "preferred": false,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": null
+   "prev_price": 1481
   },
   {
    "id": "deal:VIE:FUE:2027-01-16:2027-01-23:business",
@@ -1566,7 +1566,7 @@
    },
    "preferred": false,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": null
+   "prev_price": 478
   },
   {
    "id": "deal:BUD:HER:2027-04-02:2027-04-09:business",
@@ -1597,7 +1597,7 @@
    },
    "preferred": true,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": null
+   "prev_price": 515
   },
   {
    "id": "deal:BUD:BRS:2027-02-12:2027-02-20:business",
@@ -1628,7 +1628,7 @@
    },
    "preferred": true,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": null
+   "prev_price": 573
   },
   {
    "id": "deal:VIE:BOS:2027-05-13:2027-05-24:business",
@@ -1659,7 +1659,7 @@
    },
    "preferred": false,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": null
+   "prev_price": 2520
   },
   {
    "id": "deal:PRG:DBV:2027-03-21:2027-03-26:business",
@@ -1690,7 +1690,7 @@
    },
    "preferred": true,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": null
+   "prev_price": 581
   },
   {
    "id": "deal:PRG:HRG:2027-01-20:2027-02-05:business",
@@ -1721,7 +1721,7 @@
    },
    "preferred": false,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": null
+   "prev_price": 877
   },
   {
    "id": "deal:VIE:YYZ:2027-01-29:2027-02-09:business",
@@ -1752,7 +1752,7 @@
    },
    "preferred": false,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": null
+   "prev_price": 2020
   },
   {
    "id": "deal:BUD:CHQ:2027-03-20:2027-03-27:business",
@@ -1783,7 +1783,7 @@
    },
    "preferred": false,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": null
+   "prev_price": 690
   },
   {
    "id": "deal:VIE:ICN:2027-06-07:2027-06-21:business",
@@ -1814,7 +1814,7 @@
    },
    "preferred": true,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": null
+   "prev_price": 2308
   },
   {
    "id": "deal:BUD:DBV:2027-03-27:2027-04-01:business",
@@ -1845,7 +1845,7 @@
    },
    "preferred": false,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": null
+   "prev_price": 585
   },
   {
    "id": "deal:VIE:AUH:2027-03-02:2027-03-14:business",
@@ -1876,7 +1876,7 @@
    },
    "preferred": false,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": null
+   "prev_price": 1183
   },
   {
    "id": "deal:PRG:DOH:2026-12-29:2027-01-04:business",
@@ -1907,7 +1907,7 @@
    },
    "preferred": false,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": null
+   "prev_price": 1696
   },
   {
    "id": "deal:BUD:CFU:2027-05-04:2027-05-12:business",
@@ -1938,7 +1938,7 @@
    },
    "preferred": false,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": null
+   "prev_price": 509
   },
   {
    "id": "deal:BUD:CAI:2027-02-09:2027-02-22:business",
@@ -1969,95 +1969,97 @@
    },
    "preferred": false,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": null
+   "prev_price": 634
   }
  ],
  "watch": [
   {
    "id": "vie-bkk",
    "label": "Bangkok",
-   "origin": "VIE",
+   "origin": "PRG",
+   "any_origin": true,
+   "origins_pool": "VIE,BUD,PRG,KSC",
    "destination": "BKK",
    "cabin": "business",
    "max_price": 2000,
-   "price": 2484,
+   "price": 2186,
    "out_date": "2027-02-10",
    "ret_date": "2027-02-24",
    "nights": 14,
-   "airline": "Royal Jordanian",
+   "airline": "Etihad",
    "stops": 1,
-   "aircraft_summary": "Airbus A320neo · Boeing 787",
+   "aircraft_summary": "Boeing 787-10 · Airbus A380",
    "detail": {
     "segments": [
      {
-      "airline": "Royal Jordanian",
-      "flight_number": "RJ 160",
-      "airplane": "Airbus A320neo",
-      "from": "VIE",
-      "from_name": "Vienna International Airport",
-      "to": "AMM",
-      "to_name": "Queen Alia International Airport",
-      "departure": "2027-02-10 18:00",
-      "arrival": "2027-02-10 23:40",
-      "duration": 220,
+      "airline": "Etihad",
+      "flight_number": "EY 156",
+      "airplane": "Boeing 787-10",
+      "from": "PRG",
+      "from_name": "Letiště Václava Havla Praha",
+      "to": "AUH",
+      "to_name": "Zayed International Airport",
+      "departure": "2027-02-10 10:20",
+      "arrival": "2027-02-10 19:15",
+      "duration": 355,
       "travel_class": "Business Class"
      },
      {
-      "airline": "Royal Jordanian",
-      "flight_number": "RJ 182",
-      "airplane": "Boeing 787",
-      "from": "AMM",
-      "from_name": "Queen Alia International Airport",
+      "airline": "Etihad",
+      "flight_number": "EY 402",
+      "airplane": "Airbus A380",
+      "from": "AUH",
+      "from_name": "Zayed International Airport",
       "to": "BKK",
       "to_name": "Suvarnabhumi Airport",
-      "departure": "2027-02-11 03:30",
-      "arrival": "2027-02-11 15:30",
-      "duration": 480,
+      "departure": "2027-02-10 21:20",
+      "arrival": "2027-02-11 06:35",
+      "duration": 375,
       "travel_class": "Business Class"
      }
     ],
     "layovers": [
      {
-      "id": "AMM",
-      "name": "Queen Alia International Airport",
-      "duration": 230,
+      "id": "AUH",
+      "name": "Zayed International Airport",
+      "duration": 125,
       "overnight": false
      }
     ],
-    "total_duration": 930,
-    "price": 2484,
-    "carbon_kg": 2041,
+    "total_duration": 855,
+    "price": 2186,
+    "carbon_kg": 2915,
     "aircraft": [
-     "Airbus A320neo",
-     "Boeing 787"
+     "Boeing 787-10",
+     "Airbus A380"
     ],
-    "aircraft_summary": "Airbus A320neo · Boeing 787",
-    "fetched_at": "2026-12-27T21:30:09Z"
+    "aircraft_summary": "Boeing 787-10 · Airbus A380",
+    "fetched_at": "2026-12-27T21:47:50Z"
    },
-   "typical_low": 2100,
-   "typical_high": 2850,
-   "avg_price": 2475,
-   "level": "typical",
-   "checked_at": "2026-12-27T21:30:09Z",
-   "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDVklFcgUSA0JLSxoaEgoyMDI3LTAyLTI0agUSA0JLS3IFEgNWSUVCAQFIA5gBAQ==&hl=en&curr=EUR",
+   "typical_low": null,
+   "typical_high": null,
+   "avg_price": null,
+   "level": "",
+   "checked_at": "2026-12-27T21:47:50Z",
+   "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDUFJHcgUSA0JLSxoaEgoyMDI3LTAyLTI0agUSA0JLS3IFEgNQUkdCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": false,
    "verdict": {
-    "code": "wait",
-    "label": "počkať",
-    "reason": "cena je nad obvyklou úrovňou – možno ešte klesne"
+    "code": "watch",
+    "label": "sledovať",
+    "reason": "primeraná cena"
    },
    "dates": [
     {
      "out_date": "2027-02-10",
      "ret_date": "2027-02-24",
-     "price": 2484,
-     "at": "2026-12-27T21:29:51Z"
+     "price": 2186,
+     "at": "2026-12-27T21:47:38Z"
     },
     {
      "out_date": "2027-05-12",
      "ret_date": "2027-05-22",
-     "price": 2570,
-     "at": "2026-12-27T21:30:09Z"
+     "price": 2187,
+     "at": "2026-12-27T21:47:50Z"
     }
    ]
   },
@@ -2065,10 +2067,12 @@
    "id": "vie-hnd",
    "label": "Tokio (Haneda)",
    "origin": "VIE",
+   "any_origin": true,
+   "origins_pool": "VIE,BUD,PRG,KSC",
    "destination": "HND",
    "cabin": "business",
    "max_price": 2000,
-   "price": 2692,
+   "price": 2691,
    "out_date": "2027-06-09",
    "ret_date": "2027-06-19",
    "nights": 10,
@@ -2113,20 +2117,20 @@
      }
     ],
     "total_duration": 1275,
-    "price": 2692,
+    "price": 2691,
     "carbon_kg": 2736,
     "aircraft": [
      "Airbus A350",
      "Airbus A321"
     ],
     "aircraft_summary": "Airbus A350 · Airbus A321",
-    "fetched_at": "2026-12-27T21:30:24Z"
+    "fetched_at": "2026-12-27T21:48:13Z"
    },
    "typical_low": null,
    "typical_high": null,
    "avg_price": null,
    "level": "",
-   "checked_at": "2026-12-27T21:30:24Z",
+   "checked_at": "2026-12-27T21:48:13Z",
    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDYtMDlqBRIDVklFcgUSA0hORBoaEgoyMDI3LTA2LTE5agUSA0hORHIFEgNWSUVCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": false,
    "verdict": {
@@ -2138,25 +2142,27 @@
     {
      "out_date": "2027-06-09",
      "ret_date": "2027-06-19",
-     "price": 2692,
-     "at": "2026-12-27T21:30:24Z"
+     "price": 2691,
+     "at": "2026-12-27T21:48:13Z"
     },
     {
      "out_date": "2027-02-10",
      "ret_date": "2027-02-24",
-     "price": 3185,
-     "at": "2026-12-27T21:30:13Z"
+     "price": 2973,
+     "at": "2026-12-27T21:48:01Z"
     }
    ]
   },
   {
    "id": "vie-jfk",
    "label": "New York (JFK)",
-   "origin": "VIE",
+   "origin": "PRG",
+   "any_origin": true,
+   "origins_pool": "VIE,BUD,PRG,KSC",
    "destination": "JFK",
    "cabin": "business",
    "max_price": 2000,
-   "price": 2254,
+   "price": 2249,
    "out_date": "2027-05-12",
    "ret_date": "2027-05-18",
    "nights": 6,
@@ -2167,15 +2173,15 @@
     "segments": [
      {
       "airline": "Air Serbia",
-      "flight_number": "JU 315",
+      "flight_number": "JU 175",
       "airplane": "ATR 72",
-      "from": "VIE",
-      "from_name": "Vienna International Airport",
+      "from": "PRG",
+      "from_name": "Letiště Václava Havla Praha",
       "to": "BEG",
       "to_name": "Belgrade Nikola Tesla Airport",
-      "departure": "2027-05-12 20:45",
-      "arrival": "2027-05-12 22:15",
-      "duration": 90,
+      "departure": "2027-05-12 20:35",
+      "arrival": "2027-05-12 22:35",
+      "duration": 120,
       "travel_class": "Economy"
      },
      {
@@ -2196,114 +2202,116 @@
      {
       "id": "BEG",
       "name": "Belgrade Nikola Tesla Airport",
-      "duration": 915,
+      "duration": 895,
       "overnight": false
      }
     ],
-    "total_duration": 1605,
-    "price": 2254,
-    "carbon_kg": 2686,
+    "total_duration": 1615,
+    "price": 2249,
+    "carbon_kg": 2714,
     "aircraft": [
      "ATR 72",
      "Airbus A330"
     ],
     "aircraft_summary": "ATR 72 · Airbus A330",
-    "fetched_at": "2026-12-27T21:30:32Z"
+    "fetched_at": "2026-12-27T21:48:26Z"
    },
-   "typical_low": 2750,
-   "typical_high": 3650,
-   "avg_price": 3200,
-   "level": "low",
-   "checked_at": "2026-12-27T21:30:32Z",
-   "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDUtMTJqBRIDVklFcgUSA0pGSxoaEgoyMDI3LTA1LTE4agUSA0pGS3IFEgNWSUVCAQFIA5gBAQ==&hl=en&curr=EUR",
+   "typical_low": null,
+   "typical_high": null,
+   "avg_price": null,
+   "level": "",
+   "checked_at": "2026-12-27T21:48:26Z",
+   "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDUtMTJqBRIDUFJHcgUSA0pGSxoaEgoyMDI3LTA1LTE4agUSA0pGS3IFEgNQUkdCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": false,
    "verdict": {
-    "code": "buy",
-    "label": "kúpiť teraz",
-    "reason": "30 % pod bežnou cenou · pod spodnou hranicou bežného rozpätia"
+    "code": "watch",
+    "label": "sledovať",
+    "reason": "primeraná cena"
    },
    "dates": [
     {
      "out_date": "2027-05-12",
      "ret_date": "2027-05-18",
-     "price": 2254,
-     "at": "2026-12-27T21:30:32Z"
+     "price": 2249,
+     "at": "2026-12-27T21:48:26Z"
     },
     {
      "out_date": "2027-02-10",
      "ret_date": "2027-02-20",
-     "price": 3269,
-     "at": "2026-12-27T21:30:28Z"
+     "price": 2871,
+     "at": "2026-12-27T21:48:16Z"
     }
    ]
   },
   {
    "id": "bud-dps",
    "label": "Bali (Denpasar)",
-   "origin": "BUD",
+   "origin": "VIE",
+   "any_origin": true,
+   "origins_pool": "VIE,BUD,PRG,KSC",
    "destination": "DPS",
    "cabin": "business",
    "max_price": 2000,
-   "price": 3561,
+   "price": 3375,
    "out_date": "2027-03-11",
    "ret_date": "2027-03-27",
    "nights": 16,
-   "airline": "Shanghai Airlines",
+   "airline": "Etihad",
    "stops": 1,
-   "aircraft_summary": "Boeing 787 · Airbus A330",
+   "aircraft_summary": "Airbus A321neo · Boeing 787-10",
    "detail": {
     "segments": [
      {
-      "airline": "Shanghai Airlines",
-      "flight_number": "FM 870",
-      "airplane": "Boeing 787",
-      "from": "BUD",
-      "from_name": "Budapest Ferenc Liszt International Airport",
-      "to": "PVG",
-      "to_name": "Shanghai Pudong International Airport",
-      "departure": "2027-03-11 11:30",
-      "arrival": "2027-03-12 05:25",
-      "duration": 655,
+      "airline": "Etihad",
+      "flight_number": "EY 154",
+      "airplane": "Airbus A321neo",
+      "from": "VIE",
+      "from_name": "Vienna International Airport",
+      "to": "AUH",
+      "to_name": "Zayed International Airport",
+      "departure": "2027-03-11 10:35",
+      "arrival": "2027-03-11 19:20",
+      "duration": 345,
       "travel_class": "Business Class"
      },
      {
-      "airline": "China Eastern",
-      "flight_number": "MU 5029",
-      "airplane": "Airbus A330",
-      "from": "PVG",
-      "from_name": "Shanghai Pudong International Airport",
+      "airline": "Etihad",
+      "flight_number": "EY 478",
+      "airplane": "Boeing 787-10",
+      "from": "AUH",
+      "from_name": "Zayed International Airport",
       "to": "DPS",
       "to_name": "I Gusti Ngurah Rai International Airport",
-      "departure": "2027-03-12 17:30",
-      "arrival": "2027-03-12 23:55",
-      "duration": 385,
+      "departure": "2027-03-12 08:50",
+      "arrival": "2027-03-12 22:15",
+      "duration": 565,
       "travel_class": "Business Class"
      }
     ],
     "layovers": [
      {
-      "id": "PVG",
-      "name": "Shanghai Pudong International Airport",
-      "duration": 725,
+      "id": "AUH",
+      "name": "Zayed International Airport",
+      "duration": 810,
       "overnight": false
      }
     ],
-    "total_duration": 1765,
-    "price": 3561,
-    "carbon_kg": 3705,
+    "total_duration": 1720,
+    "price": 3375,
+    "carbon_kg": 2511,
     "aircraft": [
-     "Boeing 787",
-     "Airbus A330"
+     "Airbus A321neo",
+     "Boeing 787-10"
     ],
-    "aircraft_summary": "Boeing 787 · Airbus A330",
-    "fetched_at": "2026-12-27T21:30:53Z"
+    "aircraft_summary": "Airbus A321neo · Boeing 787-10",
+    "fetched_at": "2026-12-27T21:48:32Z"
    },
    "typical_low": null,
    "typical_high": null,
    "avg_price": null,
    "level": "",
-   "checked_at": "2026-12-27T21:30:53Z",
-   "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDMtMTFqBRIDQlVEcgUSA0RQUxoaEgoyMDI3LTAzLTI3agUSA0RQU3IFEgNCVURCAQFIA5gBAQ==&hl=en&curr=EUR",
+   "checked_at": "2026-12-27T21:48:32Z",
+   "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDMtMTFqBRIDVklFcgUSA0RQUxoaEgoyMDI3LTAzLTI3agUSA0RQU3IFEgNWSUVCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": false,
    "verdict": {
     "code": "watch",
@@ -2314,14 +2322,14 @@
     {
      "out_date": "2027-03-11",
      "ret_date": "2027-03-27",
-     "price": 3561,
-     "at": "2026-12-27T21:30:42Z"
+     "price": 3375,
+     "at": "2026-12-27T21:48:29Z"
     },
     {
      "out_date": "2027-06-10",
      "ret_date": "2027-06-20",
-     "price": 4102,
-     "at": "2026-12-27T21:30:53Z"
+     "price": 3509,
+     "at": "2026-12-27T21:48:32Z"
     }
    ]
   },
@@ -2329,87 +2337,269 @@
    "id": "vie-sin",
    "label": "Singapur",
    "origin": "VIE",
+   "any_origin": true,
+   "origins_pool": "VIE,BUD,PRG,KSC",
    "destination": "SIN",
    "cabin": "business",
    "max_price": 2000,
-   "price": 3093,
+   "price": 2706,
    "out_date": "2027-05-12",
    "ret_date": "2027-05-20",
    "nights": 8,
-   "airline": "Finnair",
+   "airline": "Air China",
    "stops": 1,
-   "aircraft_summary": "Airbus A320 · Airbus A350",
+   "aircraft_summary": "Airbus A350 · Airbus A330",
    "detail": {
     "segments": [
      {
-      "airline": "Finnair",
-      "flight_number": "AY 1472",
-      "airplane": "Airbus A320",
+      "airline": "Air China",
+      "flight_number": "CA 842",
+      "airplane": "Airbus A350",
       "from": "VIE",
       "from_name": "Vienna International Airport",
-      "to": "HEL",
-      "to_name": "Helsinki Airport",
-      "departure": "2027-05-12 11:35",
-      "arrival": "2027-05-12 15:00",
-      "duration": 145,
+      "to": "PEK",
+      "to_name": "Beijing Capital International Airport",
+      "departure": "2027-05-12 13:15",
+      "arrival": "2027-05-13 04:35",
+      "duration": 560,
       "travel_class": "Business Class"
      },
      {
-      "airline": "Finnair",
-      "flight_number": "AY 131",
-      "airplane": "Airbus A350",
-      "from": "HEL",
-      "from_name": "Helsinki Airport",
+      "airline": "Air China",
+      "flight_number": "CA 975",
+      "airplane": "Airbus A330",
+      "from": "PEK",
+      "from_name": "Beijing Capital International Airport",
       "to": "SIN",
       "to_name": "Singapore Changi Airport",
-      "departure": "2027-05-13 00:30",
-      "arrival": "2027-05-13 18:30",
-      "duration": 780,
+      "departure": "2027-05-14 00:25",
+      "arrival": "2027-05-14 06:50",
+      "duration": 385,
       "travel_class": "Business Class"
      }
     ],
     "layovers": [
      {
-      "id": "HEL",
-      "name": "Helsinki Airport",
-      "duration": 570,
+      "id": "PEK",
+      "name": "Beijing Capital International Airport",
+      "duration": 1190,
       "overnight": false
      }
     ],
-    "total_duration": 1495,
-    "price": 3093,
-    "carbon_kg": 3705,
+    "total_duration": 2135,
+    "price": 2706,
+    "carbon_kg": 3807,
     "aircraft": [
-     "Airbus A320",
-     "Airbus A350"
+     "Airbus A350",
+     "Airbus A330"
     ],
-    "aircraft_summary": "Airbus A320 · Airbus A350",
-    "fetched_at": "2026-12-27T21:31:00Z"
+    "aircraft_summary": "Airbus A350 · Airbus A330",
+    "fetched_at": "2026-12-27T21:48:45Z"
    },
-   "typical_low": 2350,
-   "typical_high": 4100,
-   "avg_price": 3225,
-   "level": "typical",
-   "checked_at": "2026-12-27T21:31:00Z",
+   "typical_low": null,
+   "typical_high": null,
+   "avg_price": null,
+   "level": "",
+   "checked_at": "2026-12-27T21:48:45Z",
    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDUtMTJqBRIDVklFcgUSA1NJThoaEgoyMDI3LTA1LTIwagUSA1NJTnIFEgNWSUVCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": false,
    "verdict": {
-    "code": "wait",
-    "label": "počkať",
-    "reason": "cena je nad obvyklou úrovňou – možno ešte klesne"
+    "code": "watch",
+    "label": "sledovať",
+    "reason": "primeraná cena"
    },
    "dates": [
     {
      "out_date": "2027-05-12",
      "ret_date": "2027-05-20",
-     "price": 3093,
-     "at": "2026-12-27T21:31:00Z"
+     "price": 2706,
+     "at": "2026-12-27T21:48:45Z"
     },
     {
      "out_date": "2027-02-10",
      "ret_date": "2027-02-22",
-     "price": 3333,
-     "at": "2026-12-27T21:30:57Z"
+     "price": 3088,
+     "at": "2026-12-27T21:48:34Z"
+    }
+   ]
+  },
+  {
+   "id": "any-doh",
+   "label": "Dauha",
+   "origin": "BUD",
+   "any_origin": true,
+   "origins_pool": "VIE,BUD,PRG,KSC",
+   "destination": "DOH",
+   "cabin": "business",
+   "max_price": 2000,
+   "price": 1539,
+   "out_date": "2027-02-10",
+   "ret_date": "2027-02-18",
+   "nights": 8,
+   "airline": "Turkish Airlines",
+   "stops": 1,
+   "aircraft_summary": "Airbus A321neo · Boeing 737MAX 9 Passenger",
+   "detail": {
+    "segments": [
+     {
+      "airline": "Turkish Airlines",
+      "flight_number": "TK 1034",
+      "airplane": "Airbus A321neo",
+      "from": "BUD",
+      "from_name": "Budapest Ferenc Liszt International Airport",
+      "to": "IST",
+      "to_name": "Istanbul Airport",
+      "departure": "2027-02-10 13:55",
+      "arrival": "2027-02-10 18:10",
+      "duration": 135,
+      "travel_class": "Business Class"
+     },
+     {
+      "airline": "Turkish Airlines",
+      "flight_number": "TK 780",
+      "airplane": "Boeing 737MAX 9 Passenger",
+      "from": "IST",
+      "from_name": "Istanbul Airport",
+      "to": "DOH",
+      "to_name": "Hamad International Airport",
+      "departure": "2027-02-10 20:35",
+      "arrival": "2027-02-11 00:45",
+      "duration": 250,
+      "travel_class": "Business Class"
+     }
+    ],
+    "layovers": [
+     {
+      "id": "IST",
+      "name": "Istanbul Airport",
+      "duration": 145,
+      "overnight": false
+     }
+    ],
+    "total_duration": 530,
+    "price": 1539,
+    "carbon_kg": 501,
+    "aircraft": [
+     "Airbus A321neo",
+     "Boeing 737MAX 9 Passenger"
+    ],
+    "aircraft_summary": "Airbus A321neo · Boeing 737MAX 9 Passenger",
+    "fetched_at": "2026-12-27T21:49:21Z"
+   },
+   "typical_low": null,
+   "typical_high": null,
+   "avg_price": null,
+   "level": "",
+   "checked_at": "2026-12-27T21:49:21Z",
+   "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDQlVEcgUSA0RPSBoaEgoyMDI3LTAyLTE4agUSA0RPSHIFEgNCVURCAQFIA5gBAQ==&hl=en&curr=EUR",
+   "hit": true,
+   "verdict": {
+    "code": "watch",
+    "label": "sledovať",
+    "reason": "primeraná cena"
+   },
+   "dates": [
+    {
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-18",
+     "price": 1539,
+     "at": "2026-12-27T21:48:59Z"
+    },
+    {
+     "out_date": "2027-05-12",
+     "ret_date": "2027-05-16",
+     "price": 1850,
+     "at": "2026-12-27T21:49:21Z"
+    }
+   ]
+  },
+  {
+   "id": "any-dxb",
+   "label": "Dubaj",
+   "origin": "VIE",
+   "any_origin": true,
+   "origins_pool": "VIE,BUD,PRG,KSC",
+   "destination": "DXB",
+   "cabin": "business",
+   "max_price": 2000,
+   "price": 1592,
+   "out_date": "2027-02-10",
+   "ret_date": "2027-02-18",
+   "nights": 8,
+   "airline": "Austrian",
+   "stops": 1,
+   "aircraft_summary": "Airbus A320neo · Boeing 737MAX 8 Passenger",
+   "detail": {
+    "segments": [
+     {
+      "airline": "Austrian",
+      "flight_number": "OS 71",
+      "airplane": "Airbus A320neo",
+      "from": "VIE",
+      "from_name": "Vienna International Airport",
+      "to": "CAI",
+      "to_name": "Cairo International Airport",
+      "departure": "2027-02-10 11:10",
+      "arrival": "2027-02-10 15:35",
+      "duration": 205,
+      "travel_class": "Business Class"
+     },
+     {
+      "airline": "EgyptAir",
+      "flight_number": "MS 910",
+      "airplane": "Boeing 737MAX 8 Passenger",
+      "from": "CAI",
+      "from_name": "Cairo International Airport",
+      "to": "DXB",
+      "to_name": "Dubai International Airport",
+      "departure": "2027-02-10 22:25",
+      "arrival": "2027-02-11 03:45",
+      "duration": 200,
+      "travel_class": "Business Class"
+     }
+    ],
+    "layovers": [
+     {
+      "id": "CAI",
+      "name": "Cairo International Airport",
+      "duration": 410,
+      "overnight": false
+     }
+    ],
+    "total_duration": 815,
+    "price": 1592,
+    "carbon_kg": 577,
+    "aircraft": [
+     "Airbus A320neo",
+     "Boeing 737MAX 8 Passenger"
+    ],
+    "aircraft_summary": "Airbus A320neo · Boeing 737MAX 8 Passenger",
+    "fetched_at": "2026-12-27T21:49:41Z"
+   },
+   "typical_low": null,
+   "typical_high": null,
+   "avg_price": null,
+   "level": "",
+   "checked_at": "2026-12-27T21:49:41Z",
+   "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDVklFcgUSA0RYQhoaEgoyMDI3LTAyLTE4agUSA0RYQnIFEgNWSUVCAQFIA5gBAQ==&hl=en&curr=EUR",
+   "hit": true,
+   "verdict": {
+    "code": "watch",
+    "label": "sledovať",
+    "reason": "primeraná cena"
+   },
+   "dates": [
+    {
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-18",
+     "price": 1592,
+     "at": "2026-12-27T21:49:32Z"
+    },
+    {
+     "out_date": "2027-05-12",
+     "ret_date": "2027-05-16",
+     "price": 1775,
+     "at": "2026-12-27T21:49:41Z"
     }
    ]
   }
@@ -2435,7 +2625,7 @@
    "points": [
     [
      "2026-12-27",
-     2692
+     2691
     ]
    ]
   },
@@ -2467,7 +2657,7 @@
    "origin": "BUD",
    "destination": "DOH",
    "cabin": "business",
-   "label": "Doha",
+   "label": "Dauha",
    "points": [
     [
      "2026-12-27",
@@ -2635,7 +2825,7 @@
    "origin": "PRG",
    "destination": "JFK",
    "cabin": "business",
-   "label": "New York",
+   "label": "New York (JFK)",
    "points": [
     [
      "2026-12-27",
@@ -2699,7 +2889,7 @@
    "points": [
     [
      "2026-12-27",
-     2718
+     2706
     ]
    ]
   },
@@ -3026,6 +3216,42 @@
      634
     ]
    ]
+  },
+  "PRG>BKK|business": {
+   "origin": "PRG",
+   "destination": "BKK",
+   "cabin": "business",
+   "label": "Bangkok",
+   "points": [
+    [
+     "2026-12-27",
+     2186
+    ]
+   ]
+  },
+  "VIE>DPS|business": {
+   "origin": "VIE",
+   "destination": "DPS",
+   "cabin": "business",
+   "label": "Bali (Denpasar)",
+   "points": [
+    [
+     "2026-12-27",
+     3375
+    ]
+   ]
+  },
+  "VIE>DXB|business": {
+   "origin": "VIE",
+   "destination": "DXB",
+   "cabin": "business",
+   "label": "Dubaj",
+   "points": [
+    [
+     "2026-12-27",
+     1592
+    ]
+   ]
   }
  },
  "settings": {
@@ -3049,8 +3275,8 @@
  },
  "stats": {
   "deals": 45,
-  "watch": 5,
-  "watch_hits": 0,
+  "watch": 7,
+  "watch_hits": 2,
   "best_discount": 75,
   "cheapest": 460,
   "origins": [
@@ -3061,7 +3287,7 @@
  },
  "usage": {
   "month": "2026-12",
-  "requests": 72
+  "requests": 86
  },
- "last_digest_at": "2026-12-27T21:42:27Z"
+ "last_digest_at": "2026-12-27T21:49:41Z"
 }

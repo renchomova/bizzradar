@@ -19,7 +19,7 @@
   "points": [
    [
     "2026-12-27",
-    2692
+    2691
    ]
   ]
  },
@@ -51,7 +51,7 @@
   "origin": "BUD",
   "destination": "DOH",
   "cabin": "business",
-  "label": "Doha",
+  "label": "Dauha",
   "points": [
    [
     "2026-12-27",
@@ -219,7 +219,7 @@
   "origin": "PRG",
   "destination": "JFK",
   "cabin": "business",
-  "label": "New York",
+  "label": "New York (JFK)",
   "points": [
    [
     "2026-12-27",
@@ -283,7 +283,7 @@
   "points": [
    [
     "2026-12-27",
-    2718
+    2706
    ]
   ]
  },
@@ -608,6 +608,42 @@
    [
     "2026-12-27",
     634
+   ]
+  ]
+ },
+ "PRG>BKK|business": {
+  "origin": "PRG",
+  "destination": "BKK",
+  "cabin": "business",
+  "label": "Bangkok",
+  "points": [
+   [
+    "2026-12-27",
+    2186
+   ]
+  ]
+ },
+ "VIE>DPS|business": {
+  "origin": "VIE",
+  "destination": "DPS",
+  "cabin": "business",
+  "label": "Bali (Denpasar)",
+  "points": [
+   [
+    "2026-12-27",
+    3375
+   ]
+  ]
+ },
+ "VIE>DXB|business": {
+  "origin": "VIE",
+  "destination": "DXB",
+  "cabin": "business",
+  "label": "Dubaj",
+  "points": [
+   [
+    "2026-12-27",
+    1592
    ]
   ]
  }
