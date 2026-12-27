@@ -448,8 +448,12 @@
     var altsHtml = altList.length
       ? '<div class="watch-alts"><b class="alts-lead">aj:</b>' + altList.map(function (a) {
           var pref = a.preferred || isPreferredName(a.airline);
-          return '<span class="alt-air' + (pref ? ' pref' : '') + '">' + (pref ? '★ ' : '') +
-            esc(a.airline) + ' <b>' + fmtPrice(a.price) + '</b></span>';
+          var isCheapest = w.picked_preferred && Number(a.price) === Number(w.cheapest_price);
+          return '<span class="alt-air' + (isCheapest ? ' cheapest' : '') + '">' +
+            (pref ? '<span class="star" aria-hidden="true">★</span> ' : '') +
+            esc(a.airline) + ' <b>' + fmtPrice(a.price) + '</b>' +
+            (isCheapest ? ' <em>najlacnejšie</em>' : '') +
+            '</span>';
         }).join('') + '</div>'
       : '';
     var wv = verdictOf(w);
@@ -471,7 +475,7 @@
         '<div class="watch-price-block">' + priceHtml +
           '<div class="watch-target">cieľ <b>≤ ' + fmtPrice(w.max_price) + '</b>' + (w.hit ? ' · <span style="color:var(--good);font-weight:700;">pod prahom</span>' : '') + '</div>' +
           (w.picked_preferred && w.cheapest_airline
-            ? '<div class="watch-picked" title="Vybraná preferovaná aerolinka; najlacnejšie celkovo ' + esc(w.cheapest_airline) + ' ' + fmtPrice(w.cheapest_price) + '">★ preferovaná · najlacnejšie: ' + esc(w.cheapest_airline) + ' ' + fmtPrice(w.cheapest_price) + '</div>'
+            ? '<div class="watch-picked" title="Hlavná ponuka je preferovaná aerolinka; najlacnejšie celkovo ' + esc(w.cheapest_airline) + ' ' + fmtPrice(w.cheapest_price) + '"><span class="star" aria-hidden="true">★</span> vybraná preferovaná aerolinka</div>'
             : '') +
         '</div>' +
         '<div class="watch-trend">' + sparkline(points, w.max_price) + '</div>' +
@@ -630,7 +634,7 @@
       ? '<div class="modal-verdict mv-' + esc(v.code) + '"><b>' + esc(v.label) + '</b>' + (v.reason ? ' · ' + esc(v.reason) : '') + '</div>'
       : '';
     var pickNote = (isWatch && item.picked_preferred && item.cheapest_airline)
-      ? '<div class="pick-note">★ Hlavná ponuka je najlacnejšia preferovaná aerolinka (jedna spoločnosť). Najlacnejšie celkovo: ' +
+      ? '<div class="pick-note"><span class="star" aria-hidden="true">★</span> Hlavná ponuka je najlacnejšia preferovaná aerolinka (jedna spoločnosť). Najlacnejšie celkovo: ' +
         esc(item.cheapest_airline) + ' ' + fmtPrice(item.cheapest_price) + '.</div>'
       : '';
     var datesHtml = '';
@@ -651,8 +655,10 @@
         altsBlock = '<div class="dates-block alts-block"><div class="dates-title">Ďalšie aerolinky z tejto kontroly (rovnaké dátumy)</div>' +
           altRows.map(function (a) {
             var pref = a.preferred || isPreferredName(a.airline);
-            return '<div class="drow"><span>' + (pref ? '<span class="pref-star">★</span> ' : '') +
+            var isCheapest = item.picked_preferred && Number(a.price) === Number(item.cheapest_price);
+            return '<div class="drow' + (isCheapest ? ' cheapest' : '') + '"><span>' + (pref ? '<span class="pref-star">★</span> ' : '') +
               esc(a.airline) + (a.stops === 0 ? ' · priamy let' : (a.stops ? ' · ' + esc(stopsLabel(a.stops)) : '')) +
+              (isCheapest ? ' · najlacnejšie' : '') +
               '</span><b>' + fmtPrice(a.price) + '</b></div>';
           }).join('') + '</div>';
       }
