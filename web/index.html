@@ -37,7 +37,7 @@
     <div class="demo-banner" id="demo-banner">Ukážkové dáta — web sa naplní live ponukami po prvom behu scrapera s API kľúčom.</div>
 
     <section class="hero">
-      <p class="eyebrow">Business trieda · VIE · BUD · PRG · KSC</p>
+      <div class="eyebrow">Business trieda · VIE · BUD · PRG · KSC</div>
       <h1>Letenky, ktoré <span>stojia za to.</span></h1>
       <p>Deals radar kontroluje Google Flights 3× denne a watchlist trás stráži ceny, ktoré si nechceš nechať ujsť. Pri každej ponuke vidíš aj typ lietadla a celý priebeh letu v business triede.</p>
 
@@ -58,12 +58,17 @@
         <span class="count-pill" id="deals-count">–</span>
       </div>
 
-      <div class="chips continent-chips" id="continent-chips" role="group" aria-label="Filtrovať podľa kontinentu"></div>
+      <div class="chips-row">
+        <span class="chips-label">Kontinent</span>
+        <div class="chips" id="continent-chips" role="group" aria-label="Filtrovať podľa kontinentu"></div>
+      </div>
+      <div class="chips-row">
+        <span class="chips-label">Odlet</span>
+        <div class="chips" id="origin-chips" role="group" aria-label="Filtrovať podľa letiska"></div>
+      </div>
 
       <div class="controls">
-        <div class="chips" id="origin-chips" role="group" aria-label="Filtrovať podľa letiska"></div>
-
-        <label class="control">Hľadať
+        <label class="control search">Hľadať
           <input type="search" id="search" placeholder="mesto, krajina…" autocomplete="off">
         </label>
 
@@ -92,12 +97,14 @@
           </select>
         </label>
 
-        <label class="control">Max cena
-          <input type="range" id="price-range" min="0" max="4000" step="50">
-          <span class="range-value" id="price-value">–</span>
+        <label class="control price">Max cena
+          <span class="range-wrap">
+            <input type="range" id="price-range" min="0" max="4000" step="50">
+            <span class="range-value" id="price-value">–</span>
+          </span>
         </label>
 
-        <label class="control push">Zoradiť
+        <label class="control sort">Zoradiť
           <select id="sort">
             <option value="score">podľa skóre</option>
             <option value="price">od najlacnejšej</option>

@@ -446,11 +446,11 @@
       return a && a.airline && a.airline !== w.airline && Number(a.price) !== Number(w.price);
     }).slice(0, 5) : [];
     var altsHtml = altList.length
-      ? '<div class="watch-alts">aj: ' + altList.map(function (a) {
+      ? '<div class="watch-alts"><b class="alts-lead">aj:</b>' + altList.map(function (a) {
           var pref = a.preferred || isPreferredName(a.airline);
           return '<span class="alt-air' + (pref ? ' pref' : '') + '">' + (pref ? '★ ' : '') +
             esc(a.airline) + ' <b>' + fmtPrice(a.price) + '</b></span>';
-        }).join(' · ') + '</div>'
+        }).join('') + '</div>'
       : '';
     var wv = verdictOf(w);
     var datesList = Array.isArray(w.dates) ? w.dates : [];
