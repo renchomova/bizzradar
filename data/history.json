@@ -295,7 +295,7 @@
   "points": [
    [
     "2026-12-27",
-    750
+    721
    ]
   ]
  },
@@ -680,6 +680,18 @@
    [
     "2026-12-27",
     2973
+   ]
+  ]
+ },
+ "PRG>TPE|business": {
+  "origin": "PRG",
+  "destination": "TPE",
+  "cabin": "business",
+  "label": "Taipei City",
+  "points": [
+   [
+    "2026-12-27",
+    2247
    ]
   ]
  }
