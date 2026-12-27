@@ -85,23 +85,6 @@
   "weekday": 2
  },
  {
-  "id": "any-doh",
-  "label": "Dauha",
-  "origin": "ANY",
-  "destination": "DOH",
-  "cabin": "business",
-  "max_price": 2000,
-  "trip_nights": [
-   4,
-   8
-  ],
-  "months_ahead": [
-   2,
-   4
-  ],
-  "weekday": 2
- },
- {
   "id": "any-dxb",
   "label": "Dubaj",
   "origin": "ANY",
