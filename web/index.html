@@ -36,6 +36,7 @@
       <div class="header-meta">
         <span class="dot" aria-hidden="true"></span>
         <span class="updated-text" id="updated">načítavam…</span>
+        <span class="stale-badge" id="stale-badge" role="status" hidden>⚠ staré dáta</span>
         <a href="https://www.google.com/travel/flights?hl=en&curr=EUR" target="_blank" rel="noopener">Google Flights ↗</a>
       </div>
     </div>
@@ -47,7 +48,7 @@
     <section class="hero">
       <div class="eyebrow">Business trieda · VIE · BUD · PRG · KSC</div>
       <h1>Business letenky, ktoré <span>stojia za to.</span></h1>
-      <p>BizzRadar kontroluje Google Flights 3× denne a watchlist destinácií stráži ceny, ktoré si nechceš nechať ujsť. Pri každej ponuke vidíš aj typ lietadla, layout kabíny a celý priebeh letu v business triede.</p>
+      <p>BizzRadar 3× denne prejde Google Flights deals (letiská VIE, BUD a PRG sa striedajú podľa rozpočtu) a watchlist destinácií stráži ceny, ktoré si nechceš nechať ujsť. Pri každej ponuke vidíš aj typ lietadla, layout kabíny a celý priebeh letu v business triede.</p>
 
       <div class="stats" id="stats" aria-live="polite">
         <div class="stat accent"><div class="stat-label">Aktívne ponuky</div><div class="stat-value" id="stat-deals">–</div></div>
@@ -75,6 +76,12 @@
         <div class="chips" id="origin-chips" role="group" aria-label="Filtrovať podľa letiska"></div>
       </div>
 
+      <button type="button" class="filters-toggle" id="filters-toggle" aria-expanded="true" aria-controls="filters-panel">
+        <span>Filtre</span><span class="filters-count" id="filters-count" hidden></span>
+        <span class="filters-caret" aria-hidden="true">⌄</span>
+      </button>
+
+      <div class="filters-panel" id="filters-panel">
       <div class="controls">
         <label class="control search">Hľadať
           <input type="search" id="search" placeholder="mesto, krajina…" autocomplete="off">
@@ -121,9 +128,13 @@
           </select>
         </label>
       </div>
+      </div>
 
       <div class="deals-grid" id="deals-grid"></div>
-      <div class="empty" id="empty-deals" hidden>Žiadne ponuky pre zvolené filtre. Skús uvolniť cenu alebo prestupy.</div>
+      <div class="empty" id="empty-deals" hidden>
+        <span>Žiadne ponuky pre zvolené filtre. Skús uvoľniť cenu alebo prestupy.</span>
+        <button type="button" class="btn-reset" id="reset-filters">Zrušiť filtre</button>
+      </div>
     </section>
 
     <section class="section" id="watchlist-section">
@@ -184,7 +195,7 @@
       <div class="how">
         <div class="how-card">
           <h3>Deals radar 3× denne</h3>
-          <p>Ráno <code>VIE</code>, na obed <code>BUD</code>, večer <code>PRG</code> – pri tesnom rozpočte sa letiská striedajú v slotoch, pri väčšom rozpočte bežia všetky každý beh. Filtruje business lety 5–16 nocí, max 1 prestup, zľava ≥ 25 %, cena do 4 000 €.</p>
+          <p>Ráno <code>VIE</code>, na obed <code>BUD</code>, večer <code>PRG</code> – pri tesnom rozpočte sa letiská striedajú v slotoch, pri väčšom rozpočte bežia všetky každý beh. Filtruje business lety 5–16 nocí, max 1 prestup, zľava ≥ 15 %, cena do 4 000 €.</p>
         </div>
         <div class="how-card">
           <h3>Detaily letu + verdikt</h3>
@@ -192,7 +203,7 @@
         </div>
         <div class="how-card">
           <h3>Flexibilné dátumy a trvanie</h3>
-          <p>Deals hľadajú v okne 180 dní s pobytom 5–16 nocí. Watchlist každý týždeň posúva mesiac aj dĺžku pobytu (min–max) a ukladá ceny do cenovej mriežky – vidíš najlacnejšie dátumy, aké sme zatiaľ našli.</p>
+          <p>Deals hľadajú v okne 180 dní s pobytom 5–16 nocí. Watchlist (pondelok + štvrtok ráno) posúva mesiac aj dĺžku pobytu (min–max) a ukladá ceny do cenovej mriežky – vidíš najlacnejšie dátumy, aké sme zatiaľ našli.</p>
         </div>
         <div class="how-card">
           <h3>Email / Telegram bez spamu</h3>

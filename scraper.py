@@ -705,9 +705,9 @@ def _apply_itinerary_airlines(item: dict, names: list) -> None:
         return
     item["airlines"] = names
     item["airline_main"] = names[0]
-    if len(names) > 1:
+    if len(names) > 1 or not item.get("airline"):
         item["airline"] = join_airlines(names)
-        item["mixed_airlines"] = True
+        item["mixed_airlines"] = len(names) > 1
 
 
 def enrich_deals(deals: list, cfg: dict, state: dict, today: date,
@@ -729,7 +729,10 @@ def enrich_deals(deals: list, cfg: dict, state: dict, today: date,
         eusage["requests"] = 0
     enrich_max = int(cfg.get("budget", {}).get("enrich_monthly", 45))
     done = 0
-    for deal in deals:
+    # priorita: ponuky bez aerolinky (doplní sa z itinerára), potom podľa skóre
+    ordered = sorted(enumerate(deals), key=lambda pair: (
+        0 if not pair[1].get("airline") else 1, -int(pair[1].get("score") or 0)))
+    for _, deal in ordered:
         cached = cache.get(deal["id"])
         if cached and cached.get("detail"):
             detail = cached["detail"]
@@ -806,7 +809,11 @@ def watch_reserve_requests(cfg: dict, today: date) -> int:
     days = cfg.get("watchlist_days", [0])
     if not routes:
         return 0
-    per_watch_run = sum(max(1, len(r.get("months_ahead", [2, 4]))) for r in routes)
+    if len(days) > 1:
+        # viac watch dní v týždni = vzorky sa delia medzi ne (1 vzorka na trasu a deň)
+        per_watch_run = len(routes)
+    else:
+        per_watch_run = sum(max(1, len(r.get("months_ahead", [2, 4]))) for r in routes)
     total = 0
     d = today
     end = date(today.year, today.month, days_in_month(today))
@@ -894,7 +901,12 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
                         "insights": data.get("price_insights") or {},
                     }
 
-        for dep, ret in sample_dates(route, today):
+        picks = sample_dates(route, today)
+        watch_days = [int(d) for d in cfg.get("watchlist_days", [0])]
+        if len(watch_days) > 1 and today.weekday() in watch_days and len(picks) > 1:
+            # 2× týždenne (Po + Št): každý beh 1 vzorka, spolu rovnaké 2 vzorky/trasa/týždeň
+            picks = [picks[watch_days.index(today.weekday()) % len(picks)]]
+        for dep, ret in picks:
             params = {
                 "engine": "google_flights",
                 "departure_id": ",".join(departures),

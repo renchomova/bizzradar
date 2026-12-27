@@ -20,7 +20,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: letenky-refresh
+  group: bizzradar-refresh
   cancel-in-progress: false
 
 jobs:
@@ -58,10 +58,19 @@ jobs:
           if git diff --cached --quiet; then
             echo "Bez zmien."
           else
-            git commit -m "chore: obnova leteniek $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git commit -m "chore: obnova dát BizzRadar $(date -u +'%Y-%m-%d %H:%M UTC')"
             git pull --rebase -q origin main || true
             git push
           fi
+
+      - name: Upozornenie pri zlyhaní
+        if: failure()
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+          GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 scripts/notify_failure.py
 
   # push z GITHUB_TOKEN-u nespúšťa iné workflow → deploy beží ako súčasť tohto workflow
   deploy:
@@ -87,3 +96,12 @@ jobs:
 
       - id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Upozornenie pri zlyhaní deployu
+        if: failure()
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+          GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 scripts/notify_failure.py

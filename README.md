@@ -12,10 +12,11 @@ Osobný nástroj na sledovanie **business triedy** z letísk **VIE, BUD, PRG, KS
 - **Výber podľa kvality (watchlist)**: hlavná ponuka = najlacnejšia **jedno-aerolinková preferovaná** aerolinka, ak nie je viac ako `watch_prefer_max_premium` (15 %) nad absolútne najlacnejšou. Inak zostáva najlacnejšia. Vždy sa ukáže aj „najlacnejšie celkovo: …“ (napr. Dubaj: hlavná Turkish 1 598 €, najlacnejšie Austrian + EgyptAir 1 592 €).
 - **Ďalšie aerolinky pri watchlist destinácii**: z každej kontroly (aj keď vyhrá najlacnejšia) sa ukladajú všetky aerolinky z odpovede Google Flights – v riadku „aj: ★ Qatar Airways 1 716 € · ★ Turkish Airlines 1 598 € …“ a v modále sekcia *Ďalšie aerolinky z tejto kontroly (rovnaké dátumy)*. Tak vidno Emirates, Qatar, Etihad, Turkish, JAL… aj keď nie sú najlacnejšie.
 - **Mix aeroliniek**: ak itinerár kombinuje viac spoločností (napr. Austrian VIE→CAI + EgyptAir CAI→DXB), všade – karta, watchlist, modál, email – sa zobrazí **„Austrian + EgyptAir“** (nie len prvá aerolinka). Filter aerolinky funguje aj pre jednotlivé zložky mixu.
-- **Flexibilné dátumy a trvanie**: deals hľadajú v okne 180 dní s pobytom 5–16 nocí; watchlist každý týždeň posúva mesiac aj dĺžku pobytu a ukladá ceny do **cenovej mriežky**.
+- **Flexibilné dátumy a trvanie**: deals hľadajú v okne 180 dní s pobytom 5–16 nocí; watchlist (pondelok + štvrtok ráno, 1 vzorka na beh) posúva mesiac aj dĺžku pobytu a ukladá ceny do **cenovej mriežky**.
+- **Dostupnosť a mobil**: modál má focus trap a ARIA (`role="dialog"`, `aria-modal`), tap targety ≥ 44 px, kontrast textov ≥ AA; na mobile sú filtre zbalené za tlačidlom **Filtre** s počtom aktívnych filtrov, prázdny výsledok ponúka **Zrušiť filtre**. Hľadanie je bez ohľadu na diakritiku („izmir“ nájde İzmir) a pozná slovenské názvy krajín („turecko“ → Türkiye).
 - **Filtre na webe**: kontinent (Európa / Ázia / Afrika / Severná Amerika / Južná Amerika / Oceánia, s počtami), letisko, verdikt, aerolinka, aliancia (Star Alliance / SkyTeam / Oneworld / bez), prestupy, max cena, hľadanie, radenie.
-- **Web**: statická PWA na GitHub Pages – karty dealov, detaily letu, sparkline vývoja ceny, cenová mriežka, watchlist, využitie SerpApi v pätičke.
-- **Email digest / Telegram push**: keď sa nájde nová ponuka nad prahom, príde email (Resend alebo Gmail SMTP); voliteľne Telegram. Bez noviniek = ticho.
+- **Web**: statická PWA na GitHub Pages – karty dealov (s badge „odlet o N dní“ pri odletoch do 7 dní), detaily letu, sparkline vývoja ceny, cenová mriežka, watchlist, využitie SerpApi v pätičke. Offline cache + `offline.html`, maskable ikona, badge „⚠ staré dáta“ keď je posledný beh starší ako 14 h.
+- **Email digest / Telegram push**: keď sa nájde nová ponuka nad prahom, príde email (Resend alebo Gmail SMTP); voliteľne Telegram. Bez noviniek = ticho. Pri zlyhaní behu (refresh aj watchlist) príde email „⚠️ BizzRadar – beh zlyhal“ s odkazom na Actions run (ak je `RESEND_API_KEY`).
 
 Web: <https://renchomova.github.io/bizzradar/>
 
@@ -27,7 +28,7 @@ GitHub Actions (cron 06:30, 12:30, 18:30 UTC)
        ├─ plánovač rozpočtu            → koľko letísk sa zmestí do mesačného limitu (inak sloty VIE/BUD/PRG)
        ├─ SerpApi google_flights_deals  → deals radar (1 request = 1 letisko × 1 kabína)
        ├─ enrich_deals (google_flights) → detail letu k novým dealom (typ lietadla, úseky) – cache v state, strop 40/mes
-       ├─ SerpApi google_flights        → watchlist (pondelok ráno, departure_id = všetky letiská pri ANY) + cenová mriežka
+       ├─ SerpApi google_flights        → watchlist (pondelok + štvrtok ráno, departure_id = všetky letiská pri ANY) + cenová mriežka
        ├─ skóre + verdikt + história    → data/deals.json, data/history.json, data/state.json
        ├─ web/data.js                   → statický snapshot pre PWA
        └─ mailer.py                     → Resend / Gmail SMTP digest + voliteľný Telegram push
@@ -40,10 +41,10 @@ GitHub Actions (issue opened/edited, title začína "[watchlist" – pridať ale
 
 ## Náklady a limity (dôležité)
 
-- **Čo ťahá SerpApi requesty:** deals radar ~128 / mes (1 request = 1 letisko × kabína), watchlist 2 requesty na trasu za pondelok (6 trás = 12 / týždeň ≈ 48 / mes), detaily letov max 40 / mes (enrich). **Pridanie/odstránenie destinácie cez GitHub issue = 0 requestov** (workflow len prepíše `config/watchlist.json`); spotreba príde až pri najbližšom pondelkovom watch behu (2 requesty na trasu). Web je statická PWA = 0 requestov.
+- **Čo ťahá SerpApi requesty:** deals radar ~120 / mes (1 request = 1 letisko × kabína), watchlist ~48 / mes (1 vzorka na trasu v pondelok + 1 vo štvrtok; 6 trás = 12 / týždeň), detaily letov max 40 / mes (enrich). **Pridanie/odstránenie destinácie cez GitHub issue = 0 requestov** (workflow len prepíše `config/watchlist.json`); spotreba príde až pri najbližšom watch behu. Web je statická PWA = 0 requestov.
 - **Obnova kvóty:** SerpApi Free = 250 **úspešných** vyhľadávaní / mesiac, obnovuje sa na začiatku kalendárneho mesiaca (1. 1., nie od dátumu registrácie). Náš strop 220 sa resetuje tiež 1. dňa mesiaca (UTC) a navyše platí 30-dňový kĺzavý strop `rolling_30d_requests: 220` – limit sa nedá prekročiť, aj keby SerpApi obnovoval kvótu v iný deň. SerpApi nepočíta cached ani error odpovede; náš počítač je preto konzervatívnejší (počíta každý úspešný request).
 - **SerpApi Free = 250 vyhľadávaní / mesiac.** `budget.monthly_requests: 220` je **tvrdý strop** – `serpapi_search()` odmietne poslať ďalší request, takže free limit sa nedá prekročiť (30 requestov je bezpečná rezerva).
-- Aktuálne nastavenie (7 watchlist destinácií × 2 vzorky = 14 requestov/pondelok): simulácia januára **216 / 220** = deals 120 (každé letisko ~40×/mes = 1,3× denne), watchlist 56, detaily letov 40.
+- Aktuálne nastavenie (6 watchlist destinácií: 1 vzorka/trasa v Po + 1 vo Št = 12 requestov/týždeň): simulácia januára **208 / 220** = deals 120 (každé letisko ~40×/mes = 1,3× denne), watchlist 48, detaily letov 40.
 - Plánovač počíta zvyšok rozpočtu každý beh: `(strop − minuté − rezerva na watchlist) / zostávajúce behy`. Keď rozpočet tesní, prepne na sloty (06:30 VIE → 12:30 BUD → 18:30 PRG); keď je minutý, deals preskočí a web drží posledné dáta.
 - **Plná prevádzka** (všetky 3 letiská každý beh + viac detailov) ≈ 430 / mes → **SerpApi Starter $25 / 1 000**: nastav `budget.monthly_requests: 950` a `budget.enrich_monthly: 120`. Plánovač potom pustí všetky letiská každý beh.
 - Prečo nie „všetko v jednom requeste“: Deals API vracia len **jednu kabínu pre jedno letisko** (all-cabins neexistuje). Business × 3 letiská = 3 requesty denne. Economy by pridal ďalšie 3/deň → preto je zatiaľ vypnutá.
@@ -69,7 +70,7 @@ GitHub Actions (issue opened/edited, title začína "[watchlist" – pridať ale
 
 **Odstrániť:** v riadku destinácie klikni červené tlačidlo **✕ Odstrániť** (alebo v okne *Detail letu* → **✕ Odstrániť z watchlistu**) → otvorí sa GitHub issue `[watchlist-remove] …` → *Submit new issue*. Bot destináciu zmaže, okomentuje a zatvorí issue. (Funguje aj keď je destinácia vedená ako ANY.)
 
-Cena sa ukáže po najbližšom watch behu (pondelok ráno). Ručne sa dá watchlist upraviť v `config/watchlist.json`. Issue spracuje workflow len od vlastníka repa.
+Cena sa ukáže po najbližšom watch behu (pondelok alebo štvrtok ráno). Ručne sa dá watchlist upraviť v `config/watchlist.json`. Issue spracuje workflow len od vlastníka repa.
 
 ## Manuálne spustenie
 
@@ -79,7 +80,7 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
 export SERPAPI_API_KEY="..."
-python scraper.py --no-email          # auto režim (deals 3×/deň, watchlist v pondelok ráno)
+python scraper.py --no-email          # auto režim (deals 3×/deň, watchlist v pondelok a štvrtok ráno)
 python scraper.py --mode deals        # len deals radar + detaily
 python scraper.py --mode watch --route vie-bkk
 python scraper.py --test-email        # skúšobný digest
@@ -91,11 +92,11 @@ python -m http.server 8765 -d web     # náhľad → http://127.0.0.1:8765/
 ## Nastavenia (`config/settings.yml`)
 
 - `deals.origins`, `cabins` (`business`; pridaj `economy`), `runs_per_day`, `enrich_per_run`, `trip_length`, `max_stops`, `min_discount: 15`, `max_price: 4000`, `min_score: 45`, `keep_per_origin: 16`, `prefer_airlines`.
-- `watchlist_days` – dni watchlistu (default `[0]` pondelok, len prvý beh dňa). `watchlist_origins` – letiská v pulle pri `ANY`: VIE, BUD, PRG, KSC.
+- `watchlist_days` – dni watchlistu (default `[0, 3]` = pondelok + štvrtok, len prvý beh dňa; pri viacerých dňoch každý beh spraví 1 vzorku na trasu). `watchlist_origins` – letiská v pulle pri `ANY`: VIE, BUD, PRG, KSC.
 - `budget.monthly_requests` – tvrdý strop (free 220, Starter 950), `budget.enrich_monthly` – strop detailov (40 / 120).
 - `notifications.email`, `site_url`, `max_items`.
 
-`config/watchlist.json` – trasy s `id`, `label`, `origin` (`ANY` alebo konkrétne letisko), `destination`, `cabin`, `max_price`, `trip_nights`, `months_ahead`, `weekday` (0=Po, 2=St). Týždenne sa vzorkujú 2 dátumy (2. zvolený deň v mesiaci; mesiac +0/+1, dĺžka pobytu striedavo min/stred/max).
+`config/watchlist.json` – trasy s `id`, `label`, `origin` (`ANY` alebo konkrétne letisko), `destination`, `cabin`, `max_price`, `trip_nights`, `months_ahead`, `weekday` (0=Po, 2=St). Týždenne sa vzorkujú 2 dátumy (2. zvolený deň v mesiaci; mesiac +0/+1, dĺžka pobytu striedavo min/stred/max) – pondelok prvý, štvrtok druhý.
 
 ### Skóre 0–100 a verdikt
 
@@ -121,11 +122,12 @@ mailer.py                  email digest (Resend / Gmail SMTP) + Telegram push
 data/deals.json            aktuálny snapshot (deals s detailmi + watch + štatistiky)
 data/history.json          história cien trás
 data/state.json            usage, alerted, watch, watch_dates, enrichment, deals_by_origin
-web/                       statická PWA (index.html, style.css, app.js, data.js, ikony, sw.js,
-                           airports.json, airport_aliases.json – autocomplete letísk,
-                           icon.svg / logo.svg – brand a ikonka)
-scripts/                   watchlist_from_issue.py, build_airports.py, demo_data.py, make_icons.py, screenshot.py
-tests/                     57 unit testov (unittest, bez siete)
+web/                       statická PWA (index.html, style.css, app.js, data.js, ikony, sw.js, offline.html,
+                           airports.json, airport_aliases.json – autocomplete letísk + SK aliasy,
+                           icon.svg / icon-maskable.svg / logo.svg – brand a ikonka)
+scripts/                   watchlist_from_issue.py, build_airports.py, demo_data.py, make_icons.py, screenshot.py,
+                           notify_failure.py (email pri zlyhaní workflow)
+tests/                     69 unit testov (unittest, bez siete)
 .github/workflows/refresh.yml    cron scrape → commit → deploy Pages
 .github/workflows/watchlist.yml  issue "[watchlist" → add/remove trasy → komentár + close
 publish.sh                 prvé vytvorenie GitHub repa + zapnutie Pages

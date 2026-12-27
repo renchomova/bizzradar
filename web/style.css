@@ -7,7 +7,7 @@
   --line-strong: rgba(150, 180, 230, 0.26);
   --text: #eaf0ff;
   --muted: #8ea1c4;
-  --faint: #62738f;
+  --faint: #8092ae;
   --accent: #5eead4;
   --accent-2: #b7f36b;
   --amber: #fbbf24;
@@ -411,6 +411,8 @@ body {
 
 .deal-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 12px; color: var(--muted); }
 .deal-meta span { display: inline-flex; align-items: center; gap: 4px; }
+.deal-meta .urgent { color: var(--amber); font-weight: 800; }
+.deal-meta .no-airline { color: var(--faint); font-style: italic; }
 .deal-dates { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .deal-route { font-size: 11px; letter-spacing: 0.1em; color: var(--faint); font-weight: 700; }
 
@@ -440,7 +442,39 @@ body {
   border-radius: var(--radius);
   color: var(--muted);
   font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
 }
+.empty[hidden] { display: none; }
+.btn-reset {
+  appearance: none;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(94, 234, 212, 0.4);
+  background: rgba(94, 234, 212, 0.1);
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.btn-reset:hover { background: rgba(94, 234, 212, 0.18); }
+.stale-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fcd34d;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.stale-badge[hidden] { display: none; }
+.filters-toggle { display: none; }
 
 /* ---------- watchlist ---------- */
 .watch-list { display: grid; gap: 10px; }
@@ -546,9 +580,40 @@ body {
   .control.search, .control.price, .control.sort { grid-column: 1 / -1; }
   .chips-label { flex-basis: 100%; margin-bottom: -4px; min-width: 0; }
   .chips-row { gap: 6px; margin-bottom: 8px; }
-  .chip { padding: 7px 10px; font-size: 12px; }
+  .chip { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 13px; font-size: 12px; }
   .eyebrow { font-size: 10px; letter-spacing: 0.09em; }
   .eyebrow::before { width: 16px; }
+  .filters-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin: 0 0 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(13, 22, 40, 0.75);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+  }
+  .filters-toggle .filters-caret { margin-left: auto; font-size: 16px; line-height: 1; transition: transform 0.15s ease; }
+  .filters-toggle[aria-expanded="true"] .filters-caret { transform: rotate(180deg); }
+  .filters-count {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px;
+    background: var(--accent); color: #062a2a; font-size: 11.5px; font-weight: 800;
+  }
+  .filters-count[hidden] { display: none; }
+  .filters-panel.collapsed { display: none; }
+  .control input[type="search"], .control select { height: 44px; }
+  .range-wrap { height: 44px; }
+  .watch-link { min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; }
+  button.watch-remove { min-height: 44px; display: inline-flex; align-items: center; padding: 8px 14px; }
+  .modal-close { width: 40px; height: 40px; }
 }
 
 @media (max-width: 640px) {
@@ -570,6 +635,7 @@ body {
   .brand-sub { font-size: 9px; letter-spacing: 0.05em; white-space: nowrap; }
   .hero { padding-top: 30px; }
   .header-meta .updated-text { display: none; }
+  .header-meta .stale-badge:not([hidden]) ~ a { display: none; }
   .deals-grid { grid-template-columns: 1fr; }
   .stats { gap: 8px; }
   .stat { padding: 12px 13px; }
@@ -965,7 +1031,7 @@ body.modal-open { overflow: hidden; }
   color: var(--faint);
   margin-left: 3px;
 }
-.watch-alts .alt-air + .alt-air::before { content: "·"; color: var(--faint); margin-right: 7px; }
+.watch-alts .alt-air:not(:last-child)::after { content: "·"; color: var(--faint); margin-left: 7px; }
 .alts-block { margin-top: 10px; }
 
 .seg-seatrow { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; margin-top: 3px; }

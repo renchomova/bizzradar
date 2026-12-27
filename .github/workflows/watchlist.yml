@@ -9,7 +9,7 @@ permissions:
   issues: write
 
 concurrency:
-  group: letenky-watchlist
+  group: bizzradar-watchlist
   cancel-in-progress: false
 
 jobs:
@@ -57,3 +57,12 @@ jobs:
         run: |
           gh issue comment "${{ github.event.issue.number }}" --repo "${{ github.repository }}" --body-file comment.md
           gh issue close "${{ github.event.issue.number }}" --repo "${{ github.repository }}"
+
+      - name: Upozornenie pri zlyhaní
+        if: failure()
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+          GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 scripts/notify_failure.py

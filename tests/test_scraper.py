@@ -827,6 +827,49 @@ class TelegramTests(unittest.TestCase):
         self.assertEqual(result["reason"], "telegram_not_configured")
 
 
+class WatchSplitDaysTests(unittest.TestCase):
+    def test_two_watch_days_split_samples(self):
+        from unittest import mock
+        cfg = test_cfg()
+        cfg["watchlist_days"] = [0, 3]
+        cfg["watchlist"] = [{"id": "any-bkk", "label": "Bangkok", "origin": "ANY", "destination": "BKK",
+                             "cabin": "business", "max_price": 2000, "trip_nights": [10, 14],
+                             "months_ahead": [2, 4], "weekday": 2}]
+        state, history = {}, {}
+        calls = []
+
+        def fake(params, state, cfg, today):
+            calls.append(params["outbound_date"])
+            return WATCH_RESPONSE
+
+        with mock.patch.object(scraper, "serpapi_search", side_effect=fake):
+            scraper.fetch_watchlist(cfg, state, history, date(2027, 1, 4))  # pondelok
+            scraper.fetch_watchlist(cfg, state, history, date(2027, 1, 7))  # štvrtok
+        self.assertEqual(len(calls), 2)
+        self.assertNotEqual(calls[0], calls[1])
+        self.assertEqual(len(state["watch_dates"]["any-bkk"]), 2)
+
+
+class EnrichOrderTests(unittest.TestCase):
+    def test_enrich_prefers_deal_without_airline(self):
+        from unittest import mock
+        cfg = test_cfg()
+        state = {}
+        deals = [
+            {"id": "a", "origin": "VIE", "destination": "AAA", "out_date": "2027-03-10",
+             "ret_date": "2027-03-21", "cabin": "business", "price": 1000, "score": 10,
+             "airline": "Air X"},
+            {"id": "b", "origin": "VIE", "destination": "BBB", "out_date": "2027-03-10",
+             "ret_date": "2027-03-21", "cabin": "business", "price": 1000, "score": 99,
+             "airline": ""},
+        ]
+        with mock.patch.object(scraper, "serpapi_search", return_value=DETAIL_DATA):
+            scraper.enrich_deals(deals, cfg, state, date(2026, 12, 27), slots=1)
+        self.assertTrue(deals[1].get("detail"))
+        self.assertFalse(deals[0].get("detail"))
+        self.assertEqual(deals[1]["airline"], "Turkish Airlines")
+
+
 class RollingBudgetTests(unittest.TestCase):
     def test_month_reset_keeps_daily_counts(self):
         state = {"usage": {"month": "2026-12", "requests": 161, "daily": {"2026-12-30": 10}}}

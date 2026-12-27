@@ -1,14 +1,17 @@
-const CACHE = 'letenky-v6';
+const CACHE = 'bizzradar-v1';
 const ASSETS = [
   './',
   './index.html',
+  './offline.html',
   './style.css',
   './app.js',
   './data.js',
   './manifest.webmanifest',
+  './logo.svg',
   './icon.svg',
   './icon-192.png',
   './icon-512.png',
+  './icon-maskable-512.png',
   './apple-touch-icon.png',
 ];
 
@@ -28,7 +31,7 @@ self.addEventListener('activate', e => {
   );
 });
 
-// network-first: online vždy čerstvé dáta, offline z cache
+// network-first: online vždy čerstvé dáta, offline z cache (navigácia → offline.html)
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
@@ -38,6 +41,10 @@ self.addEventListener('fetch', e => {
         caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
         return resp;
       })
-      .catch(() => caches.match(e.request))
+      .catch(() => caches.match(e.request).then(hit => {
+        if (hit) return hit;
+        if (e.request.mode === 'navigate') return caches.match('./offline.html');
+        return Response.error();
+      }))
   );
 });

@@ -50,6 +50,48 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
+  function normText(value) {
+    return String(value == null ? '' : value).toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/\u0131/g, 'i').replace(/\u0142/g, 'l').replace(/\u00df/g, 'ss');
+  }
+
+  // Slovenské názvy krajín → ako ich píše Google (Türkiye, Greece…)
+  var COUNTRY_ALIASES = {
+    'turecko': 'turkiye', 'grecko': 'greece', 'nemecko': 'germany', 'francuzsko': 'france',
+    'spanielsko': 'spain', 'taliansko': 'italy', 'rakusko': 'austria', 'svajciarsko': 'switzerland',
+    'anglicko': 'united kingdom', 'holandsko': 'netherlands', 'belgicko': 'belgium',
+    'dansko': 'denmark', 'norsko': 'norway', 'svedsko': 'sweden', 'finsko': 'finland',
+    'polsko': 'poland', 'madarsko': 'hungary', 'cesko': 'czechia', 'chorvatsko': 'croatia',
+    'srbsko': 'serbia', 'rusko': 'russia', 'cina': 'china', 'japonsko': 'japan',
+    'thajsko': 'thailand', 'juzna korea': 'south korea', 'korea': 'south korea',
+    'emiraty': 'united arab emirates', 'usa': 'united states', 'kanada': 'canada',
+    'egypt': 'egypt', 'maroko': 'morocco', 'tunisko': 'tunisia', 'alzirsko': 'algeria',
+    'island': 'iceland', 'portugalsko': 'portugal', 'irsko': 'ireland',
+    'maledivy': 'maldives', 'filipiny': 'philippines', 'indonezia': 'indonesia',
+    'malajzia': 'malaysia', 'singapur': 'singapore', 'vietnam': 'vietnam', 'indie': 'india',
+    'mexiko': 'mexico', 'brazilia': 'brazil', 'argentina': 'argentina', 'australia': 'australia',
+    'novy zeland': 'new zealand', 'katar': 'qatar', 'kuvajt': 'kuwait', 'kazachstan': 'kazakhstan',
+    'jordan': 'jordan', 'saudska arabia': 'saudi arabia', 'oman': 'oman', 'taiwan': 'taiwan'
+  };
+
+  function daysUntil(iso) {
+    if (!iso) return null;
+    var m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return null;
+    var target = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((target - today) / 86400000);
+  }
+
+  function urgencyLabel(days) {
+    if (days <= 0) return 'odlet dnes';
+    if (days === 1) return 'odlet zajtra';
+    if (days >= 2 && days <= 4) return 'odlet o ' + days + ' dni';
+    return 'odlet o ' + days + ' dní';
+  }
+
   function fmtPrice(value, withCurrency) {
     if (value === null || value === undefined || isNaN(Number(value))) return '–';
     var n = Math.round(Number(value));
@@ -255,9 +297,15 @@
   // ---------- filters ----------
   function renderOriginChips() {
     var box = $('origin-chips');
+    var lastByOrigin = {};
+    DEALS.forEach(function (d) {
+      if (!d.origin || !d.found_at) return;
+      if (!lastByOrigin[d.origin] || d.found_at > lastByOrigin[d.origin]) lastByOrigin[d.origin] = d.found_at;
+    });
     var html = '<button class="chip' + (state.origin === 'all' ? ' active' : '') + '" data-origin="all">Všetky</button>';
     ALL_ORIGINS.forEach(function (o) {
-      html += '<button class="chip' + (state.origin === o ? ' active' : '') + '" data-origin="' + esc(o) + '">' + esc(o) + '</button>';
+      var tip = lastByOrigin[o] ? ' title="Naposledy skontrolované: ' + esc(fmtDateTime(lastByOrigin[o])) + '"' : '';
+      html += '<button class="chip' + (state.origin === o ? ' active' : '') + '" data-origin="' + esc(o) + '"' + tip + '>' + esc(o) + '</button>';
     });
     box.innerHTML = html;
     Array.prototype.forEach.call(box.querySelectorAll('.chip'), function (btn) {
@@ -300,7 +348,8 @@
   }
 
   function visibleDeals() {
-    var q = state.q.trim().toLowerCase();
+    var q0 = normText(state.q.trim());
+    var qAlias = COUNTRY_ALIASES[q0] || '';
     var list = DEALS.filter(function (d) {
       if (state.origin !== 'all' && d.origin !== state.origin) return false;
       if (state.continent !== 'any') {
@@ -321,9 +370,9 @@
         var al = allianceOf(d.airline);
         if (state.alliance === 'none' ? al !== '' : al !== state.alliance) return false;
       }
-      if (q) {
-        var hay = [d.city, d.country, continentLabel(continentOf(d)), d.destination, d.origin, d.airline, d.aircraft_summary].join(' ').toLowerCase();
-        if (hay.indexOf(q) === -1) return false;
+      if (q0) {
+        var hay = normText([d.city, d.country, continentLabel(continentOf(d)), d.destination, d.origin, d.airline, d.aircraft_summary].join(' '));
+        if (hay.indexOf(q0) === -1 && (!qAlias || hay.indexOf(qAlias) === -1)) return false;
       }
       return true;
     });
@@ -343,10 +392,18 @@
       ? '<img src="' + esc(d.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">'
       : '';
     var meta = [];
-    if (d.airline) meta.push('<span>' + (d.preferred ? '<span class="pref-star" title="Preferovaná aerolinka">★</span>' : '') + PLANE_SVG + esc(d.airline) + '</span>');
+    if (d.airline) {
+      meta.push('<span>' + (d.preferred ? '<span class="pref-star" title="Preferovaná aerolinka">★</span>' : '') + PLANE_SVG + esc(d.airline) + '</span>');
+    } else if (Array.isArray(d.airlines) && d.airlines.length) {
+      meta.push('<span>' + PLANE_SVG + esc(d.airlines.join(' + ')) + '</span>');
+    } else {
+      meta.push('<span class="no-airline">' + PLANE_SVG + 'aerolinka neuvedená</span>');
+    }
     meta.push('<span>' + esc(stopsLabel(d.stops)) + '</span>');
     if (d.nights) meta.push('<span>' + esc(nightsLabel(d.nights)) + '</span>');
     if (d.flight_minutes) meta.push('<span>' + esc(fmtDuration(d.flight_minutes)) + '</span>');
+    var du = daysUntil(d.out_date);
+    if (du !== null && du >= 0 && du <= 7) meta.push('<span class="urgent">' + esc(urgencyLabel(du)) + '</span>');
 
     var verdict = verdictOf(d);
     var aircraft = d.aircraft_summary
@@ -390,6 +447,66 @@
     empty.hidden = list.length > 0;
     $('deals-count').textContent = list.length + ' z ' + DEALS.length + ' ponúk';
     $('price-value').textContent = 'do ' + fmtPrice(state.maxPrice);
+    updateFiltersCount();
+  }
+
+  function activeFilterCount() {
+    var n = 0;
+    if (state.origin !== 'all') n++;
+    if (state.continent !== 'any') n++;
+    if (state.q && state.q.trim()) n++;
+    if (state.verdict !== 'any') n++;
+    if (state.airline !== 'any') n++;
+    if (state.alliance !== 'any') n++;
+    if (state.stops !== 'any') n++;
+    if (state.maxPrice !== null && state.maxPrice < PRICE_CEIL) n++;
+    if (state.sort !== 'score') n++;
+    return n;
+  }
+
+  function updateFiltersCount() {
+    var el = $('filters-count');
+    if (!el) return;
+    var n = activeFilterCount();
+    el.textContent = n ? String(n) : '';
+    el.hidden = !n;
+  }
+
+  function resetFilters() {
+    state.origin = 'all';
+    state.continent = 'any';
+    state.q = '';
+    state.stops = 'any';
+    state.maxPrice = PRICE_CEIL;
+    state.sort = 'score';
+    state.verdict = 'any';
+    state.airline = 'any';
+    state.alliance = 'any';
+    $('search').value = '';
+    $('stops').value = 'any';
+    $('sort').value = 'score';
+    $('verdict').value = 'any';
+    $('airline').value = 'any';
+    $('alliance').value = 'any';
+    $('price-range').value = PRICE_CEIL;
+    renderOriginChips();
+    renderContinentChips();
+    renderDeals();
+  }
+
+  function setupFiltersToggle() {
+    var toggle = $('filters-toggle');
+    var panel = $('filters-panel');
+    if (!toggle || !panel) return;
+    function setOpen(open) {
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      panel.classList.toggle('collapsed', !open);
+    }
+    var isMobile = window.matchMedia('(max-width: 820px)').matches;
+    setOpen(!isMobile);
+    toggle.addEventListener('click', function () {
+      setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    });
   }
 
   // ---------- watchlist ----------
@@ -616,7 +733,13 @@
     }
 
     var meta = [];
-    if (item.airline) meta.push('<span>' + (item.preferred ? '<span class="pref-star" title="Preferovaná aerolinka">★</span>' : '') + PLANE_SVG + esc(item.airline) + '</span>');
+    if (item.airline) {
+      meta.push('<span>' + (item.preferred ? '<span class="pref-star" title="Preferovaná aerolinka">★</span>' : '') + PLANE_SVG + esc(item.airline) + '</span>');
+    } else if (Array.isArray(item.airlines) && item.airlines.length) {
+      meta.push('<span>' + PLANE_SVG + esc(item.airlines.join(' + ')) + '</span>');
+    } else {
+      meta.push('<span class="no-airline">' + PLANE_SVG + 'aerolinka neuvedená</span>');
+    }
     if (item.stops !== null && item.stops !== undefined) meta.push('<span>' + esc(stopsLabel(item.stops)) + '</span>');
     if (detail.total_duration) meta.push('<span>spolu ' + esc(fmtDuration(detail.total_duration)) + '</span>');
     if (detail.carbon_kg) meta.push('<span>CO₂ ' + esc(detail.carbon_kg) + ' kg</span>');
@@ -713,14 +836,17 @@
       fetch('./airport_aliases.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
     ]).then(function (res) {
       airportsCache = res[0];
-      aliasesCache = res[1] || {};
+      var rawAliases = res[1] || {};
+      var normAliases = {};
+      Object.keys(rawAliases).forEach(function (k) { normAliases[normText(k)] = rawAliases[k]; });
+      aliasesCache = normAliases;
       return airportsCache;
     }).catch(function () { airportsLoading = null; return []; });
     return airportsLoading;
   }
 
   function haystack(a) {
-    return ((a.city || '') + ' ' + (a.name || '') + ' ' + (a.country || '') + ' ' + a.iata).toLowerCase();
+    return normText((a.city || '') + ' ' + (a.name || '') + ' ' + (a.country || '') + ' ' + a.iata);
   }
 
   function findByIata(list, code) {
@@ -735,7 +861,7 @@
   }
 
   function searchAirports(list, query) {
-    var q = String(query || '').trim().toLowerCase();
+    var q = normText(String(query || '').trim());
     if (!q) return [];
     var tokens = q.split(/[\s,]+/).filter(Boolean);
     var out = [];
@@ -952,6 +1078,8 @@
       var deal = findDeal(btn.getAttribute('data-detail'));
       if (deal) openModal(deal, false);
     });
+    var resetBtn = $('reset-filters');
+    if (resetBtn) resetBtn.addEventListener('click', resetFilters);
 
     $('watch-list').addEventListener('click', function (e) {
       var rm = e.target.closest ? e.target.closest('[data-remove]') : null;
@@ -978,18 +1106,55 @@
       if (e.target.hasAttribute && e.target.hasAttribute('data-close')) closeModal();
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') closeModal();
+      if (e.key === 'Escape') { closeModal(); return; }
+      if (e.key !== 'Tab') return;
+      var modal = $('modal');
+      if (modal.hidden) return;
+      var nodes = modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      var list = Array.prototype.filter.call(nodes, function (el) {
+        return !el.disabled && el.getClientRects().length > 0;
+      });
+      if (!list.length) return;
+      var first = list[0];
+      var last = list[list.length - 1];
+      if (!modal.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+        return;
+      }
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     });
   }
 
+  function renderUpdated() {
+    var el = $('updated');
+    if (!DATA.updated_at) { el.textContent = 'bez dát'; return; }
+    el.textContent = 'aktualizované ' + fmtDateTime(DATA.updated_at);
+    var ts = Date.parse(DATA.updated_at);
+    var ageH = isFinite(ts) ? (Date.now() - ts) / 3600000 : 0;
+    var badge = $('stale-badge');
+    if (badge) {
+      var stale = ageH > 14;
+      badge.hidden = !stale;
+      if (stale) badge.title = 'Dáta sú staršie ako 14 h (naposledy ' + fmtDateTime(DATA.updated_at) + ').';
+    }
+  }
+
   function init() {
-    $('updated').textContent = DATA.updated_at ? 'aktualizované ' + fmtDateTime(DATA.updated_at) : 'bez dát';
+    renderUpdated();
     if (DATA.demo) $('demo-banner').classList.add('show');
     renderStats();
     renderOriginChips();
     renderContinentChips();
     populateAirlineFilters();
     bind();
+    setupFiltersToggle();
     renderDeals();
     renderWatch();
     setupAddForm();

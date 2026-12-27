@@ -60,9 +60,9 @@ deals:
     - Delta Air Lines
     - Qantas
 
-# Watchlist beží 1× týždenne v pondelok ráno (06:30 UTC, len prvý beh dňa).
-# 7 trás × 2 vzorky = 14 requestov / týždeň ≈ 56 / mesiac.
-watchlist_days: [0]           # 0 = pondelok; watchlist beží len prvým behom dňa
+# Watchlist beží 2× týždenne: pondelok + štvrtok ráno (06:30 UTC, len prvý beh dňa).
+# Každý beh 1 vzorka na trasu → 6 trás × 2 dni = 12 requestov / týždeň ≈ 48 / mesiac.
+watchlist_days: [0, 3]        # 0 = pondelok, 3 = štvrtok; watchlist beží len prvým behom dňa
 watch_prefer_max_premium: 15  # ak je najlacnejšia jednoduchá preferovaná aerolinka do +15 % nad najlacnejšou, vyberieme ju
 
 # Letiská, z ktorých sa dá pridať trasa na watchlist cez formulár na webe
