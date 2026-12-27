@@ -2,8 +2,8 @@
 
 Osobný nástroj na sledovanie **business triedy** (a neskôr aj economy) z letísk **VIE, BUD, PRG, KSC**.
 
-- **Deals radar**: 1× denne stiahne Google Flights Deals pre všetky 4 letiská naraz (1 request) a vyberie najlepšie ponuky podľa skóre (zľava vs. bežná cena, kvalita letu, vývoj ceny).
-- **Watchlist trás**: 3× týždeň (Po/St/Pi) skontroluje konkrétne trasy (Bangkok, Tokio, New York, Bali) a porovná cenu s prahom.
+- **Deals radar**: 1× denne stiahne Google Flights Deals pre každé zo 4 letísk (VIE, BUD, PRG, KSC) a vyberie najlepšie ponuky podľa skóre (zľava vs. bežná cena, kvalita letu, vývoj ceny).
+- **Watchlist trás**: 2× týždeň (Po/Št) skontroluje konkrétne trasy (Bangkok, Tokio, New York, Bali) a porovná cenu s prahom.
 - **Web**: statická PWA na GitHub Pages – karty dealov, filtre, sparkline vývoja ceny, watchlist.
 - **Email digest**: keď sa nájde nová ponuka nad prahom, príde jeden email (Resend alebo Gmail SMTP). Bez noviniek = žiadny email.
 
@@ -14,8 +14,8 @@ Web: <https://renchomova.github.io/letenky/>
 ```
 GitHub Actions (cron 06:30 UTC denne)
   └─ scraper.py
-       ├─ SerpApi google_flights_deals  → deals radar (VIE,BUD,PRG,KSC)
-       ├─ SerpApi google_flights        → watchlist (Po/St/Pi)
+       ├─ SerpApi google_flights_deals  → deals radar (VIE,BUD,PRG,KSC – 4 requesty)
+       ├─ SerpApi google_flights        → watchlist (Po/Št)
        ├─ skóre + história cien         → data/deals.json, data/history.json, data/state.json
        ├─ web/data.js                   → statický snapshot pre PWA
        └─ mailer.py                     → Resend / Gmail SMTP digest (len nové ponuky)
@@ -24,9 +24,9 @@ GitHub Actions (cron 06:30 UTC denne)
 
 ## Náklady a limity
 
-- **SerpApi Free**: 250 vyhľadávaní / mesiac. Pri tomto nastavení to vyjde ~130–150 / mesiac:
-  - deals radar 1 request/deň ≈ 30 / mesiac,
-  - watchlist 3 requesty/trasa × 4 trasy × ~13 behov/mesiac ≈ 100–150 / mesiac (počíta sa v `data/state.json` → `usage`),
+- **SerpApi Free**: 250 vyhľadávaní / mesiac. Pri tomto nastavení to vyjde ~190 / mesiac:
+  - deals radar 4 requesty/deň (každé letisko zvlášť) ≈ 120 / mesiac,
+  - watchlist 2 requesty/trasa × 4 trasy × ~9 behov/mesiac ≈ 70 / mesiac (počíta sa v `data/state.json` → `usage`),
   - strop je `budget.monthly_requests: 230` – pri priblížení sa limitu scraper watchlist preskočí.
 - Ak by si chcela economy a viac letísk/trás, ďalší stupeň je SerpApi $25 / 1 000 vyhľadávaní (alebo FlightPowers ~$10 / 2 500).
 - Poznámka 2026: Amadeus Self-Service skončil (7/2026), Kiwi Tequila je len na pozvanie, Skyscanner len komerčná zmluva – preto SerpApi.

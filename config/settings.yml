@@ -23,7 +23,7 @@ deals:
   exclude_destinations: []    # IATA kódy, ktoré nechceme (napr. [IST])
 
 # Watchlist sa kontroluje len v tieto dni (0 = pondelok, 2 = streda, 4 = piatok)
-watchlist_days: [0, 2, 4]
+watchlist_days: [0, 3]
 
 watchlist:
   - id: vie-bkk

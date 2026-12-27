@@ -400,31 +400,35 @@ def fetch_deals(cfg: dict, state: dict, history: dict, today: date) -> list:
     all_deals: list = []
     raw_total = 0
     for cabin in dcfg.get("cabins", ["business"]):
-        params = {
-            "engine": "google_flights_deals",
-            "departure_id": ",".join(dcfg.get("origins", [])),
-            "travel_class": CABIN_TO_CLASS.get(cabin, 3),
-            "currency": cfg.get("currency", "EUR"),
-            "hl": cfg.get("hl", "en"),
-            "gl": cfg.get("gl", "sk"),
-            "type": 1,
-            "outbound_date": f"{today.isoformat()},{(today + timedelta(days=int(dcfg.get('window_days', 180)))).isoformat()}",
-            "trip_length": str(dcfg.get("trip_length", "5,16")),
-            "stops": STOPS_PARAM.get(int(dcfg.get("max_stops", 1)), 2),
-            "max_price": int(dcfg.get("max_price", 4000)),
-        }
-        data = serpapi_search(params, state, cfg, today)
-        got = data.get("deals") or []
-        raw_total += len(got)
-        all_deals.extend(got)
-        print(f"deals raw [{cabin}] z {params['departure_id']}: {len(got)} položiek")
-        for raw in got[:8]:
-            print("   raw:", raw.get("departure_airport_code"), "→", raw.get("arrival_airport_code"),
-                  raw.get("name"), "|", raw.get("price"), "/", raw.get("average_price"),
-                  "| −", raw.get("discount_percentage"), "% | stops", raw.get("stops"),
-                  "| min", raw.get("flight_duration"), "|",
-                  raw.get("outbound_date") or raw.get("start_date"), "→",
-                  raw.get("return_date") or raw.get("end_date"))
+        # Poznámka: comma-separated viac letísk v departure_id vracia pre deals
+        # nekvalitné výsledky (chýba average_price/discount, len krátke lety),
+        # preto voláme deals pre každé letisko samostatne.
+        for origin in dcfg.get("origins", []):
+            params = {
+                "engine": "google_flights_deals",
+                "departure_id": str(origin).upper(),
+                "travel_class": CABIN_TO_CLASS.get(cabin, 3),
+                "currency": cfg.get("currency", "EUR"),
+                "hl": cfg.get("hl", "en"),
+                "gl": cfg.get("gl", "sk"),
+                "type": 1,
+                "outbound_date": f"{today.isoformat()},{(today + timedelta(days=int(dcfg.get('window_days', 180)))).isoformat()}",
+                "trip_length": str(dcfg.get("trip_length", "5,16")),
+                "stops": STOPS_PARAM.get(int(dcfg.get("max_stops", 1)), 2),
+                "max_price": int(dcfg.get("max_price", 4000)),
+            }
+            data = serpapi_search(params, state, cfg, today)
+            got = data.get("deals") or []
+            raw_total += len(got)
+            all_deals.extend(got)
+            prices = [d.get("price") for d in got if isinstance(d.get("price"), (int, float))]
+            print(f"deals raw [{cabin}] z {params['departure_id']}: {len(got)} položiek"
+                  f" (min {min(prices) if prices else '-'}, max {max(prices) if prices else '-'})")
+            for raw in got[:5]:
+                print("   raw:", raw.get("departure_airport_code"), "→", raw.get("arrival_airport_code"),
+                      raw.get("name"), "|", raw.get("price"), "/", raw.get("average_price"),
+                      "| −", raw.get("discount_percentage"), "% | stops", raw.get("stops"),
+                      "| min", raw.get("flight_duration"))
     debug: dict = {}
     result = filter_deals(all_deals, cfg, history, {}, found_at, debug=debug)
     state["last_debug"] = {"deals_raw": raw_total, "deal_filter": debug}
