@@ -83,5 +83,22 @@
    4
   ],
   "weekday": 2
+ },
+ {
+  "id": "any-hnd",
+  "label": "Tokyo",
+  "origin": "ANY",
+  "destination": "HND",
+  "cabin": "business",
+  "max_price": 2000,
+  "trip_nights": [
+   8,
+   14
+  ],
+  "months_ahead": [
+   2,
+   4
+  ],
+  "weekday": 2
  }
 ]
