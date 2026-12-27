@@ -117,22 +117,5 @@
    4
   ],
   "weekday": 2
- },
- {
-  "id": "any-mle",
-  "label": "Maledivy",
-  "origin": "ANY",
-  "destination": "MLE",
-  "cabin": "business",
-  "max_price": 2000,
-  "trip_nights": [
-   7,
-   10
-  ],
-  "months_ahead": [
-   2,
-   4
-  ],
-  "weekday": 2
  }
 ]
