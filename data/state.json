@@ -1,7 +1,7 @@
 {
  "usage": {
   "month": "2026-12",
-  "requests": 42
+  "requests": 47
  },
  "watch": {
   "vie-bkk": {
@@ -329,10 +329,10 @@
    "hit": false
   }
  },
- "last_run_at": "2026-12-27T21:09:57Z",
+ "last_run_at": "2026-12-27T21:12:34Z",
  "last_modes": {
-  "deals": false,
-  "watch": true
+  "deals": true,
+  "watch": false
  },
  "last_debug": {
   "deals_raw": 90,
@@ -634,10 +634,107 @@
     "aircraft_summary": "Airbus A320neo",
     "fetched_at": "2026-12-27T21:08:22Z"
    }
+  },
+  "deal:BUD:AYT:2027-05-19:2027-05-26:business": {
+   "detail": {
+    "segments": [
+     {
+      "airline": "SWISS",
+      "flight_number": "LX 2251",
+      "airplane": "Airbus A220-300 Passenger",
+      "from": "BUD",
+      "from_name": "Budapest Ferenc Liszt International Airport",
+      "to": "ZRH",
+      "to_name": "Zurich Airport",
+      "departure": "2027-05-19 09:45",
+      "arrival": "2027-05-19 11:30",
+      "duration": 105,
+      "travel_class": "Business Class"
+     },
+     {
+      "airline": "Edelweiss Air",
+      "flight_number": "WK 186",
+      "airplane": "Airbus A320",
+      "from": "ZRH",
+      "from_name": "Zurich Airport",
+      "to": "AYT",
+      "to_name": "Antalya Airport",
+      "departure": "2027-05-19 15:10",
+      "arrival": "2027-05-19 19:25",
+      "duration": 195,
+      "travel_class": "Business Class"
+     }
+    ],
+    "layovers": [
+     {
+      "id": "ZRH",
+      "name": "Zurich Airport",
+      "duration": 220,
+      "overnight": false
+     }
+    ],
+    "total_duration": 520,
+    "price": 512,
+    "carbon_kg": 539,
+    "aircraft": [
+     "Airbus A220-300 Passenger",
+     "Airbus A320"
+    ],
+    "aircraft_summary": "Airbus A220-300 Passenger · Airbus A320",
+    "fetched_at": "2026-12-27T21:12:12Z"
+   }
+  },
+  "deal:VIE:AGA:2027-02-01:2027-02-10:business": {
+   "detail": {
+    "segments": [
+     {
+      "airline": "Austrian",
+      "flight_number": "OS 203",
+      "airplane": "Airbus A320",
+      "from": "VIE",
+      "from_name": "Vienna International Airport",
+      "to": "FRA",
+      "to_name": "Frankfurt Airport",
+      "departure": "2027-02-01 08:00",
+      "arrival": "2027-02-01 09:30",
+      "duration": 90,
+      "travel_class": "Business Class"
+     },
+     {
+      "airline": "Discover Airlines",
+      "flight_number": "4Y 232",
+      "airplane": "Airbus A320",
+      "from": "FRA",
+      "from_name": "Frankfurt Airport",
+      "to": "AGA",
+      "to_name": "Agadir Al-Massira International Airport",
+      "departure": "2027-02-01 10:30",
+      "arrival": "2027-02-01 13:30",
+      "duration": 240,
+      "travel_class": "Business Class"
+     }
+    ],
+    "layovers": [
+     {
+      "id": "FRA",
+      "name": "Frankfurt Airport",
+      "duration": 60,
+      "overnight": false
+     }
+    ],
+    "total_duration": 390,
+    "price": 644,
+    "carbon_kg": 537,
+    "aircraft": [
+     "Airbus A320"
+    ],
+    "aircraft_summary": "Airbus A320",
+    "fetched_at": "2026-12-27T21:12:34Z"
+   }
   }
  },
  "enrich_usage": {
   "month": "2026-12",
-  "requests": 4
+  "requests": 6
  }
 }
