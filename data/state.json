@@ -1,7 +1,7 @@
 {
  "usage": {
   "month": "2026-12",
-  "requests": 47
+  "requests": 52
  },
  "watch": {
   "vie-bkk": {
@@ -329,7 +329,7 @@
    "hit": false
   }
  },
- "last_run_at": "2026-12-27T21:12:34Z",
+ "last_run_at": "2026-12-27T21:15:15Z",
  "last_modes": {
   "deals": true,
   "watch": false
@@ -731,10 +731,108 @@
     "aircraft_summary": "Airbus A320",
     "fetched_at": "2026-12-27T21:12:34Z"
    }
+  },
+  "deal:PRG:AYT:2027-04-16:2027-04-25:business": {
+   "detail": {
+    "segments": [
+     {
+      "airline": "SWISS",
+      "flight_number": "LX 1489",
+      "airplane": "Airbus A320neo",
+      "from": "PRG",
+      "from_name": "Letiště Václava Havla Praha",
+      "to": "ZRH",
+      "to_name": "Zurich Airport",
+      "departure": "2027-04-16 19:25",
+      "arrival": "2027-04-16 20:50",
+      "duration": 85,
+      "travel_class": "Business Class"
+     },
+     {
+      "airline": "Edelweiss Air",
+      "flight_number": "WK 186",
+      "airplane": "Airbus A320",
+      "from": "ZRH",
+      "from_name": "Zurich Airport",
+      "to": "AYT",
+      "to_name": "Antalya Airport",
+      "departure": "2027-04-17 05:45",
+      "arrival": "2027-04-17 10:00",
+      "duration": 195,
+      "travel_class": "Business Class"
+     }
+    ],
+    "layovers": [
+     {
+      "id": "ZRH",
+      "name": "Zurich Airport",
+      "duration": 535,
+      "overnight": false
+     }
+    ],
+    "total_duration": 815,
+    "price": 483,
+    "carbon_kg": 457,
+    "aircraft": [
+     "Airbus A320neo",
+     "Airbus A320"
+    ],
+    "aircraft_summary": "Airbus A320neo · Airbus A320",
+    "fetched_at": "2026-12-27T21:15:06Z"
+   }
+  },
+  "deal:VIE:EBL:2027-05-11:2027-05-26:business": {
+   "detail": {
+    "segments": [
+     {
+      "airline": "Aegean",
+      "flight_number": "A3 861",
+      "airplane": "Airbus A320neo",
+      "from": "VIE",
+      "from_name": "Vienna International Airport",
+      "to": "ATH",
+      "to_name": "Athens International Airport \"Eleftherios Venizelos\"",
+      "departure": "2027-05-11 11:40",
+      "arrival": "2027-05-11 14:45",
+      "duration": 125,
+      "travel_class": "Business Class"
+     },
+     {
+      "airline": "Aegean",
+      "flight_number": "A3 966",
+      "airplane": "Airbus A320",
+      "from": "ATH",
+      "from_name": "Athens International Airport \"Eleftherios Venizelos\"",
+      "to": "EBL",
+      "to_name": "Erbil International Airport (EIA)",
+      "departure": "2027-05-12 00:01",
+      "arrival": "2027-05-12 02:40",
+      "duration": 159,
+      "travel_class": "Business Class"
+     }
+    ],
+    "layovers": [
+     {
+      "id": "ATH",
+      "name": "Athens International Airport \"Eleftherios Venizelos\"",
+      "duration": 556,
+      "overnight": false
+     }
+    ],
+    "total_duration": 840,
+    "price": 1267,
+    "carbon_kg": 472,
+    "aircraft": [
+     "Airbus A320neo",
+     "Airbus A320"
+    ],
+    "aircraft_summary": "Airbus A320neo · Airbus A320",
+    "fetched_at": "2026-12-27T21:15:15Z"
+   }
   }
  },
  "enrich_usage": {
   "month": "2026-12",
-  "requests": 6
+  "requests": 8
  }
 }
