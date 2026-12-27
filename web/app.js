@@ -207,7 +207,10 @@
         var vd = verdictOf(d);
         if (!vd || vd.code !== state.verdict) return false;
       }
-      if (state.airline !== 'any' && String(d.airline || '') !== state.airline) return false;
+      if (state.airline !== 'any') {
+        var parts = String(d.airline || '').split(' + ').map(function (s) { return s.trim(); });
+        if (parts.indexOf(state.airline) === -1) return false;
+      }
       if (state.alliance !== 'any') {
         var al = allianceOf(d.airline);
         if (state.alliance === 'none' ? al !== '' : al !== state.alliance) return false;
@@ -327,7 +330,12 @@
       : '<span class="watch-price">–</span>';
     var dates = w.out_date ? fmtDate(w.out_date) + (w.ret_date ? ' – ' + fmtDate(w.ret_date) : '') : 'zatiaľ nekontrolované';
     var checked = w.checked_at ? 'kontrola ' + fmtDateTime(w.checked_at) : '';
-    var aircraft = w.aircraft_summary ? '<span class="watch-aircraft">' + PLANE_SVG + esc(w.aircraft_summary) + '</span>' : '';
+    var planeBits = [];
+    if (w.airline) planeBits.push(esc(w.airline));
+    if (w.aircraft_summary) planeBits.push(esc(w.aircraft_summary));
+    var aircraft = planeBits.length
+      ? '<span class="watch-aircraft">' + PLANE_SVG + planeBits.join(' · ') + '</span>'
+      : '';
     var wv = verdictOf(w);
     var datesList = Array.isArray(w.dates) ? w.dates : [];
     var cheapest = datesList.length
@@ -752,8 +760,14 @@
   // ---------- init ----------
   function populateAirlineFilters() {
     var airlines = {};
-    DEALS.forEach(function (d) { if (d.airline) airlines[d.airline] = true; });
-    WATCH.forEach(function (w) { if (w.airline) airlines[w.airline] = true; });
+    function eachAirline(name) {
+      String(name || '').split(' + ').forEach(function (a) {
+        a = a.trim();
+        if (a) airlines[a] = true;
+      });
+    }
+    DEALS.forEach(function (d) { eachAirline(d.airline); });
+    WATCH.forEach(function (w) { eachAirline(w.airline); });
     var list = Object.keys(airlines).sort();
     $('airline').innerHTML = '<option value="any">všetky</option>' +
       list.map(function (a) { return '<option value="' + esc(a) + '">' + esc(a) + '</option>'; }).join('');

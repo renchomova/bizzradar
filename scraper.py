@@ -596,6 +596,26 @@ def pick_option(data: dict, target_price: int | None = None) -> tuple:
     return _int(chosen.get("price")), chosen
 
 
+def airlines_of(flights_or_segments: list | None) -> list:
+    """Unikátne aerolinky itinerára v poradí výskytu (napr. ['Austrian', 'EgyptAir'])."""
+    out = []
+    for f in flights_or_segments or []:
+        name = str((f or {}).get("airline") or "").strip()
+        if name and name not in out:
+            out.append(name)
+    return out
+
+
+def join_airlines(names: list | None) -> str:
+    """Zobrazí mix aeroliniek ako 'Austrian + EgyptAir', aby nebolo jasné len z prvej."""
+    names = [n for n in (names or []) if n]
+    if not names:
+        return ""
+    if len(names) <= 3:
+        return " + ".join(names)
+    return " + ".join(names[:3]) + f" +{len(names) - 3}"
+
+
 def parse_option_detail(option: dict | None) -> dict:
     """Prepíše ponuku google_flights na detail letu pre modal na webe (úseky, lietadlá, prestupy)."""
     if not option:
@@ -632,15 +652,30 @@ def parse_option_detail(option: dict | None) -> dict:
             aircraft.append(ap)
     carbon = option.get("carbon_emissions") or {}
     this_flight = _int(carbon.get("this_flight"))
+    airlines = airlines_of(segments)
     return {
         "segments": segments,
         "layovers": layovers,
+        "airlines": airlines,
+        "airline_label": join_airlines(airlines),
         "total_duration": _int(option.get("total_duration")) or 0,
         "price": _int(option.get("price")),
         "carbon_kg": int(round(this_flight / 1000)) if this_flight else None,
         "aircraft": aircraft,
         "aircraft_summary": " · ".join(aircraft),
     }
+
+
+def _apply_itinerary_airlines(item: dict, names: list) -> None:
+    """Ak sú v itinerári viaceré aerolinky, label sa zobrazí ako 'Austrian + EgyptAir'."""
+    names = [n for n in (names or []) if n]
+    if not names:
+        return
+    item["airlines"] = names
+    item["airline_main"] = names[0]
+    if len(names) > 1:
+        item["airline"] = join_airlines(names)
+        item["mixed_airlines"] = True
 
 
 def enrich_deals(deals: list, cfg: dict, state: dict, today: date,
@@ -665,8 +700,12 @@ def enrich_deals(deals: list, cfg: dict, state: dict, today: date,
     for deal in deals:
         cached = cache.get(deal["id"])
         if cached and cached.get("detail"):
-            deal["detail"] = cached["detail"]
-            deal["aircraft_summary"] = cached["detail"].get("aircraft_summary", "")
+            detail = cached["detail"]
+            detail["airlines"] = detail.get("airlines") or airlines_of(detail.get("segments"))
+            detail["airline_label"] = join_airlines(detail["airlines"])
+            deal["detail"] = detail
+            deal["aircraft_summary"] = detail.get("aircraft_summary", "")
+            _apply_itinerary_airlines(deal, detail["airlines"])
             continue
         if done >= slots:
             continue
@@ -702,6 +741,7 @@ def enrich_deals(deals: list, cfg: dict, state: dict, today: date,
         cache[deal["id"]] = {"detail": detail}
         deal["detail"] = detail
         deal["aircraft_summary"] = detail.get("aircraft_summary", "")
+        _apply_itinerary_airlines(deal, detail.get("airlines") or [])
         eusage["requests"] = int(eusage.get("requests", 0)) + 1
         done += 1
         print(f"enrich {deal['origin']}→{deal['destination']}: "
@@ -839,7 +879,9 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
                 first_id = ((flights[0].get("departure_airport") or {}).get("id") if flights else "") or ""
                 origin = str(first_id).upper() if first_id else departures[0]
             stops = max(0, len(flights) - 1)
-            airline = (flights[0].get("airline") if flights else "") or ""
+            airline_names = airlines_of(flights)
+            airline = join_airlines(airline_names)
+            airline_main = airline_names[0] if airline_names else ""
             minutes = _int((option or {}).get("total_duration")) or 0
             detail = parse_option_detail(option)
             detail["fetched_at"] = checked_at
@@ -862,6 +904,9 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
                 "ret_date": ret,
                 "nights": nights_between(dep, ret),
                 "airline": airline,
+                "airlines": airline_names,
+                "airline_main": airline_main,
+                "mixed_airlines": len(airline_names) > 1,
                 "stops": stops,
                 "flight_minutes": minutes,
                 "aircraft_summary": detail.get("aircraft_summary", ""),
@@ -891,6 +936,9 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
                     "avg_price": avg,
                     "discount": max(0, discount),
                     "airline": airline,
+                    "airlines": airline_names,
+                    "airline_main": airline_main,
+                    "mixed_airlines": len(airline_names) > 1,
                     "stops": stops,
                     "flight_minutes": minutes,
                     "aircraft_summary": detail.get("aircraft_summary", ""),
@@ -994,6 +1042,9 @@ def watch_rows(cfg: dict, state: dict) -> list:
             "ret_date": saved.get("ret_date"),
             "nights": saved.get("nights"),
             "airline": saved.get("airline") or "",
+            "airlines": saved.get("airlines") or [],
+            "airline_main": saved.get("airline_main") or saved.get("airline") or "",
+            "mixed_airlines": bool(saved.get("mixed_airlines")) or len(saved.get("airlines") or []) > 1,
             "stops": saved.get("stops"),
             "aircraft_summary": saved.get("aircraft_summary") or "",
             "detail": saved.get("detail") or {},

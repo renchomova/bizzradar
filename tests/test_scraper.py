@@ -330,6 +330,8 @@ DETAIL_DATA = {
 class DetailTests(unittest.TestCase):
     def test_parse_option_detail(self):
         detail = scraper.parse_option_detail(DETAIL_DATA["best_flights"][0])
+        self.assertEqual(detail["airlines"], ["Turkish Airlines"])
+        self.assertEqual(detail["airline_label"], "Turkish Airlines")
         self.assertEqual(len(detail["segments"]), 2)
         self.assertEqual(detail["segments"][0]["airplane"], "Airbus A321neo")
         self.assertEqual(detail["segments"][1]["from"], "IST")
@@ -366,6 +368,30 @@ class DetailTests(unittest.TestCase):
             self.assertEqual(done2, 0)
             self.assertEqual(m.call_count, 1)
             self.assertEqual(deals2[0]["aircraft_summary"], "Airbus A321neo · Boeing 777-300ER")
+
+    def test_enrich_labels_mixed_airlines(self):
+        from unittest import mock
+        cfg = test_cfg()
+        state = {}
+        mixed = {"best_flights": [{"price": 1592, "total_duration": 900, "flights": [
+            {"airline": "Austrian", "flight_number": "OS 71", "airplane": "Airbus A320neo",
+             "departure_airport": {"id": "VIE", "name": "Vienna", "time": "2027-02-10 10:20"},
+             "arrival_airport": {"id": "CAI", "name": "Cairo", "time": "2027-02-10 14:45"},
+             "duration": 200, "travel_class": "Business"},
+            {"airline": "EgyptAir", "flight_number": "MS 910", "airplane": "Boeing 737MAX 8 Passenger",
+             "departure_airport": {"id": "CAI", "name": "Cairo", "time": "2027-02-10 17:00"},
+             "arrival_airport": {"id": "DXB", "name": "Dubai", "time": "2027-02-10 21:30"},
+             "duration": 210, "travel_class": "Business"},
+        ]}], "other_flights": []}
+        deals = [{"id": "deal:VIE:DXB:2027-02-10:2027-02-18:business", "origin": "VIE",
+                  "destination": "DXB", "out_date": "2027-02-10", "ret_date": "2027-02-18",
+                  "cabin": "business", "price": 1592, "airline": "Austrian"}]
+        with mock.patch.object(scraper, "serpapi_search", return_value=mixed):
+            scraper.enrich_deals(deals, cfg, state, date(2026, 12, 27), slots=1)
+        self.assertEqual(deals[0]["airline"], "Austrian + EgyptAir")
+        self.assertTrue(deals[0]["mixed_airlines"])
+        self.assertEqual(deals[0]["airlines"], ["Austrian", "EgyptAir"])
+        self.assertEqual(deals[0]["airline_main"], "Austrian")
 
     def test_enrich_respects_monthly_cap(self):
         from unittest import mock
@@ -638,6 +664,44 @@ class WatchDatesStateTests(unittest.TestCase):
         self.assertEqual(hits[0]["verdict"]["code"], "buy")
         self.assertIn("segments", rows[0]["detail"])
         self.assertIn("/travel/flights/search?tfs=", rows[0]["link"])  # business + dátumy, nie economy q=
+
+
+class MixedAirlineWatchTests(unittest.TestCase):
+    def test_watchlist_labels_mixed_airlines(self):
+        from unittest import mock
+        cfg = test_cfg()
+        cfg["watchlist"] = [{"id": "any-dxb", "label": "Dubaj", "origin": "ANY", "destination": "DXB",
+                             "cabin": "business", "max_price": 2000, "trip_nights": [4, 8],
+                             "months_ahead": [2], "weekday": 2}]
+        resp = {
+            "best_flights": [{"price": 1592, "total_duration": 900, "flights": [
+                {"airline": "Austrian", "flight_number": "OS 71", "airplane": "Airbus A320neo",
+                 "departure_airport": {"id": "VIE", "name": "Vienna", "time": "2027-03-10 10:20"},
+                 "arrival_airport": {"id": "CAI", "name": "Cairo", "time": "2027-03-10 14:45"},
+                 "duration": 200, "travel_class": "Business"},
+                {"airline": "EgyptAir", "flight_number": "MS 910", "airplane": "Boeing 737MAX 8 Passenger",
+                 "departure_airport": {"id": "CAI", "name": "Cairo", "time": "2027-03-10 17:00"},
+                 "arrival_airport": {"id": "DXB", "name": "Dubai", "time": "2027-03-10 21:30"},
+                 "duration": 210, "travel_class": "Business"}]}],
+            "other_flights": [],
+            "price_insights": {"typical_price_range": [1800, 2400], "price_level": "low"},
+        }
+        state, history = {}, {}
+        with mock.patch.object(scraper, "serpapi_search", return_value=resp):
+            hits = scraper.fetch_watchlist(cfg, state, history, date(2026, 12, 27))
+        self.assertEqual(hits[0]["airline"], "Austrian + EgyptAir")
+        self.assertTrue(hits[0]["mixed_airlines"])
+        self.assertEqual(hits[0]["airlines"], ["Austrian", "EgyptAir"])
+        rows = scraper.watch_rows(cfg, state)
+        self.assertEqual(rows[0]["airline"], "Austrian + EgyptAir")
+        self.assertTrue(rows[0]["mixed_airlines"])
+        self.assertEqual(rows[0]["airlines"], ["Austrian", "EgyptAir"])
+
+    def test_join_airlines(self):
+        self.assertEqual(scraper.join_airlines([]), "")
+        self.assertEqual(scraper.join_airlines(["Lufthansa"]), "Lufthansa")
+        self.assertEqual(scraper.join_airlines(["Austrian", "EgyptAir"]), "Austrian + EgyptAir")
+        self.assertEqual(scraper.join_airlines(["A", "B", "C", "D"]), "A + B + C +1")
 
 
 class WatchAnyOriginTests(unittest.TestCase):
