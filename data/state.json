@@ -1,7 +1,7 @@
 {
  "usage": {
   "month": "2026-12",
-  "requests": 120
+  "requests": 134
  },
  "watch": {
   "vie-bkk": {
@@ -19,6 +19,72 @@
    ],
    "airline_main": "Etihad",
    "mixed_airlines": false,
+   "airline_options": [
+    {
+     "airline": "Etihad",
+     "price": 2186,
+     "stops": 1,
+     "preferred": false,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-24"
+    },
+    {
+     "airline": "Etihad + Condor",
+     "price": 2186,
+     "stops": 1,
+     "preferred": false,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-24"
+    },
+    {
+     "airline": "Turkish Airlines",
+     "price": 2410,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-05-12",
+     "ret_date": "2027-05-22"
+    },
+    {
+     "airline": "Hainan",
+     "price": 2475,
+     "stops": 1,
+     "preferred": false,
+     "out_date": "2027-05-12",
+     "ret_date": "2027-05-22"
+    },
+    {
+     "airline": "Royal Jordanian",
+     "price": 2484,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-24"
+    },
+    {
+     "airline": "Qatar Airways",
+     "price": 2740,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-24"
+    },
+    {
+     "airline": "Lufthansa",
+     "price": 2776,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-24"
+    },
+    {
+     "airline": "SWISS",
+     "price": 2786,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-05-12",
+     "ret_date": "2027-05-22"
+    }
+   ],
    "stops": 1,
    "flight_minutes": 855,
    "aircraft_summary": "Boeing 787-10 · Airbus A380",
@@ -71,13 +137,13 @@
      "Airbus A380"
     ],
     "aircraft_summary": "Boeing 787-10 · Airbus A380",
-    "fetched_at": "2026-12-27T21:56:33Z"
+    "fetched_at": "2026-12-27T22:08:55Z"
    },
    "typical_low": null,
    "typical_high": null,
    "avg_price": null,
    "level": "",
-   "checked_at": "2026-12-27T21:56:33Z",
+   "checked_at": "2026-12-27T22:08:55Z",
    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDUFJHcgUSA0JLSxoaEgoyMDI3LTAyLTI0agUSA0JLS3IFEgNQUkdCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": false,
    "verdict": {
@@ -101,6 +167,72 @@
    ],
    "airline_main": "Air China",
    "mixed_airlines": false,
+   "airline_options": [
+    {
+     "airline": "Air China",
+     "price": 2691,
+     "stops": 1,
+     "preferred": false,
+     "out_date": "2027-06-09",
+     "ret_date": "2027-06-19"
+    },
+    {
+     "airline": "Scandinavian Airlines",
+     "price": 2906,
+     "stops": 1,
+     "preferred": false,
+     "out_date": "2027-06-09",
+     "ret_date": "2027-06-19"
+    },
+    {
+     "airline": "Turkish Airlines",
+     "price": 2973,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-24"
+    },
+    {
+     "airline": "Lufthansa",
+     "price": 3047,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-24"
+    },
+    {
+     "airline": "Finnair + JAL",
+     "price": 3071,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-24"
+    },
+    {
+     "airline": "Qatar Airways",
+     "price": 3143,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-24"
+    },
+    {
+     "airline": "Austrian + Lufthansa",
+     "price": 3185,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-24"
+    },
+    {
+     "airline": "Turkish Airlines + ANA",
+     "price": 3200,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-24"
+    }
+   ],
    "stops": 1,
    "flight_minutes": 1275,
    "aircraft_summary": "Airbus A350 · Airbus A321",
@@ -153,13 +285,13 @@
      "Airbus A321"
     ],
     "aircraft_summary": "Airbus A350 · Airbus A321",
-    "fetched_at": "2026-12-27T21:56:34Z"
+    "fetched_at": "2026-12-27T22:08:55Z"
    },
    "typical_low": null,
    "typical_high": null,
    "avg_price": null,
    "level": "",
-   "checked_at": "2026-12-27T21:56:34Z",
+   "checked_at": "2026-12-27T22:08:55Z",
    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDYtMDlqBRIDVklFcgUSA0hORBoaEgoyMDI3LTA2LTE5agUSA0hORHIFEgNWSUVCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": false,
    "verdict": {
@@ -183,6 +315,72 @@
    ],
    "airline_main": "Air Serbia",
    "mixed_airlines": false,
+   "airline_options": [
+    {
+     "airline": "Air Serbia",
+     "price": 2249,
+     "stops": 1,
+     "preferred": false,
+     "out_date": "2027-05-12",
+     "ret_date": "2027-05-18"
+    },
+    {
+     "airline": "Condor",
+     "price": 2810,
+     "stops": 1,
+     "preferred": false,
+     "out_date": "2027-05-12",
+     "ret_date": "2027-05-18"
+    },
+    {
+     "airline": "Aer Lingus",
+     "price": 2826,
+     "stops": 1,
+     "preferred": false,
+     "out_date": "2027-05-12",
+     "ret_date": "2027-05-18"
+    },
+    {
+     "airline": "Tap Air Portugal",
+     "price": 2871,
+     "stops": 1,
+     "preferred": false,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-20"
+    },
+    {
+     "airline": "Scandinavian Airlines",
+     "price": 3004,
+     "stops": 1,
+     "preferred": false,
+     "out_date": "2027-05-12",
+     "ret_date": "2027-05-18"
+    },
+    {
+     "airline": "Turkish Airlines",
+     "price": 3061,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-20"
+    },
+    {
+     "airline": "Finnair",
+     "price": 3248,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-20"
+    },
+    {
+     "airline": "Iberia",
+     "price": 3257,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-20"
+    }
+   ],
    "stops": 1,
    "flight_minutes": 1615,
    "aircraft_summary": "ATR 72 · Airbus A330",
@@ -235,13 +433,13 @@
      "Airbus A330"
     ],
     "aircraft_summary": "ATR 72 · Airbus A330",
-    "fetched_at": "2026-12-27T21:56:34Z"
+    "fetched_at": "2026-12-27T22:08:56Z"
    },
    "typical_low": null,
    "typical_high": null,
    "avg_price": null,
    "level": "",
-   "checked_at": "2026-12-27T21:56:34Z",
+   "checked_at": "2026-12-27T22:08:56Z",
    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDUtMTJqBRIDUFJHcgUSA0pGSxoaEgoyMDI3LTA1LTE4agUSA0pGS3IFEgNQUkdCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": false,
    "verdict": {
@@ -265,6 +463,56 @@
    ],
    "airline_main": "Etihad",
    "mixed_airlines": false,
+   "airline_options": [
+    {
+     "airline": "Etihad",
+     "price": 3375,
+     "stops": 1,
+     "preferred": false,
+     "out_date": "2027-03-11",
+     "ret_date": "2027-03-27"
+    },
+    {
+     "airline": "Emirates",
+     "price": 3509,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-03-11",
+     "ret_date": "2027-03-27"
+    },
+    {
+     "airline": "Qatar Airways",
+     "price": 3596,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-03-11",
+     "ret_date": "2027-03-27"
+    },
+    {
+     "airline": "Austrian + THAI",
+     "price": 3618,
+     "stops": 1,
+     "preferred": false,
+     "out_date": "2027-06-10",
+     "ret_date": "2027-06-20"
+    },
+    {
+     "airline": "Turkish Airlines",
+     "price": 4087,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-03-11",
+     "ret_date": "2027-03-27"
+    },
+    {
+     "airline": "flydubai + Emirates",
+     "price": 4102,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-06-10",
+     "ret_date": "2027-06-20"
+    }
+   ],
    "stops": 1,
    "flight_minutes": 1720,
    "aircraft_summary": "Airbus A321neo · Boeing 787-10",
@@ -317,13 +565,13 @@
      "Boeing 787-10"
     ],
     "aircraft_summary": "Airbus A321neo · Boeing 787-10",
-    "fetched_at": "2026-12-27T21:56:34Z"
+    "fetched_at": "2026-12-27T22:08:56Z"
    },
    "typical_low": null,
    "typical_high": null,
    "avg_price": null,
    "level": "",
-   "checked_at": "2026-12-27T21:56:34Z",
+   "checked_at": "2026-12-27T22:08:56Z",
    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDMtMTFqBRIDVklFcgUSA0RQUxoaEgoyMDI3LTAzLTI3agUSA0RQU3IFEgNWSUVCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": false,
    "verdict": {
@@ -347,6 +595,72 @@
    ],
    "airline_main": "Air China",
    "mixed_airlines": false,
+   "airline_options": [
+    {
+     "airline": "Air China",
+     "price": 2706,
+     "stops": 1,
+     "preferred": false,
+     "out_date": "2027-05-12",
+     "ret_date": "2027-05-20"
+    },
+    {
+     "airline": "Etihad",
+     "price": 3054,
+     "stops": 1,
+     "preferred": false,
+     "out_date": "2027-05-12",
+     "ret_date": "2027-05-20"
+    },
+    {
+     "airline": "Turkish Airlines",
+     "price": 3088,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-22"
+    },
+    {
+     "airline": "Finnair",
+     "price": 3093,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-05-12",
+     "ret_date": "2027-05-20"
+    },
+    {
+     "airline": "Air France",
+     "price": 3214,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-05-12",
+     "ret_date": "2027-05-20"
+    },
+    {
+     "airline": "KLM",
+     "price": 3214,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-05-12",
+     "ret_date": "2027-05-20"
+    },
+    {
+     "airline": "Qatar Airways",
+     "price": 3400,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-22"
+    },
+    {
+     "airline": "China Airlines",
+     "price": 3558,
+     "stops": 1,
+     "preferred": false,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-22"
+    }
+   ],
    "stops": 1,
    "flight_minutes": 2135,
    "aircraft_summary": "Airbus A350 · Airbus A330",
@@ -399,13 +713,13 @@
      "Airbus A330"
     ],
     "aircraft_summary": "Airbus A350 · Airbus A330",
-    "fetched_at": "2026-12-27T21:56:34Z"
+    "fetched_at": "2026-12-27T22:08:56Z"
    },
    "typical_low": null,
    "typical_high": null,
    "avg_price": null,
    "level": "",
-   "checked_at": "2026-12-27T21:56:34Z",
+   "checked_at": "2026-12-27T22:08:56Z",
    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDUtMTJqBRIDVklFcgUSA1NJThoaEgoyMDI3LTA1LTIwagUSA1NJTnIFEgNWSUVCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": false,
    "verdict": {
@@ -429,6 +743,48 @@
    ],
    "airline_main": "Turkish Airlines",
    "mixed_airlines": false,
+   "airline_options": [
+    {
+     "airline": "Turkish Airlines",
+     "price": 1539,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-18"
+    },
+    {
+     "airline": "Royal Jordanian",
+     "price": 1908,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-18"
+    },
+    {
+     "airline": "Etihad",
+     "price": 2546,
+     "stops": 1,
+     "preferred": false,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-18"
+    },
+    {
+     "airline": "Austrian + EgyptAir",
+     "price": 2744,
+     "stops": 1,
+     "preferred": false,
+     "out_date": "2027-05-12",
+     "ret_date": "2027-05-16"
+    },
+    {
+     "airline": "Qatar Airways",
+     "price": 2747,
+     "stops": 0,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-18"
+    }
+   ],
    "stops": 1,
    "flight_minutes": 530,
    "aircraft_summary": "Airbus A321neo · Boeing 737MAX 9 Passenger",
@@ -481,13 +837,13 @@
      "Boeing 737MAX 9 Passenger"
     ],
     "aircraft_summary": "Airbus A321neo · Boeing 737MAX 9 Passenger",
-    "fetched_at": "2026-12-27T21:56:34Z"
+    "fetched_at": "2026-12-27T22:08:56Z"
    },
    "typical_low": null,
    "typical_high": null,
    "avg_price": null,
    "level": "",
-   "checked_at": "2026-12-27T21:56:34Z",
+   "checked_at": "2026-12-27T22:08:56Z",
    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDQlVEcgUSA0RPSBoaEgoyMDI3LTAyLTE4agUSA0RPSHIFEgNCVURCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": true,
    "verdict": {
@@ -512,6 +868,72 @@
    ],
    "airline_main": "Austrian",
    "mixed_airlines": true,
+   "airline_options": [
+    {
+     "airline": "Austrian + EgyptAir",
+     "price": 1592,
+     "stops": 1,
+     "preferred": false,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-18"
+    },
+    {
+     "airline": "Turkish Airlines",
+     "price": 1598,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-18"
+    },
+    {
+     "airline": "Qatar Airways",
+     "price": 1716,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-18"
+    },
+    {
+     "airline": "Austrian + Royal Jordanian",
+     "price": 1775,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-05-12",
+     "ret_date": "2027-05-16"
+    },
+    {
+     "airline": "Royal Jordanian",
+     "price": 2057,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-18"
+    },
+    {
+     "airline": "Air France",
+     "price": 2130,
+     "stops": 1,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-18"
+    },
+    {
+     "airline": "Aegean",
+     "price": 2160,
+     "stops": 1,
+     "preferred": false,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-18"
+    },
+    {
+     "airline": "flydubai",
+     "price": 2272,
+     "stops": 0,
+     "preferred": false,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-18"
+    }
+   ],
    "stops": 1,
    "flight_minutes": 815,
    "aircraft_summary": "Airbus A320neo · Boeing 737MAX 8 Passenger",
@@ -565,13 +987,13 @@
      "Boeing 737MAX 8 Passenger"
     ],
     "aircraft_summary": "Airbus A320neo · Boeing 737MAX 8 Passenger",
-    "fetched_at": "2026-12-27T21:56:34Z"
+    "fetched_at": "2026-12-27T22:08:57Z"
    },
    "typical_low": null,
    "typical_high": null,
    "avg_price": null,
    "level": "",
-   "checked_at": "2026-12-27T21:56:34Z",
+   "checked_at": "2026-12-27T22:08:57Z",
    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDVklFcgUSA0RYQhoaEgoyMDI3LTAyLTE4agUSA0RYQnIFEgNWSUVCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": true,
    "verdict": {
@@ -581,10 +1003,10 @@
    }
   }
  },
- "last_run_at": "2026-12-27T22:03:27Z",
+ "last_run_at": "2026-12-27T22:08:57Z",
  "last_modes": {
-  "deals": true,
-  "watch": false
+  "deals": false,
+  "watch": true
  },
  "last_debug": {
   "deals_raw": 90,
@@ -4372,13 +4794,13 @@
     "out_date": "2027-05-12",
     "ret_date": "2027-05-22",
     "price": 2187,
-    "at": "2026-12-27T21:56:33Z"
+    "at": "2026-12-27T22:08:55Z"
    },
    "2027-02-10": {
     "out_date": "2027-02-10",
     "ret_date": "2027-02-24",
     "price": 2186,
-    "at": "2026-12-27T21:56:33Z"
+    "at": "2026-12-27T22:08:55Z"
    }
   },
   "vie-hnd": {
@@ -4386,13 +4808,13 @@
     "out_date": "2027-06-09",
     "ret_date": "2027-06-19",
     "price": 2691,
-    "at": "2026-12-27T21:56:34Z"
+    "at": "2026-12-27T22:08:55Z"
    },
    "2027-02-10": {
     "out_date": "2027-02-10",
     "ret_date": "2027-02-24",
     "price": 2973,
-    "at": "2026-12-27T21:56:33Z"
+    "at": "2026-12-27T22:08:55Z"
    }
   },
   "vie-jfk": {
@@ -4400,13 +4822,13 @@
     "out_date": "2027-05-12",
     "ret_date": "2027-05-18",
     "price": 2249,
-    "at": "2026-12-27T21:56:34Z"
+    "at": "2026-12-27T22:08:56Z"
    },
    "2027-02-10": {
     "out_date": "2027-02-10",
     "ret_date": "2027-02-20",
     "price": 2871,
-    "at": "2026-12-27T21:56:34Z"
+    "at": "2026-12-27T22:08:56Z"
    }
   },
   "bud-dps": {
@@ -4414,13 +4836,13 @@
     "out_date": "2027-06-10",
     "ret_date": "2027-06-20",
     "price": 3509,
-    "at": "2026-12-27T21:56:34Z"
+    "at": "2026-12-27T22:08:56Z"
    },
    "2027-03-11": {
     "out_date": "2027-03-11",
     "ret_date": "2027-03-27",
     "price": 3375,
-    "at": "2026-12-27T21:56:34Z"
+    "at": "2026-12-27T22:08:56Z"
    }
   },
   "vie-sin": {
@@ -4428,13 +4850,13 @@
     "out_date": "2027-05-12",
     "ret_date": "2027-05-20",
     "price": 2706,
-    "at": "2026-12-27T21:56:34Z"
+    "at": "2026-12-27T22:08:56Z"
    },
    "2027-02-10": {
     "out_date": "2027-02-10",
     "ret_date": "2027-02-22",
     "price": 3088,
-    "at": "2026-12-27T21:56:34Z"
+    "at": "2026-12-27T22:08:56Z"
    }
   },
   "any-doh": {
@@ -4442,13 +4864,13 @@
     "out_date": "2027-05-12",
     "ret_date": "2027-05-16",
     "price": 1850,
-    "at": "2026-12-27T21:56:34Z"
+    "at": "2026-12-27T22:08:56Z"
    },
    "2027-02-10": {
     "out_date": "2027-02-10",
     "ret_date": "2027-02-18",
     "price": 1539,
-    "at": "2026-12-27T21:56:34Z"
+    "at": "2026-12-27T22:08:56Z"
    }
   },
   "any-dxb": {
@@ -4456,13 +4878,13 @@
     "out_date": "2027-05-12",
     "ret_date": "2027-05-16",
     "price": 1775,
-    "at": "2026-12-27T21:56:34Z"
+    "at": "2026-12-27T22:08:57Z"
    },
    "2027-02-10": {
     "out_date": "2027-02-10",
     "ret_date": "2027-02-18",
     "price": 1592,
-    "at": "2026-12-27T21:56:34Z"
+    "at": "2026-12-27T22:08:57Z"
    }
   }
  }

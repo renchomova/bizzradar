@@ -51,7 +51,7 @@
   "origin": "BUD",
   "destination": "DOH",
   "cabin": "business",
-  "label": "Doha",
+  "label": "Dauha",
   "points": [
    [
     "2026-12-27",
@@ -219,7 +219,7 @@
   "origin": "PRG",
   "destination": "JFK",
   "cabin": "business",
-  "label": "New York",
+  "label": "New York (JFK)",
   "points": [
    [
     "2026-12-27",
