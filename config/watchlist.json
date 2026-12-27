@@ -17,23 +17,6 @@
   "weekday": 2
  },
  {
-  "id": "vie-hnd",
-  "label": "Tokio (Haneda)",
-  "origin": "ANY",
-  "destination": "HND",
-  "cabin": "business",
-  "max_price": 2000,
-  "trip_nights": [
-   10,
-   14
-  ],
-  "months_ahead": [
-   2,
-   5
-  ],
-  "weekday": 2
- },
- {
   "id": "vie-jfk",
   "label": "New York (JFK)",
   "origin": "ANY",
