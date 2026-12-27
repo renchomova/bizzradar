@@ -1,7 +1,7 @@
 {
  "usage": {
   "month": "2026-12",
-  "requests": 144
+  "requests": 156
  },
  "watch": {
   "vie-bkk": {
@@ -24,7 +24,8 @@
      "airline": "Etihad",
      "price": 2186,
      "stops": 1,
-     "preferred": false,
+     "mixed": false,
+     "preferred": true,
      "out_date": "2027-02-10",
      "ret_date": "2027-02-24"
     },
@@ -32,7 +33,8 @@
      "airline": "Etihad + Condor",
      "price": 2186,
      "stops": 1,
-     "preferred": false,
+     "mixed": true,
+     "preferred": true,
      "out_date": "2027-02-10",
      "ret_date": "2027-02-24"
     },
@@ -40,6 +42,7 @@
      "airline": "Turkish Airlines",
      "price": 2410,
      "stops": 1,
+     "mixed": false,
      "preferred": true,
      "out_date": "2027-05-12",
      "ret_date": "2027-05-22"
@@ -48,6 +51,7 @@
      "airline": "Hainan",
      "price": 2475,
      "stops": 1,
+     "mixed": false,
      "preferred": false,
      "out_date": "2027-05-12",
      "ret_date": "2027-05-22"
@@ -56,6 +60,7 @@
      "airline": "Royal Jordanian",
      "price": 2484,
      "stops": 1,
+     "mixed": false,
      "preferred": true,
      "out_date": "2027-02-10",
      "ret_date": "2027-02-24"
@@ -64,6 +69,7 @@
      "airline": "Qatar Airways",
      "price": 2740,
      "stops": 1,
+     "mixed": false,
      "preferred": true,
      "out_date": "2027-02-10",
      "ret_date": "2027-02-24"
@@ -72,6 +78,7 @@
      "airline": "Lufthansa",
      "price": 2776,
      "stops": 1,
+     "mixed": false,
      "preferred": true,
      "out_date": "2027-02-10",
      "ret_date": "2027-02-24"
@@ -80,11 +87,15 @@
      "airline": "SWISS",
      "price": 2786,
      "stops": 1,
+     "mixed": false,
      "preferred": true,
      "out_date": "2027-05-12",
      "ret_date": "2027-05-22"
     }
    ],
+   "picked_preferred": false,
+   "cheapest_price": 2186,
+   "cheapest_airline": "Etihad",
    "stops": 1,
    "flight_minutes": 855,
    "aircraft_summary": "Boeing 787-10 · Airbus A380",
@@ -137,13 +148,13 @@
      "Airbus A380"
     ],
     "aircraft_summary": "Boeing 787-10 · Airbus A380",
-    "fetched_at": "2026-12-27T22:08:55Z"
+    "fetched_at": "2026-12-27T22:18:18Z"
    },
    "typical_low": null,
    "typical_high": null,
    "avg_price": null,
    "level": "",
-   "checked_at": "2026-12-27T22:08:55Z",
+   "checked_at": "2026-12-27T22:18:18Z",
    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDUFJHcgUSA0JLSxoaEgoyMDI3LTAyLTI0agUSA0JLS3IFEgNQUkdCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": false,
    "verdict": {
@@ -320,6 +331,7 @@
      "airline": "Air Serbia",
      "price": 2249,
      "stops": 1,
+     "mixed": false,
      "preferred": false,
      "out_date": "2027-05-12",
      "ret_date": "2027-05-18"
@@ -328,6 +340,7 @@
      "airline": "Condor",
      "price": 2810,
      "stops": 1,
+     "mixed": false,
      "preferred": false,
      "out_date": "2027-05-12",
      "ret_date": "2027-05-18"
@@ -336,6 +349,7 @@
      "airline": "Aer Lingus",
      "price": 2826,
      "stops": 1,
+     "mixed": false,
      "preferred": false,
      "out_date": "2027-05-12",
      "ret_date": "2027-05-18"
@@ -344,6 +358,7 @@
      "airline": "Tap Air Portugal",
      "price": 2871,
      "stops": 1,
+     "mixed": false,
      "preferred": false,
      "out_date": "2027-02-10",
      "ret_date": "2027-02-20"
@@ -352,6 +367,7 @@
      "airline": "Scandinavian Airlines",
      "price": 3004,
      "stops": 1,
+     "mixed": false,
      "preferred": false,
      "out_date": "2027-05-12",
      "ret_date": "2027-05-18"
@@ -360,6 +376,7 @@
      "airline": "Turkish Airlines",
      "price": 3061,
      "stops": 1,
+     "mixed": false,
      "preferred": true,
      "out_date": "2027-02-10",
      "ret_date": "2027-02-20"
@@ -368,6 +385,7 @@
      "airline": "Finnair",
      "price": 3248,
      "stops": 1,
+     "mixed": false,
      "preferred": true,
      "out_date": "2027-02-10",
      "ret_date": "2027-02-20"
@@ -376,11 +394,15 @@
      "airline": "Iberia",
      "price": 3257,
      "stops": 1,
+     "mixed": false,
      "preferred": true,
      "out_date": "2027-02-10",
      "ret_date": "2027-02-20"
     }
    ],
+   "picked_preferred": false,
+   "cheapest_price": 2249,
+   "cheapest_airline": "Air Serbia",
    "stops": 1,
    "flight_minutes": 1615,
    "aircraft_summary": "ATR 72 · Airbus A330",
@@ -433,13 +455,13 @@
      "Airbus A330"
     ],
     "aircraft_summary": "ATR 72 · Airbus A330",
-    "fetched_at": "2026-12-27T22:08:56Z"
+    "fetched_at": "2026-12-27T22:18:18Z"
    },
    "typical_low": null,
    "typical_high": null,
    "avg_price": null,
    "level": "",
-   "checked_at": "2026-12-27T22:08:56Z",
+   "checked_at": "2026-12-27T22:18:18Z",
    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDUtMTJqBRIDUFJHcgUSA0pGSxoaEgoyMDI3LTA1LTE4agUSA0pGS3IFEgNQUkdCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": false,
    "verdict": {
@@ -468,7 +490,8 @@
      "airline": "Etihad",
      "price": 3375,
      "stops": 1,
-     "preferred": false,
+     "mixed": false,
+     "preferred": true,
      "out_date": "2027-03-11",
      "ret_date": "2027-03-27"
     },
@@ -476,6 +499,7 @@
      "airline": "Emirates",
      "price": 3509,
      "stops": 1,
+     "mixed": false,
      "preferred": true,
      "out_date": "2027-03-11",
      "ret_date": "2027-03-27"
@@ -484,6 +508,7 @@
      "airline": "Qatar Airways",
      "price": 3596,
      "stops": 1,
+     "mixed": false,
      "preferred": true,
      "out_date": "2027-03-11",
      "ret_date": "2027-03-27"
@@ -492,7 +517,8 @@
      "airline": "Austrian + THAI",
      "price": 3618,
      "stops": 1,
-     "preferred": false,
+     "mixed": true,
+     "preferred": true,
      "out_date": "2027-06-10",
      "ret_date": "2027-06-20"
     },
@@ -500,6 +526,7 @@
      "airline": "Turkish Airlines",
      "price": 4087,
      "stops": 1,
+     "mixed": false,
      "preferred": true,
      "out_date": "2027-03-11",
      "ret_date": "2027-03-27"
@@ -508,11 +535,15 @@
      "airline": "flydubai + Emirates",
      "price": 4102,
      "stops": 1,
+     "mixed": true,
      "preferred": true,
      "out_date": "2027-06-10",
      "ret_date": "2027-06-20"
     }
    ],
+   "picked_preferred": false,
+   "cheapest_price": 3375,
+   "cheapest_airline": "Etihad",
    "stops": 1,
    "flight_minutes": 1720,
    "aircraft_summary": "Airbus A321neo · Boeing 787-10",
@@ -565,13 +596,13 @@
      "Boeing 787-10"
     ],
     "aircraft_summary": "Airbus A321neo · Boeing 787-10",
-    "fetched_at": "2026-12-27T22:08:56Z"
+    "fetched_at": "2026-12-27T22:18:18Z"
    },
    "typical_low": null,
    "typical_high": null,
    "avg_price": null,
    "level": "",
-   "checked_at": "2026-12-27T22:08:56Z",
+   "checked_at": "2026-12-27T22:18:18Z",
    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDMtMTFqBRIDVklFcgUSA0RQUxoaEgoyMDI3LTAzLTI3agUSA0RQU3IFEgNWSUVCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": false,
    "verdict": {
@@ -581,25 +612,26 @@
    }
   },
   "vie-sin": {
-   "origin": "VIE",
+   "origin": "PRG",
    "any_origin": true,
    "origins_pool": "VIE,BUD,PRG,KSC",
    "destination": "SIN",
-   "price": 2706,
+   "price": 3054,
    "out_date": "2027-05-12",
    "ret_date": "2027-05-20",
    "nights": 8,
-   "airline": "Air China",
+   "airline": "Etihad",
    "airlines": [
-    "Air China"
+    "Etihad"
    ],
-   "airline_main": "Air China",
+   "airline_main": "Etihad",
    "mixed_airlines": false,
    "airline_options": [
     {
      "airline": "Air China",
      "price": 2706,
      "stops": 1,
+     "mixed": false,
      "preferred": false,
      "out_date": "2027-05-12",
      "ret_date": "2027-05-20"
@@ -608,7 +640,8 @@
      "airline": "Etihad",
      "price": 3054,
      "stops": 1,
-     "preferred": false,
+     "mixed": false,
+     "preferred": true,
      "out_date": "2027-05-12",
      "ret_date": "2027-05-20"
     },
@@ -616,6 +649,7 @@
      "airline": "Turkish Airlines",
      "price": 3088,
      "stops": 1,
+     "mixed": false,
      "preferred": true,
      "out_date": "2027-02-10",
      "ret_date": "2027-02-22"
@@ -624,6 +658,7 @@
      "airline": "Finnair",
      "price": 3093,
      "stops": 1,
+     "mixed": false,
      "preferred": true,
      "out_date": "2027-05-12",
      "ret_date": "2027-05-20"
@@ -632,6 +667,7 @@
      "airline": "Air France",
      "price": 3214,
      "stops": 1,
+     "mixed": false,
      "preferred": true,
      "out_date": "2027-05-12",
      "ret_date": "2027-05-20"
@@ -640,6 +676,7 @@
      "airline": "KLM",
      "price": 3214,
      "stops": 1,
+     "mixed": false,
      "preferred": true,
      "out_date": "2027-05-12",
      "ret_date": "2027-05-20"
@@ -648,6 +685,7 @@
      "airline": "Qatar Airways",
      "price": 3400,
      "stops": 1,
+     "mixed": false,
      "preferred": true,
      "out_date": "2027-02-10",
      "ret_date": "2027-02-22"
@@ -656,71 +694,75 @@
      "airline": "China Airlines",
      "price": 3558,
      "stops": 1,
+     "mixed": false,
      "preferred": false,
      "out_date": "2027-02-10",
      "ret_date": "2027-02-22"
     }
    ],
+   "picked_preferred": true,
+   "cheapest_price": 2706,
+   "cheapest_airline": "Air China",
    "stops": 1,
-   "flight_minutes": 2135,
-   "aircraft_summary": "Airbus A350 · Airbus A330",
+   "flight_minutes": 980,
+   "aircraft_summary": "Boeing 787-10 · Airbus A380",
    "detail": {
     "segments": [
      {
-      "airline": "Air China",
-      "flight_number": "CA 842",
-      "airplane": "Airbus A350",
-      "from": "VIE",
-      "from_name": "Vienna International Airport",
-      "to": "PEK",
-      "to_name": "Beijing Capital International Airport",
-      "departure": "2027-05-12 13:15",
-      "arrival": "2027-05-13 04:35",
-      "duration": 560,
+      "airline": "Etihad",
+      "flight_number": "EY 156",
+      "airplane": "Boeing 787-10",
+      "from": "PRG",
+      "from_name": "Letiště Václava Havla Praha",
+      "to": "AUH",
+      "to_name": "Zayed International Airport",
+      "departure": "2027-05-12 11:20",
+      "arrival": "2027-05-12 19:05",
+      "duration": 345,
       "travel_class": "Business Class"
      },
      {
-      "airline": "Air China",
-      "flight_number": "CA 975",
-      "airplane": "Airbus A330",
-      "from": "PEK",
-      "from_name": "Beijing Capital International Airport",
+      "airline": "Etihad",
+      "flight_number": "EY 498",
+      "airplane": "Airbus A380",
+      "from": "AUH",
+      "from_name": "Zayed International Airport",
       "to": "SIN",
       "to_name": "Singapore Changi Airport",
-      "departure": "2027-05-14 00:25",
-      "arrival": "2027-05-14 06:50",
-      "duration": 385,
+      "departure": "2027-05-12 21:40",
+      "arrival": "2027-05-13 09:40",
+      "duration": 480,
       "travel_class": "Business Class"
      }
     ],
     "layovers": [
      {
-      "id": "PEK",
-      "name": "Beijing Capital International Airport",
-      "duration": 1190,
+      "id": "AUH",
+      "name": "Zayed International Airport",
+      "duration": 155,
       "overnight": false
      }
     ],
     "airlines": [
-     "Air China"
+     "Etihad"
     ],
-    "airline_label": "Air China",
-    "total_duration": 2135,
-    "price": 2706,
-    "carbon_kg": 3807,
+    "airline_label": "Etihad",
+    "total_duration": 980,
+    "price": 3054,
+    "carbon_kg": 3296,
     "aircraft": [
-     "Airbus A350",
-     "Airbus A330"
+     "Boeing 787-10",
+     "Airbus A380"
     ],
-    "aircraft_summary": "Airbus A350 · Airbus A330",
-    "fetched_at": "2026-12-27T22:08:56Z"
+    "aircraft_summary": "Boeing 787-10 · Airbus A380",
+    "fetched_at": "2026-12-27T22:18:18Z"
    },
    "typical_low": null,
    "typical_high": null,
    "avg_price": null,
    "level": "",
-   "checked_at": "2026-12-27T22:08:56Z",
-   "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDUtMTJqBRIDVklFcgUSA1NJThoaEgoyMDI3LTA1LTIwagUSA1NJTnIFEgNWSUVCAQFIA5gBAQ==&hl=en&curr=EUR",
+   "checked_at": "2026-12-27T22:18:18Z",
+   "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDUtMTJqBRIDUFJHcgUSA1NJThoaEgoyMDI3LTA1LTIwagUSA1NJTnIFEgNQUkdCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": false,
    "verdict": {
     "code": "watch",
@@ -853,27 +895,27 @@
    }
   },
   "any-dxb": {
-   "origin": "VIE",
+   "origin": "BUD",
    "any_origin": true,
    "origins_pool": "VIE,BUD,PRG,KSC",
    "destination": "DXB",
-   "price": 1592,
+   "price": 1598,
    "out_date": "2027-02-10",
    "ret_date": "2027-02-18",
    "nights": 8,
-   "airline": "Austrian + EgyptAir",
+   "airline": "Turkish Airlines",
    "airlines": [
-    "Austrian",
-    "EgyptAir"
+    "Turkish Airlines"
    ],
-   "airline_main": "Austrian",
-   "mixed_airlines": true,
+   "airline_main": "Turkish Airlines",
+   "mixed_airlines": false,
    "airline_options": [
     {
      "airline": "Austrian + EgyptAir",
      "price": 1592,
      "stops": 1,
-     "preferred": false,
+     "mixed": true,
+     "preferred": true,
      "out_date": "2027-02-10",
      "ret_date": "2027-02-18"
     },
@@ -881,6 +923,7 @@
      "airline": "Turkish Airlines",
      "price": 1598,
      "stops": 1,
+     "mixed": false,
      "preferred": true,
      "out_date": "2027-02-10",
      "ret_date": "2027-02-18"
@@ -889,6 +932,7 @@
      "airline": "Qatar Airways",
      "price": 1716,
      "stops": 1,
+     "mixed": false,
      "preferred": true,
      "out_date": "2027-02-10",
      "ret_date": "2027-02-18"
@@ -897,6 +941,7 @@
      "airline": "Austrian + Royal Jordanian",
      "price": 1775,
      "stops": 1,
+     "mixed": true,
      "preferred": true,
      "out_date": "2027-05-12",
      "ret_date": "2027-05-16"
@@ -905,6 +950,7 @@
      "airline": "Royal Jordanian",
      "price": 2057,
      "stops": 1,
+     "mixed": false,
      "preferred": true,
      "out_date": "2027-02-10",
      "ret_date": "2027-02-18"
@@ -913,6 +959,7 @@
      "airline": "Air France",
      "price": 2130,
      "stops": 1,
+     "mixed": false,
      "preferred": true,
      "out_date": "2027-02-10",
      "ret_date": "2027-02-18"
@@ -921,6 +968,7 @@
      "airline": "Aegean",
      "price": 2160,
      "stops": 1,
+     "mixed": false,
      "preferred": false,
      "out_date": "2027-02-10",
      "ret_date": "2027-02-18"
@@ -929,73 +977,235 @@
      "airline": "flydubai",
      "price": 2272,
      "stops": 0,
+     "mixed": false,
      "preferred": false,
      "out_date": "2027-02-10",
      "ret_date": "2027-02-18"
     }
    ],
+   "picked_preferred": true,
+   "cheapest_price": 1592,
+   "cheapest_airline": "Austrian + EgyptAir",
    "stops": 1,
-   "flight_minutes": 815,
-   "aircraft_summary": "Airbus A320neo · Boeing 737MAX 8 Passenger",
+   "flight_minutes": 470,
+   "aircraft_summary": "Airbus A321neo · Airbus A330",
    "detail": {
     "segments": [
      {
-      "airline": "Austrian",
-      "flight_number": "OS 71",
-      "airplane": "Airbus A320neo",
-      "from": "VIE",
-      "from_name": "Vienna International Airport",
-      "to": "CAI",
-      "to_name": "Cairo International Airport",
-      "departure": "2027-02-10 11:10",
-      "arrival": "2027-02-10 15:35",
-      "duration": 205,
+      "airline": "Turkish Airlines",
+      "flight_number": "TK 1038",
+      "airplane": "Airbus A321neo",
+      "from": "BUD",
+      "from_name": "Budapest Ferenc Liszt International Airport",
+      "to": "IST",
+      "to_name": "Istanbul Airport",
+      "departure": "2027-02-10 20:05",
+      "arrival": "2027-02-11 00:15",
+      "duration": 130,
       "travel_class": "Business Class"
      },
      {
-      "airline": "EgyptAir",
-      "flight_number": "MS 910",
-      "airplane": "Boeing 737MAX 8 Passenger",
-      "from": "CAI",
-      "from_name": "Cairo International Airport",
+      "airline": "Turkish Airlines",
+      "flight_number": "TK 762",
+      "airplane": "Airbus A330",
+      "from": "IST",
+      "from_name": "Istanbul Airport",
       "to": "DXB",
       "to_name": "Dubai International Airport",
-      "departure": "2027-02-10 22:25",
-      "arrival": "2027-02-11 03:45",
-      "duration": 200,
+      "departure": "2027-02-11 01:30",
+      "arrival": "2027-02-11 06:55",
+      "duration": 265,
       "travel_class": "Business Class"
      }
     ],
     "layovers": [
      {
-      "id": "CAI",
-      "name": "Cairo International Airport",
-      "duration": 410,
+      "id": "IST",
+      "name": "Istanbul Airport",
+      "duration": 75,
       "overnight": false
      }
     ],
     "airlines": [
-     "Austrian",
-     "EgyptAir"
+     "Turkish Airlines"
     ],
-    "airline_label": "Austrian + EgyptAir",
-    "total_duration": 815,
-    "price": 1592,
-    "carbon_kg": 577,
+    "airline_label": "Turkish Airlines",
+    "total_duration": 470,
+    "price": 1598,
+    "carbon_kg": 1114,
     "aircraft": [
-     "Airbus A320neo",
-     "Boeing 737MAX 8 Passenger"
+     "Airbus A321neo",
+     "Airbus A330"
     ],
-    "aircraft_summary": "Airbus A320neo · Boeing 737MAX 8 Passenger",
-    "fetched_at": "2026-12-27T22:08:57Z"
+    "aircraft_summary": "Airbus A321neo · Airbus A330",
+    "fetched_at": "2026-12-27T22:18:19Z"
    },
    "typical_low": null,
    "typical_high": null,
    "avg_price": null,
    "level": "",
-   "checked_at": "2026-12-27T22:08:57Z",
-   "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDVklFcgUSA0RYQhoaEgoyMDI3LTAyLTE4agUSA0RYQnIFEgNWSUVCAQFIA5gBAQ==&hl=en&curr=EUR",
+   "checked_at": "2026-12-27T22:18:19Z",
+   "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDQlVEcgUSA0RYQhoaEgoyMDI3LTAyLTE4agUSA0RYQnIFEgNCVURCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": true,
+   "verdict": {
+    "code": "watch",
+    "label": "sledovať",
+    "reason": "primeraná cena"
+   }
+  },
+  "any-hnd": {
+   "origin": "PRG",
+   "any_origin": true,
+   "origins_pool": "VIE,BUD,PRG,KSC",
+   "destination": "HND",
+   "price": 2973,
+   "out_date": "2027-02-10",
+   "ret_date": "2027-02-24",
+   "nights": 14,
+   "airline": "Turkish Airlines",
+   "airlines": [
+    "Turkish Airlines"
+   ],
+   "airline_main": "Turkish Airlines",
+   "mixed_airlines": false,
+   "airline_options": [
+    {
+     "airline": "Turkish Airlines",
+     "price": 2973,
+     "stops": 1,
+     "mixed": false,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-24"
+    },
+    {
+     "airline": "Lufthansa",
+     "price": 3047,
+     "stops": 1,
+     "mixed": false,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-24"
+    },
+    {
+     "airline": "Finnair + JAL",
+     "price": 3071,
+     "stops": 1,
+     "mixed": true,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-24"
+    },
+    {
+     "airline": "Qatar Airways",
+     "price": 3143,
+     "stops": 1,
+     "mixed": false,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-24"
+    },
+    {
+     "airline": "Austrian + Lufthansa",
+     "price": 3185,
+     "stops": 1,
+     "mixed": true,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-24"
+    },
+    {
+     "airline": "Turkish Airlines + ANA",
+     "price": 3200,
+     "stops": 1,
+     "mixed": true,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-24"
+    },
+    {
+     "airline": "Austrian + ITA",
+     "price": 3202,
+     "stops": 1,
+     "mixed": true,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-24"
+    },
+    {
+     "airline": "Finnair",
+     "price": 3234,
+     "stops": 1,
+     "mixed": false,
+     "preferred": true,
+     "out_date": "2027-02-10",
+     "ret_date": "2027-02-24"
+    }
+   ],
+   "picked_preferred": false,
+   "cheapest_price": 2973,
+   "cheapest_airline": "Turkish Airlines",
+   "stops": 1,
+   "flight_minutes": 985,
+   "aircraft_summary": "Airbus A321neo · Boeing 777",
+   "detail": {
+    "segments": [
+     {
+      "airline": "Turkish Airlines",
+      "flight_number": "TK 1770",
+      "airplane": "Airbus A321neo",
+      "from": "PRG",
+      "from_name": "Letiště Václava Havla Praha",
+      "to": "IST",
+      "to_name": "Istanbul Airport",
+      "departure": "2027-02-10 19:20",
+      "arrival": "2027-02-11 00:05",
+      "duration": 165,
+      "travel_class": "Business Class"
+     },
+     {
+      "airline": "Turkish Airlines",
+      "flight_number": "TK 198",
+      "airplane": "Boeing 777",
+      "from": "IST",
+      "from_name": "Istanbul Airport",
+      "to": "HND",
+      "to_name": "Haneda Airport",
+      "departure": "2027-02-11 02:30",
+      "arrival": "2027-02-11 19:45",
+      "duration": 675,
+      "travel_class": "Business Class"
+     }
+    ],
+    "layovers": [
+     {
+      "id": "IST",
+      "name": "Istanbul Airport",
+      "duration": 145,
+      "overnight": false
+     }
+    ],
+    "airlines": [
+     "Turkish Airlines"
+    ],
+    "airline_label": "Turkish Airlines",
+    "total_duration": 985,
+    "price": 2973,
+    "carbon_kg": 3278,
+    "aircraft": [
+     "Airbus A321neo",
+     "Boeing 777"
+    ],
+    "aircraft_summary": "Airbus A321neo · Boeing 777",
+    "fetched_at": "2026-12-27T22:18:26Z"
+   },
+   "typical_low": null,
+   "typical_high": null,
+   "avg_price": null,
+   "level": "",
+   "checked_at": "2026-12-27T22:18:26Z",
+   "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDUFJHcgUSA0hORBoaEgoyMDI3LTAyLTI0agUSA0hORHIFEgNQUkdCAQFIA5gBAQ==&hl=en&curr=EUR",
+   "hit": false,
    "verdict": {
     "code": "watch",
     "label": "sledovať",
@@ -1003,10 +1213,10 @@
    }
   }
  },
- "last_run_at": "2026-12-27T22:15:42Z",
+ "last_run_at": "2026-12-27T22:18:26Z",
  "last_modes": {
-  "deals": true,
-  "watch": false
+  "deals": false,
+  "watch": true
  },
  "last_debug": {
   "deals_raw": 90,
@@ -1251,9 +1461,14 @@
    "at": "2026-12-27T21:49:41Z",
    "price": 1592,
    "route": "VIE>DXB|business"
+  },
+  "watch:BUD>DXB|2027-02-10|business|1550": {
+   "at": "2026-12-27T22:18:26Z",
+   "price": 1598,
+   "route": "BUD>DXB|business"
   }
  },
- "last_digest_at": "2026-12-27T21:49:41Z",
+ "last_digest_at": "2026-12-27T22:18:26Z",
  "enrichment": {
   "deal:BUD:DOH:2026-12-29:2027-01-09:business": {
    "detail": {
@@ -5188,13 +5403,13 @@
     "out_date": "2027-05-12",
     "ret_date": "2027-05-22",
     "price": 2187,
-    "at": "2026-12-27T22:08:55Z"
+    "at": "2026-12-27T22:18:18Z"
    },
    "2027-02-10": {
     "out_date": "2027-02-10",
     "ret_date": "2027-02-24",
     "price": 2186,
-    "at": "2026-12-27T22:08:55Z"
+    "at": "2026-12-27T22:18:18Z"
    }
   },
   "vie-hnd": {
@@ -5216,13 +5431,13 @@
     "out_date": "2027-05-12",
     "ret_date": "2027-05-18",
     "price": 2249,
-    "at": "2026-12-27T22:08:56Z"
+    "at": "2026-12-27T22:18:18Z"
    },
    "2027-02-10": {
     "out_date": "2027-02-10",
     "ret_date": "2027-02-20",
     "price": 2871,
-    "at": "2026-12-27T22:08:56Z"
+    "at": "2026-12-27T22:18:18Z"
    }
   },
   "bud-dps": {
@@ -5230,13 +5445,13 @@
     "out_date": "2027-06-10",
     "ret_date": "2027-06-20",
     "price": 3509,
-    "at": "2026-12-27T22:08:56Z"
+    "at": "2026-12-27T22:18:18Z"
    },
    "2027-03-11": {
     "out_date": "2027-03-11",
     "ret_date": "2027-03-27",
     "price": 3375,
-    "at": "2026-12-27T22:08:56Z"
+    "at": "2026-12-27T22:18:18Z"
    }
   },
   "vie-sin": {
@@ -5244,13 +5459,13 @@
     "out_date": "2027-05-12",
     "ret_date": "2027-05-20",
     "price": 2706,
-    "at": "2026-12-27T22:08:56Z"
+    "at": "2026-12-27T22:18:18Z"
    },
    "2027-02-10": {
     "out_date": "2027-02-10",
     "ret_date": "2027-02-22",
     "price": 3088,
-    "at": "2026-12-27T22:08:56Z"
+    "at": "2026-12-27T22:18:18Z"
    }
   },
   "any-doh": {
@@ -5272,13 +5487,27 @@
     "out_date": "2027-05-12",
     "ret_date": "2027-05-16",
     "price": 1775,
-    "at": "2026-12-27T22:08:57Z"
+    "at": "2026-12-27T22:18:19Z"
    },
    "2027-02-10": {
     "out_date": "2027-02-10",
     "ret_date": "2027-02-18",
     "price": 1592,
-    "at": "2026-12-27T22:08:57Z"
+    "at": "2026-12-27T22:18:19Z"
+   }
+  },
+  "any-hnd": {
+   "2027-05-12": {
+    "out_date": "2027-05-12",
+    "ret_date": "2027-05-20",
+    "price": 3455,
+    "at": "2026-12-27T22:18:26Z"
+   },
+   "2027-02-10": {
+    "out_date": "2027-02-10",
+    "ret_date": "2027-02-24",
+    "price": 2973,
+    "at": "2026-12-27T22:18:19Z"
    }
   }
  }

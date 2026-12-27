@@ -219,7 +219,7 @@
   "origin": "PRG",
   "destination": "JFK",
   "cabin": "business",
-  "label": "New York",
+  "label": "New York (JFK)",
   "points": [
    [
     "2026-12-27",
@@ -644,6 +644,42 @@
    [
     "2026-12-27",
     1592
+   ]
+  ]
+ },
+ "PRG>SIN|business": {
+  "origin": "PRG",
+  "destination": "SIN",
+  "cabin": "business",
+  "label": "Singapur",
+  "points": [
+   [
+    "2026-12-27",
+    3054
+   ]
+  ]
+ },
+ "BUD>DXB|business": {
+  "origin": "BUD",
+  "destination": "DXB",
+  "cabin": "business",
+  "label": "Dubaj",
+  "points": [
+   [
+    "2026-12-27",
+    1598
+   ]
+  ]
+ },
+ "PRG>HND|business": {
+  "origin": "PRG",
+  "destination": "HND",
+  "cabin": "business",
+  "label": "Tokyo",
+  "points": [
+   [
+    "2026-12-27",
+    2973
    ]
   ]
  }
