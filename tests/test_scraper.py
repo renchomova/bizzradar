@@ -1,4 +1,4 @@
-"""Unit testy pre Letenky (stdlib unittest, bez siete)."""
+"""Unit testy pre BizzRadar (stdlib unittest, bez siete)."""
 import sys
 import unittest
 from datetime import date, datetime, timezone

@@ -1,4 +1,4 @@
-/* Letenky – frontend (vanilla JS, žiadne závislosti) */
+/* BizzRadar – frontend (vanilla JS, žiadne závislosti) */
 (function () {
   'use strict';
 

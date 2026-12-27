@@ -1,4 +1,4 @@
-"""Odosielanie email digestu pre Letenky.
+"""Odosielanie email digestu pre BizzRadar.
 
 Podporuje Resend (RESEND_API_KEY) alebo Gmail SMTP (GMAIL_USER + GMAIL_APP_PASSWORD).
 Bez kľúčov vráti {"ok": False, "reason": "email_not_configured"} a beh pokračuje.
@@ -97,7 +97,7 @@ def build_digest(items: list, payload: dict, cfg: dict) -> tuple:
     n = len(items)
     cheapest = min((int(i.get("price") or 0) for i in items), default=0)
     noun = "nová ponuka" if n == 1 else ("nové ponuky" if 2 <= n <= 4 else "nových ponúk")
-    subject = f"✈️ Letenky: {n} {noun} – od {_fmt_price(cheapest, currency)}"
+    subject = f"✈️ BizzRadar: {n} {noun} – od {_fmt_price(cheapest, currency)}"
 
     rows = "".join(_row(i, currency) for i in items)
     updated = _fmt_date(payload.get("updated_at"))
@@ -109,7 +109,7 @@ def build_digest(items: list, payload: dict, cfg: dict) -> tuple:
     <tr><td align="center">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;background:#ffffff;border-radius:16px;overflow:hidden;">
         <tr><td style="background:#0a1020;padding:22px 26px;">
-          <div style="color:#5eead4;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;">✈ Letenky</div>
+          <div style="color:#5eead4;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;">✈ BizzRadar · business trieda na radare</div>
           <div style="color:#ffffff;font-size:22px;font-weight:800;margin-top:4px;">Business deals, ktoré stoja za to</div>
           <div style="color:#93a4c3;font-size:13px;margin-top:4px;">{n} {noun} · stav k {updated}</div>
         </td></tr>
@@ -128,7 +128,7 @@ def build_digest(items: list, payload: dict, cfg: dict) -> tuple:
   </table>
 </body></html>"""
 
-    lines = [f"✈ Letenky – {n} {noun} (od {_fmt_price(cheapest, currency)})", ""]
+    lines = [f"✈ BizzRadar – {n} {noun} (od {_fmt_price(cheapest, currency)})", ""]
     for i in items:
         lines.append(
             f"{i.get('city') or i.get('destination')} ({i.get('country') or ''}) – "
@@ -183,7 +183,7 @@ def send_telegram(items: list, cfg: dict) -> dict:
         return {"ok": False, "reason": "telegram_not_configured"}
     currency = cfg.get("currency", "EUR")
     site_url = (cfg.get("notifications") or {}).get("site_url") or ""
-    lines = ["✈️ Letenky – nové ponuky:"]
+    lines = ["✈️ BizzRadar – nové ponuky:"]
     for item in items[:6]:
         verdict = (item.get("verdict") or {}).get("label") or ""
         lines.append(
@@ -213,7 +213,7 @@ def send_digest(items: list, payload: dict, cfg: dict) -> dict:
     to = os.environ.get("EMAIL_TO", "").strip() or notifications.get("email", "")
     if not to:
         return {"ok": False, "reason": "email_not_configured: chýba EMAIL_TO"}
-    sender = os.environ.get("EMAIL_FROM", "").strip() or "Letenky <onboarding@resend.dev>"
+    sender = os.environ.get("EMAIL_FROM", "").strip() or "BizzRadar <onboarding@resend.dev>"
     subject, html_body, text_body = build_digest(items, payload, cfg)
 
     resend_key = os.environ.get("RESEND_API_KEY", "").strip()

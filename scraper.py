@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Letenky – business flight deal radar.
+"""BizzRadar – business flight deal radar.
 
 Stiahne Google Flights Deals (SerpApi) pre sledované letiská, skontroluje
 watchlist trás, zapíše históriu cien, vygeneruje web/data.js a pošle email
@@ -1231,7 +1231,7 @@ def write_outputs(payload: dict) -> None:
 # Main
 # --------------------------------------------------------------------------- #
 def main(argv: list | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Letenky – business deal radar")
+    parser = argparse.ArgumentParser(description="BizzRadar – business deal radar")
     parser.add_argument("--mode", choices=["auto", "deals", "watch", "both", "probe"], default="auto")
     parser.add_argument("--no-email", action="store_true", help="neposlať email digest")
     parser.add_argument("--route", help="skontrolovať len jednu watchlist trasu (id)")

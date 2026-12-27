@@ -1,4 +1,4 @@
-const CACHE = 'letenky-v4';
+const CACHE = 'letenky-v5';
 const ASSETS = [
   './',
   './index.html',

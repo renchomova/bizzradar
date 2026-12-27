@@ -1,4 +1,6 @@
-# Letenky – business deal radar ✈
+# BizzRadar – business deal radar ✈
+
+<img src="web/logo.svg" alt="BizzRadar – business trieda na radare" width="460">
 
 Osobný nástroj na sledovanie **business triedy** z letísk **VIE, BUD, PRG, KSC**.
 
@@ -55,7 +57,7 @@ GitHub Actions (issue opened/edited, title začína "[watchlist" – pridať ale
 | `SERPAPI_API_KEY` | áno | kľúč z <https://serpapi.com> |
 | `RESEND_API_KEY` | áno* | kľúč z <https://resend.com> (free 100 mailov/deň) |
 | `EMAIL_TO` | nie | prepíše cieľový email (default `renchomova@gmail.com`) |
-| `EMAIL_FROM` | nie | default `Letenky <onboarding@resend.dev>` |
+| `EMAIL_FROM` | nie | default `BizzRadar <onboarding@resend.dev>` |
 | `GMAIL_USER` + `GMAIL_APP_PASSWORD` | alternatíva* | Gmail SMTP namiesto Resendu |
 | `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` | nie | Telegram push pri nových ponukách |
 
@@ -120,7 +122,8 @@ data/deals.json            aktuálny snapshot (deals s detailmi + watch + štati
 data/history.json          história cien trás
 data/state.json            usage, alerted, watch, watch_dates, enrichment, deals_by_origin
 web/                       statická PWA (index.html, style.css, app.js, data.js, ikony, sw.js,
-                           airports.json, airport_aliases.json – autocomplete letísk)
+                           airports.json, airport_aliases.json – autocomplete letísk,
+                           icon.svg / logo.svg – brand a ikonka)
 scripts/                   watchlist_from_issue.py, build_airports.py, demo_data.py, make_icons.py, screenshot.py
 tests/                     57 unit testov (unittest, bez siete)
 .github/workflows/refresh.yml    cron scrape → commit → deploy Pages

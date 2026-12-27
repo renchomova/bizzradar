@@ -82,6 +82,12 @@ body {
 .brand-mark svg { width: 22px; height: 22px; display: block; }
 
 .brand-name { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.brand-accent {
+  background: linear-gradient(120deg, var(--accent) 10%, #38bdf8 60%, var(--accent-2) 105%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 .brand-sub { display: block; font-size: 11px; font-weight: 600; color: var(--faint); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; }
 
 .header-meta {
@@ -557,6 +563,10 @@ body {
 
 @media (max-width: 560px) {
   .wrap { padding: 0 14px; }
+  .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
+  .brand-mark svg { width: 20px; height: 20px; }
+  .brand-name { font-size: 17px; }
+  .brand-sub { font-size: 9px; letter-spacing: 0.05em; white-space: nowrap; }
   .hero { padding-top: 30px; }
   .header-meta .updated-text { display: none; }
   .deals-grid { grid-template-columns: 1fr; }
