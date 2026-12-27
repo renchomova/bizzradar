@@ -145,9 +145,10 @@
     if (d.nights) meta.push('<span>' + esc(nightsLabel(d.nights)) + '</span>');
     if (d.flight_minutes) meta.push('<span>' + Math.floor(d.flight_minutes / 60) + ' h ' + (d.flight_minutes % 60 ? (d.flight_minutes % 60) + ' min' : '') + '</span>');
 
-    var levelTxt = '';
+    var verdict = '';
     if (d.avg_price && d.price) {
-      levelTxt = d.price <= d.avg_price * 0.7 ? 'výborná cena' : (d.price <= d.avg_price * 0.85 ? 'dobrá cena' : '');
+      var ratio = d.price / d.avg_price;
+      verdict = ratio <= 0.5 ? 'výborná cena' : (ratio <= 0.65 ? 'dobrá cena' : '');
     }
 
     return '' +
@@ -163,8 +164,8 @@
           '<div class="deal-price-row">' +
             '<span class="deal-price">' + fmtPrice(d.price) + '</span>' +
             (d.avg_price ? '<span class="deal-avg">' + fmtPrice(d.avg_price) + '</span>' : '') +
-            (levelTxt ? '<span class="deal-level">' + esc(levelTxt) + '</span>' : '') +
           '</div>' +
+          (verdict ? '<div class="deal-verdict">' + esc(verdict) + '</div>' : '') +
           '<div class="deal-dates">' + esc(fmtDate(d.out_date)) + (d.ret_date ? ' – ' + esc(fmtDate(d.ret_date)) : '') + '</div>' +
           '<div class="deal-meta">' + meta.join('') + '</div>' +
           '<div class="deal-route">' + esc(d.origin) + ' → ' + esc(d.destination) + ' · ' + esc((d.cabin || 'business').toUpperCase()) + '</div>' +

@@ -744,6 +744,10 @@ def main(argv: list | None = None) -> int:
     prev_payload = load_json(DATA_DIR / "deals.json", {})
     usage = _usage(state, today)
 
+    if prev_payload.get("demo") is True:
+        # prvý live beh po ukážkových dátach – zahodíme demo históriu cien
+        history = {}
+
     if args.mode == "probe":
         probe_deals(cfg, state, today)
         save_json(DATA_DIR / "state.json", state)
@@ -819,7 +823,9 @@ def main(argv: list | None = None) -> int:
         print("email: žiadne nové ponuky – ticho")
 
     if sent_ok and alerts_to_send:
-        mark_alerted(alerts_to_send, state)
+        # označíme všetky kandidáty (nielen top max_items) – zvyšok je na dashboarde,
+        # nech ďalší beh neposiela druhý digest tých istých ponúk
+        mark_alerted(alerts, state)
         state["last_digest_at"] = iso_now()
         payload["last_digest_at"] = state["last_digest_at"]
     elif state.get("last_digest_at"):
