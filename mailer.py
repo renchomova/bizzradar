@@ -39,8 +39,11 @@ def _row(item: dict, currency: str) -> str:
     stops_txt = "priamy let" if stops == 0 else ("1 prestup" if stops == 1 else f"{stops} prestupy")
     nights = item.get("nights")
     nights_txt = f"{nights} nocí" if nights else ""
-    meta = " · ".join(x for x in [item.get("airline") or "", item.get("aircraft_summary") or "",
-                                  stops_txt, nights_txt] if x)
+    meta_parts = [item.get("airline") or "", item.get("aircraft_summary") or "", stops_txt, nights_txt]
+    if item.get("picked_preferred") and item.get("cheapest_airline"):
+        meta_parts.append("najlacnejšie celkovo: " + str(item.get("cheapest_airline")) + " "
+                          + _fmt_price(item.get("cheapest_price"), currency))
+    meta = " · ".join(x for x in meta_parts if x)
     dates = f"{_fmt_date(item.get('out_date'))} – {_fmt_date(item.get('ret_date'))}"
     avg = item.get("avg_price")
     avg_html = (

@@ -870,9 +870,12 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
                         "airline": label,
                         "price": p,
                         "stops": max(0, len(fl) - 1),
+                        "mixed": len(names) > 1,
                         "preferred": is_preferred(names, prefer),
                         "out_date": dep,
                         "ret_date": ret,
+                        "option": opt,
+                        "insights": data.get("price_insights") or {},
                     }
 
         for dep, ret in sample_dates(route, today):
@@ -914,7 +917,20 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
         threshold = int(route.get("max_price", 10 ** 9))
         checked_at = iso_now()
         if best:
+            cheapest_price, cheapest_option, _, _, _ = best
             price, option, dep, ret, insights = best
+            cheapest_airline = join_airlines(airlines_of((cheapest_option or {}).get("flights") or []))
+            picked_preferred = False
+            # Hlavná ponuka: najlacnejšia JEDNO-aerolinková preferovaná, ak nie je drahšia
+            # ako watch_prefer_max_premium % nad absolútne najlacnejšou (inak zostáva najlacnejšia).
+            pref_single = [a for a in alt_offers.values() if a["preferred"] and not a["mixed"]]
+            if pref_single and cheapest_price:
+                cand = min(pref_single, key=lambda x: x["price"])
+                limit = cheapest_price * (1 + float(cfg.get("watch_prefer_max_premium", 15)) / 100.0)
+                if cand["price"] <= limit and (cand["airline"] != cheapest_airline or cand["price"] != cheapest_price):
+                    price, option, dep, ret = cand["price"], cand["option"], cand["out_date"], cand["ret_date"]
+                    insights = cand.get("insights") or {}
+                    picked_preferred = True
             flights = (option or {}).get("flights") or []
             if any_origin:
                 first_id = ((flights[0].get("departure_airport") or {}).get("id") if flights else "") or ""
@@ -931,7 +947,8 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
             high = _int(typical[1]) if len(typical) > 1 else None
             avg = int(round((low + high) / 2)) if low and high else None
             hist = history_median(history, route_key(origin, destination, cabin))
-            alt_list = sorted(alt_offers.values(), key=lambda x: (x["price"], not x["preferred"]))[:8]
+            alt_list = [{k: v for k, v in a.items() if k not in ("option", "insights")}
+                        for a in sorted(alt_offers.values(), key=lambda x: (x["price"], not x["preferred"]))[:8]]
             row = {
                 "id": route.get("id"),
                 "label": route.get("label", destination),
@@ -950,6 +967,9 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
                 "airline_main": airline_main,
                 "mixed_airlines": len(airline_names) > 1,
                 "airline_options": alt_list,
+                "picked_preferred": picked_preferred,
+                "cheapest_price": cheapest_price,
+                "cheapest_airline": cheapest_airline,
                 "stops": stops,
                 "flight_minutes": minutes,
                 "aircraft_summary": detail.get("aircraft_summary", ""),
@@ -964,7 +984,9 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
                 "verdict": verdict_for({"price": price, "avg_price": avg}, hist, low),
             }
             watch_state[route.get("id")] = {k: v for k, v in row.items() if k not in ("id", "label", "cabin", "max_price")}
-            print(f"watch {origin}→{destination}: {airline} {price} € · ďalšie: "
+            pick_note = (f" [★ preferovaná; najlacnejšie {cheapest_airline} {cheapest_price} €]"
+                         if picked_preferred else "")
+            print(f"watch {origin}→{destination}: {airline} {price} €{pick_note} · ďalšie: "
                   + (", ".join(f"{a['airline']} {a['price']} €" for a in alt_list if a["airline"] != airline)[:220]
                      or "–"))
             record_history(history, origin, destination, cabin, price, route.get("label", destination), today)
@@ -985,6 +1007,9 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
                     "airlines": airline_names,
                     "airline_main": airline_main,
                     "mixed_airlines": len(airline_names) > 1,
+                    "picked_preferred": picked_preferred,
+                    "cheapest_price": cheapest_price,
+                    "cheapest_airline": cheapest_airline,
                     "stops": stops,
                     "flight_minutes": minutes,
                     "aircraft_summary": detail.get("aircraft_summary", ""),
@@ -1092,6 +1117,9 @@ def watch_rows(cfg: dict, state: dict) -> list:
             "airline_main": saved.get("airline_main") or saved.get("airline") or "",
             "mixed_airlines": bool(saved.get("mixed_airlines")) or len(saved.get("airlines") or []) > 1,
             "airline_options": saved.get("airline_options") or [],
+            "picked_preferred": bool(saved.get("picked_preferred")),
+            "cheapest_price": saved.get("cheapest_price"),
+            "cheapest_airline": saved.get("cheapest_airline") or "",
             "stops": saved.get("stops"),
             "aircraft_summary": saved.get("aircraft_summary") or "",
             "detail": saved.get("detail") or {},

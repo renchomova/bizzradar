@@ -470,6 +470,9 @@
         '</div>' +
         '<div class="watch-price-block">' + priceHtml +
           '<div class="watch-target">cieľ <b>≤ ' + fmtPrice(w.max_price) + '</b>' + (w.hit ? ' · <span style="color:var(--good);font-weight:700;">pod prahom</span>' : '') + '</div>' +
+          (w.picked_preferred && w.cheapest_airline
+            ? '<div class="watch-picked">★ preferovaná aerolinka · najlacnejšie celkovo ' + esc(w.cheapest_airline) + ' ' + fmtPrice(w.cheapest_price) + '</div>'
+            : '') +
         '</div>' +
         '<div class="watch-trend">' + sparkline(points, w.max_price) + '</div>' +
         '<div class="watch-action">' +
@@ -626,6 +629,10 @@
     var verdictBlock = v
       ? '<div class="modal-verdict mv-' + esc(v.code) + '"><b>' + esc(v.label) + '</b>' + (v.reason ? ' · ' + esc(v.reason) : '') + '</div>'
       : '';
+    var pickNote = (isWatch && item.picked_preferred && item.cheapest_airline)
+      ? '<div class="pick-note">★ Hlavná ponuka je najlacnejšia preferovaná aerolinka (jedna spoločnosť). Najlacnejšie celkovo: ' +
+        esc(item.cheapest_airline) + ' ' + fmtPrice(item.cheapest_price) + '.</div>'
+      : '';
     var datesHtml = '';
     if (isWatch && Array.isArray(item.dates) && item.dates.length) {
       var drows = item.dates.map(function (x) {
@@ -651,7 +658,7 @@
       }
     }
 
-    return header + priceBlock + verdictBlock +
+    return header + priceBlock + verdictBlock + pickNote +
       '<div class="modal-meta">' + meta.join('') + '</div>' +
       cabinNote + cabinWarn +
       body +

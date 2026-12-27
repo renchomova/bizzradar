@@ -722,6 +722,69 @@ class MixedAirlineWatchTests(unittest.TestCase):
         self.assertEqual(opts["Other Air"]["stops"], 0)
         self.assertFalse(opts["Other Air"]["preferred"])
 
+    def test_prefers_single_preferred_airline_within_premium(self):
+        from unittest import mock
+        cfg = test_cfg()
+        cfg["watchlist"] = [{"id": "any-dxb", "label": "Dubaj", "origin": "ANY", "destination": "DXB",
+                             "cabin": "business", "max_price": 2000, "trip_nights": [4, 8],
+                             "months_ahead": [2], "weekday": 2}]
+        mixed_opt = {"price": 1592, "total_duration": 900, "flights": [
+            {"airline": "Austrian", "flight_number": "OS 71", "airplane": "Airbus A320neo",
+             "departure_airport": {"id": "VIE", "name": "Vienna", "time": "2027-03-10 10:20"},
+             "arrival_airport": {"id": "CAI", "name": "Cairo", "time": "2027-03-10 14:45"},
+             "duration": 200, "travel_class": "Business"},
+            {"airline": "EgyptAir", "flight_number": "MS 910", "airplane": "Boeing 737MAX 8 Passenger",
+             "departure_airport": {"id": "CAI", "name": "Cairo", "time": "2027-03-10 17:00"},
+             "arrival_airport": {"id": "DXB", "name": "Dubai", "time": "2027-03-10 21:30"},
+             "duration": 210, "travel_class": "Business"}]}
+        turkish_opt = {"price": 1598, "total_duration": 700, "flights": [
+            {"airline": "Turkish Airlines", "flight_number": "TK 1", "airplane": "Airbus A321neo",
+             "departure_airport": {"id": "VIE", "name": "Vienna", "time": "2027-03-10 10:00"},
+             "arrival_airport": {"id": "IST", "name": "Istanbul", "time": "2027-03-10 13:00"},
+             "duration": 140, "travel_class": "Business"},
+            {"airline": "Turkish Airlines", "flight_number": "TK 2", "airplane": "Boeing 777-300ER",
+             "departure_airport": {"id": "IST", "name": "Istanbul", "time": "2027-03-10 15:00"},
+             "arrival_airport": {"id": "DXB", "name": "Dubai", "time": "2027-03-10 20:00"},
+             "duration": 260, "travel_class": "Business"}]}
+        resp = {"best_flights": [mixed_opt], "other_flights": [turkish_opt],
+                "price_insights": {"typical_price_range": [1800, 2400], "price_level": "low"}}
+        state, history = {}, {}
+        with mock.patch.object(scraper, "serpapi_search", return_value=resp):
+            hits = scraper.fetch_watchlist(cfg, state, history, date(2026, 12, 27))
+        self.assertEqual(hits[0]["airline"], "Turkish Airlines")
+        self.assertEqual(hits[0]["price"], 1598)
+        self.assertTrue(hits[0]["picked_preferred"])
+        self.assertEqual(hits[0]["cheapest_airline"], "Austrian + EgyptAir")
+        self.assertEqual(hits[0]["cheapest_price"], 1592)
+        rows = scraper.watch_rows(cfg, state)
+        self.assertTrue(rows[0]["picked_preferred"])
+        self.assertEqual(rows[0]["cheapest_price"], 1592)
+
+    def test_over_premium_keeps_cheapest(self):
+        from unittest import mock
+        cfg = test_cfg()
+        cfg["watchlist"] = [{"id": "any-jfk", "label": "New York", "origin": "ANY", "destination": "JFK",
+                             "cabin": "business", "max_price": 2000, "trip_nights": [4, 8],
+                             "months_ahead": [2], "weekday": 2}]
+        cheap_opt = {"price": 2000, "total_duration": 900, "flights": [
+            {"airline": "Air Serbia", "flight_number": "JU 500", "airplane": "Airbus A330",
+             "departure_airport": {"id": "VIE", "name": "Vienna", "time": "2027-03-10 10:00"},
+             "arrival_airport": {"id": "JFK", "name": "New York", "time": "2027-03-10 20:00"},
+             "duration": 600, "travel_class": "Business"}]}
+        pref_opt = {"price": 2500, "total_duration": 900, "flights": [
+            {"airline": "Turkish Airlines", "flight_number": "TK 3", "airplane": "Boeing 777-300ER",
+             "departure_airport": {"id": "VIE", "name": "Vienna", "time": "2027-03-10 10:00"},
+             "arrival_airport": {"id": "JFK", "name": "New York", "time": "2027-03-10 20:00"},
+             "duration": 600, "travel_class": "Business"}]}
+        resp = {"best_flights": [cheap_opt], "other_flights": [pref_opt],
+                "price_insights": {"typical_price_range": [2500, 3200], "price_level": "high"}}
+        state, history = {}, {}
+        with mock.patch.object(scraper, "serpapi_search", return_value=resp):
+            hits = scraper.fetch_watchlist(cfg, state, history, date(2026, 12, 27))
+        self.assertEqual(hits[0]["airline"], "Air Serbia")
+        self.assertFalse(hits[0]["picked_preferred"])
+        self.assertEqual(hits[0]["cheapest_price"], 2000)
+
     def test_join_airlines(self):
         self.assertEqual(scraper.join_airlines([]), "")
         self.assertEqual(scraper.join_airlines(["Lufthansa"]), "Lufthansa")

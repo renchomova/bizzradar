@@ -60,8 +60,9 @@ deals:
     - Qantas
 
 # Watchlist beží 1× týždenne v pondelok ráno (06:30 UTC, len prvý beh dňa).
-# 5 trás × 2 vzorky = 10 requestov / týždeň ≈ 40 / mesiac.
-watchlist_days: [0]
+# 7 trás × 2 vzorky = 14 requestov / týždeň ≈ 56 / mesiac.
+watchlist_days: [0]           # 0 = pondelok; watchlist beží len prvým behom dňa
+watch_prefer_max_premium: 15  # ak je najlacnejšia jednoduchá preferovaná aerolinka do +15 % nad najlacnejšou, vyberieme ju
 
 # Letiská, z ktorých sa dá pridať trasa na watchlist cez formulár na webe
 watchlist_origins: [VIE, BUD, PRG, KSC]
