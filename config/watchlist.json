@@ -1,121 +1,138 @@
 [
-  {
-    "id": "vie-bkk",
-    "label": "Bangkok",
-    "origin": "ANY",
-    "destination": "BKK",
-    "cabin": "business",
-    "max_price": 2000,
-    "trip_nights": [
-      10,
-      14
-    ],
-    "months_ahead": [
-      2,
-      4
-    ],
-    "weekday": 2
-  },
-  {
-    "id": "vie-hnd",
-    "label": "Tokio (Haneda)",
-    "origin": "ANY",
-    "destination": "HND",
-    "cabin": "business",
-    "max_price": 2000,
-    "trip_nights": [
-      10,
-      14
-    ],
-    "months_ahead": [
-      2,
-      5
-    ],
-    "weekday": 2
-  },
-  {
-    "id": "vie-jfk",
-    "label": "New York (JFK)",
-    "origin": "ANY",
-    "destination": "JFK",
-    "cabin": "business",
-    "max_price": 2000,
-    "trip_nights": [
-      6,
-      10
-    ],
-    "months_ahead": [
-      2,
-      4
-    ],
-    "weekday": 2
-  },
-  {
-    "id": "bud-dps",
-    "label": "Bali (Denpasar)",
-    "origin": "ANY",
-    "destination": "DPS",
-    "cabin": "business",
-    "max_price": 2000,
-    "trip_nights": [
-      10,
-      16
-    ],
-    "months_ahead": [
-      3,
-      5
-    ],
-    "weekday": 3
-  },
-  {
-    "id": "vie-sin",
-    "label": "Singapur",
-    "origin": "ANY",
-    "destination": "SIN",
-    "cabin": "business",
-    "max_price": 2000,
-    "trip_nights": [
-      8,
-      12
-    ],
-    "months_ahead": [
-      2,
-      4
-    ],
-    "weekday": 2
-  },
-  {
-    "id": "any-doh",
-    "label": "Dauha",
-    "origin": "ANY",
-    "destination": "DOH",
-    "cabin": "business",
-    "max_price": 2000,
-    "trip_nights": [
-      4,
-      8
-    ],
-    "months_ahead": [
-      2,
-      4
-    ],
-    "weekday": 2
-  },
-  {
-    "id": "any-dxb",
-    "label": "Dubaj",
-    "origin": "ANY",
-    "destination": "DXB",
-    "cabin": "business",
-    "max_price": 2000,
-    "trip_nights": [
-      4,
-      8
-    ],
-    "months_ahead": [
-      2,
-      4
-    ],
-    "weekday": 2
-  }
+ {
+  "id": "vie-bkk",
+  "label": "Bangkok",
+  "origin": "ANY",
+  "destination": "BKK",
+  "cabin": "business",
+  "max_price": 2000,
+  "trip_nights": [
+   10,
+   14
+  ],
+  "months_ahead": [
+   2,
+   4
+  ],
+  "weekday": 2
+ },
+ {
+  "id": "vie-hnd",
+  "label": "Tokio (Haneda)",
+  "origin": "ANY",
+  "destination": "HND",
+  "cabin": "business",
+  "max_price": 2000,
+  "trip_nights": [
+   10,
+   14
+  ],
+  "months_ahead": [
+   2,
+   5
+  ],
+  "weekday": 2
+ },
+ {
+  "id": "vie-jfk",
+  "label": "New York (JFK)",
+  "origin": "ANY",
+  "destination": "JFK",
+  "cabin": "business",
+  "max_price": 2000,
+  "trip_nights": [
+   6,
+   10
+  ],
+  "months_ahead": [
+   2,
+   4
+  ],
+  "weekday": 2
+ },
+ {
+  "id": "bud-dps",
+  "label": "Bali (Denpasar)",
+  "origin": "ANY",
+  "destination": "DPS",
+  "cabin": "business",
+  "max_price": 2000,
+  "trip_nights": [
+   10,
+   16
+  ],
+  "months_ahead": [
+   3,
+   5
+  ],
+  "weekday": 3
+ },
+ {
+  "id": "vie-sin",
+  "label": "Singapur",
+  "origin": "ANY",
+  "destination": "SIN",
+  "cabin": "business",
+  "max_price": 2000,
+  "trip_nights": [
+   8,
+   12
+  ],
+  "months_ahead": [
+   2,
+   4
+  ],
+  "weekday": 2
+ },
+ {
+  "id": "any-doh",
+  "label": "Dauha",
+  "origin": "ANY",
+  "destination": "DOH",
+  "cabin": "business",
+  "max_price": 2000,
+  "trip_nights": [
+   4,
+   8
+  ],
+  "months_ahead": [
+   2,
+   4
+  ],
+  "weekday": 2
+ },
+ {
+  "id": "any-dxb",
+  "label": "Dubaj",
+  "origin": "ANY",
+  "destination": "DXB",
+  "cabin": "business",
+  "max_price": 2000,
+  "trip_nights": [
+   4,
+   8
+  ],
+  "months_ahead": [
+   2,
+   4
+  ],
+  "weekday": 2
+ },
+ {
+  "id": "any-mle",
+  "label": "Maledivy",
+  "origin": "ANY",
+  "destination": "MLE",
+  "cabin": "business",
+  "max_price": 2000,
+  "trip_nights": [
+   7,
+   10
+  ],
+  "months_ahead": [
+   2,
+   4
+  ],
+  "weekday": 2
+ }
 ]
