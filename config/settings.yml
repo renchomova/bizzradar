@@ -22,11 +22,42 @@ deals:
   trip_length: "5,16"         # min,max nocí
   max_stops: 1                # 0 = len priame, 1 = max 1 prestup
   min_flight_minutes: 300     # let pod 5 h pri business nemá zmysel
-  min_discount: 25            # % pod bežnou cenou
+  min_discount: 15            # % pod bežnou cenou (nižšie = prejde aj miernejšia zľava dobrých aeroliniek)
   max_price: 4000            # € strop pre deal
-  min_score: 55
-  keep_per_origin: 10
+  min_score: 45
+  keep_per_origin: 16
   exclude_destinations: []    # IATA kódy, ktoré nechceme (napr. [IST])
+  # Obľúbené (kvalitné) aerolinky – dostanú +8 bodov k skóre, aby sa nestratili medzi diskontnými dealmi
+  prefer_airlines:
+    - Qatar Airways
+    - Emirates
+    - Singapore Airlines
+    - Turkish Airlines
+    - ANA
+    - All Nippon Airways
+    - Japan Airlines
+    - Cathay Pacific
+    - Etihad Airways
+    - Oman Air
+    - Korean Air
+    - EVA Air
+    - Thai Airways
+    - Malaysia Airlines
+    - Vietnam Airlines
+    - Finnair
+    - SWISS
+    - Lufthansa
+    - Austrian Airlines
+    - Air France
+    - KLM
+    - British Airways
+    - Iberia
+    - Saudia
+    - Royal Jordanian
+    - Air Canada
+    - United Airlines
+    - Delta Air Lines
+    - Qantas
 
 # Watchlist beží 1× týždenne v pondelok ráno (06:30 UTC, len prvý beh dňa).
 # 5 trás × 2 vzorky = 10 requestov / týždeň ≈ 40 / mesiac.

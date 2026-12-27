@@ -91,7 +91,7 @@ class NormalizeTests(unittest.TestCase):
         self.assertEqual(deal["out_date"], "2027-03-10")
         self.assertEqual(deal["ret_date"], "2027-03-21")
         self.assertEqual(deal["nights"], 11)
-        self.assertIn("google.com/travel/flights?q=", deal["link"])
+        self.assertIn("google.com/travel/flights/search?tfs=", deal["link"])
 
     def test_missing_price_returns_none(self):
         self.assertIsNone(scraper.normalize_deal({"departure_airport_code": "VIE"}, "business", "x"))
@@ -189,10 +189,32 @@ class WatchDatesTests(unittest.TestCase):
         route = {"months_ahead": [0], "weekday": 2, "trip_nights": [7, 7]}
         self.assertEqual(scraper.sample_dates(route, date(2026, 12, 27)), [])
 
-    def test_google_flights_link(self):
+    def test_google_flights_link_business_tfs(self):
         link = scraper.google_flights_link("VIE", "BKK", "2027-03-10", "2027-03-22")
-        self.assertIn("google.com/travel/flights?q=", link)
+        self.assertIn("/travel/flights/search?tfs=", link)
         self.assertIn("curr=EUR", link)
+
+    def test_tfs_matches_fast_flights_vector(self):
+        # referenčné vektory z fast-flights (business, 1 adult)
+        self.assertEqual(
+            scraper.google_flights_tfs("VIE", "BKK", "2027-03-10", "2027-03-20"),
+            "GhoSCjIwMjctMDMtMTBqBRIDVklFcgUSA0JLSxoaEgoyMDI3LTAzLTIwagUSA0JLS3IFEgNWSUVCAQFIA5gBAQ==")
+        self.assertEqual(
+            scraper.google_flights_tfs("BUD", "DPS", "2027-09-14"),
+            "GhoSCjIwMjctMDktMTRqBRIDQlVEcgUSA0RQU0IBAUgDmAEC")
+
+    def test_tfs_contains_business_and_dates(self):
+        import base64
+        raw = base64.b64decode(scraper.google_flights_tfs("VIE", "JFK", "2027-05-12", "2027-05-18"))
+        self.assertIn(b"2027-05-12", raw)
+        self.assertIn(b"2027-05-18", raw)
+        self.assertIn(b"\x48\x03", raw)          # seat = business
+        self.assertIn(b"\x42\x01\x01", raw)      # 1 adult
+        self.assertTrue(raw.endswith(b"\x98\x01\x01"))  # round trip
+
+    def test_link_without_dates_falls_back_to_q(self):
+        link = scraper.google_flights_link("VIE", "SIN")
+        self.assertIn("google.com/travel/flights?q=", link)
 
 
 class AlertTests(unittest.TestCase):
@@ -462,6 +484,49 @@ class WatchIssueTests(unittest.TestCase):
         self.assertIsNone(route)
         self.assertIn("Neznáme letisko odletu", comment)
 
+    def test_remove_route(self):
+        routes = [{"id": "vie-sin", "origin": "VIE", "destination": "SIN", "label": "Singapur", "max_price": 2000},
+                  {"id": "vie-bkk", "origin": "VIE", "destination": "BKK", "label": "Bangkok", "max_price": 2000}]
+        removed, comment = self.wfi.remove_route(
+            {"remove": "VIE", "destination": "singapur"}, routes, self.airports, self.aliases)
+        self.assertIsNotNone(removed)
+        self.assertEqual(removed["id"], "vie-sin")
+        self.assertEqual(len(routes), 1)
+        self.assertIn("Odstránené", comment)
+
+    def test_remove_route_not_found(self):
+        routes = [{"id": "vie-bkk", "origin": "VIE", "destination": "BKK"}]
+        removed, comment = self.wfi.remove_route(
+            {"remove": "VIE", "destination": "DPS"}, routes, self.airports, self.aliases)
+        self.assertIsNone(removed)
+        self.assertIn("nenašiel", comment)
+
+    def test_remove_route_missing_fields(self):
+        removed, comment = self.wfi.remove_route(
+            {"destination": "DPS"}, [], self.airports, self.aliases)
+        self.assertIsNone(removed)
+        self.assertIn("Chýba", comment)
+
+
+class PreferredAirlineTests(unittest.TestCase):
+    def test_preferred_airline_gets_bonus(self):
+        cfg = test_cfg()
+        raw = [
+            {"name": "Bangkok", "country": "Thailand", "price": 1500, "average_price": 2000,
+             "discount_percentage": 25, "outbound_date": "2027-03-10", "return_date": "2027-03-21",
+             "departure_airport_code": "VIE", "arrival_airport_code": "BKK",
+             "flight_duration": 700, "stops": 1, "airline": "Qatar Airways"},
+            {"name": "Tokio", "country": "Japan", "price": 1500, "average_price": 2000,
+             "discount_percentage": 25, "outbound_date": "2027-03-11", "return_date": "2027-03-22",
+             "departure_airport_code": "VIE", "arrival_airport_code": "HND",
+             "flight_duration": 700, "stops": 1, "airline": "Some Air"},
+        ]
+        deals = scraper.filter_deals(raw, cfg, {}, {}, "x")
+        by_dest = {d["destination"]: d for d in deals}
+        self.assertTrue(by_dest["BKK"]["preferred"])
+        self.assertFalse(by_dest["HND"]["preferred"])
+        self.assertEqual(by_dest["BKK"]["score"], min(100, by_dest["HND"]["score"] + 8))
+
 
 class VerdictTests(unittest.TestCase):
     def test_buy_on_big_discount(self):
@@ -521,6 +586,7 @@ class WatchDatesStateTests(unittest.TestCase):
         self.assertEqual(len(hits), 1)                        # 1290 ≤ prah 1450
         self.assertEqual(hits[0]["verdict"]["code"], "buy")
         self.assertIn("segments", rows[0]["detail"])
+        self.assertIn("/travel/flights/search?tfs=", rows[0]["link"])  # business + dátumy, nie economy q=
 
 
 class TelegramTests(unittest.TestCase):

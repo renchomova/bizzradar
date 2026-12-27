@@ -14,9 +14,9 @@ concurrency:
 
 jobs:
   process:
-    # iba otvorené issue od vlastníka repa s prefixom [watchlist]
+    # iba otvorené issue od vlastníka repa s prefixom [watchlist] alebo [watchlist-remove]
     if: >-
-      startsWith(github.event.issue.title, '[watchlist]') &&
+      startsWith(github.event.issue.title, '[watchlist') &&
       github.event.issue.state == 'open' &&
       github.event.issue.user.login == github.repository_owner
     runs-on: ubuntu-latest

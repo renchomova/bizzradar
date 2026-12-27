@@ -76,7 +76,7 @@ for rid, label, origin, dest, threshold, price, dep, ret, airline, stops, low, h
         "airline": airline, "stops": stops, "typical_low": low, "typical_high": high,
         "level": "low" if price < low else "typical",
         "checked_at": now,
-        "link": scraper.google_flights_link(origin, dest, dep, ret),
+        "link": scraper.google_flights_link(origin, dest, dep, ret, "business"),
         "hit": price <= threshold,
     })
 

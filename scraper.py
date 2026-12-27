@@ -15,6 +15,7 @@ Použitie:
 from __future__ import annotations
 
 import argparse
+import base64
 import calendar
 import json
 import os
@@ -132,10 +133,56 @@ def nth_weekday(year: int, month: int, weekday: int, n: int = 2) -> date:
     return first + timedelta(days=offset + 7 * (n - 1))
 
 
-def google_flights_link(origin: str, destination: str, out_date: str, ret_date: str) -> str:
-    q = f"Flights from {origin} to {destination} on {out_date}"
+def _pb_varint(value: int) -> bytes:
+    out = bytearray()
+    while True:
+        b = value & 0x7F
+        value >>= 7
+        if value:
+            out.append(b | 0x80)
+        else:
+            out.append(b)
+            return bytes(out)
+
+
+def _pb_bytes_field(field: int, payload: bytes) -> bytes:
+    return _pb_varint((field << 3) | 2) + _pb_varint(len(payload)) + payload
+
+
+def _pb_varint_field(field: int, value: int) -> bytes:
+    return b"" if value == 0 else _pb_varint((field << 3) | 0) + _pb_varint(value)
+
+
+def google_flights_tfs(origin: str, destination: str, out_date: str,
+                        ret_date: str | None = None, travel_class: int = 3,
+                        adults: int = 1) -> str:
+    """Zostaví Google Flights `tfs` parameter (protobuf) – rovnaký ako fast-flights.
+
+    Bez tfs by odkaz otvoril economy; týmto sa otvorí presná kabína (business) a dátumy.
+    """
+    legs = [(str(out_date)[:10], origin.upper(), destination.upper())]
     if ret_date:
-        q += f" through {ret_date}"
+        legs.append((str(ret_date)[:10], destination.upper(), origin.upper()))
+    data = b""
+    for day, frm, to in legs:
+        fd = (_pb_bytes_field(2, day.encode())
+              + _pb_bytes_field(13, _pb_bytes_field(2, frm.encode()))
+              + _pb_bytes_field(14, _pb_bytes_field(2, to.encode())))
+        data += _pb_bytes_field(3, fd)
+    info = (data + _pb_bytes_field(8, bytes([1]) * max(1, int(adults)))
+            + _pb_varint_field(9, int(travel_class))
+            + _pb_varint_field(19, 1 if ret_date else 2))
+    return base64.b64encode(info).decode("ascii")
+
+
+def google_flights_link(origin: str, destination: str, out_date: str = "",
+                        ret_date: str = "", cabin: str = "business") -> str:
+    """Odkaz na Google Flights pre presnú kabínu a dátumy (tfs), inak obecný fallback."""
+    if out_date:
+        tfs = google_flights_tfs(origin, destination, out_date, ret_date or None,
+                                 CABIN_TO_CLASS.get(cabin, 3))
+        return f"https://www.google.com/travel/flights/search?tfs={tfs}&hl=en&curr=EUR"
+    q = f"Flights from {origin} to {destination}"
     return "https://www.google.com/travel/flights?q=" + quote_plus(q) + "&curr=EUR&hl=en"
 
 
@@ -281,7 +328,7 @@ def normalize_deal(raw: dict, cabin: str, found_at: str) -> dict | None:
         "ret_date": ret_date,
         "nights": nights,
         "link": raw.get("flight_link")
-        or google_flights_link(origin, destination, out_date, ret_date),
+        or google_flights_link(origin, destination, out_date, ret_date, cabin),
         "image": raw.get("thumbnail") or "",
         "description": raw.get("description") or "",
         "found_at": found_at,
@@ -338,6 +385,7 @@ def filter_deals(raw_deals: list, cfg: dict, history: dict, discovered: dict,
     max_stops = int(dcfg.get("max_stops", 9))
     min_minutes = int(dcfg.get("min_flight_minutes", 0))
     min_score = int(dcfg.get("min_score", 0))
+    prefer = {str(a).strip().lower() for a in dcfg.get("prefer_airlines", []) if str(a).strip()}
 
     best: dict = {}
     for cabin in dcfg.get("cabins", ["business"]):
@@ -373,6 +421,10 @@ def filter_deals(raw_deals: list, cfg: dict, history: dict, discovered: dict,
             key = route_key(deal["origin"], deal["destination"], cabin)
             deal["score"] = score_deal(deal, history_median(history, key))
             deal["verdict"] = verdict_for(deal, history_median(history, key))
+            deal["preferred"] = bool(deal.get("airline")
+                                     and str(deal["airline"]).strip().lower() in prefer)
+            if deal["preferred"]:
+                deal["score"] = min(100, deal["score"] + 8)
             if deal["score"] < min_score:
                 bump("low_score")
                 continue
@@ -810,7 +862,7 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
                 "avg_price": avg,
                 "level": insights.get("price_level") or "",
                 "checked_at": checked_at,
-                "link": google_flights_link(origin, destination, dep, ret),
+                "link": google_flights_link(origin, destination, dep, ret, cabin),
                 "hit": price <= threshold,
                 "verdict": verdict_for({"price": price, "avg_price": avg}, hist, low),
             }
@@ -934,9 +986,15 @@ def watch_rows(cfg: dict, state: dict) -> list:
             "avg_price": saved.get("avg_price"),
             "level": saved.get("level") or "",
             "checked_at": saved.get("checked_at"),
-            "link": saved.get("link") or google_flights_link(
-                str(route["origin"]).upper(), str(route["destination"]).upper(),
-                (date.today() + timedelta(days=60)).isoformat(), ""),
+            "link": (
+                google_flights_link(str(route["origin"]).upper(), str(route["destination"]).upper(),
+                                    saved.get("out_date") or "", saved.get("ret_date") or "",
+                                    route.get("cabin", "business"))
+                if saved.get("out_date")
+                else (saved.get("link") or google_flights_link(
+                    str(route["origin"]).upper(), str(route["destination"]).upper(), "",
+                    "", route.get("cabin", "business")))
+            ),
             "hit": bool(saved.get("price") and int(saved["price"]) <= int(route.get("max_price", 10 ** 9))),
             "verdict": saved.get("verdict") or {},
             "dates": dates_list,

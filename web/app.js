@@ -234,7 +234,7 @@
       ? '<img src="' + esc(d.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">'
       : '';
     var meta = [];
-    if (d.airline) meta.push('<span>' + PLANE_SVG + esc(d.airline) + '</span>');
+    if (d.airline) meta.push('<span>' + (d.preferred ? '<span class="pref-star" title="Preferovaná aerolinka">★</span>' : '') + PLANE_SVG + esc(d.airline) + '</span>');
     meta.push('<span>' + esc(stopsLabel(d.stops)) + '</span>');
     if (d.nights) meta.push('<span>' + esc(nightsLabel(d.nights)) + '</span>');
     if (d.flight_minutes) meta.push('<span>' + esc(fmtDuration(d.flight_minutes)) + '</span>');
@@ -350,6 +350,7 @@
         '<div class="watch-action">' +
           '<button type="button" class="watch-link watch-detail" data-watch-detail="' + esc(w.id) + '">Detail letu</button>' +
           '<a class="watch-link" href="' + esc(w.link || '#') + '" target="_blank" rel="noopener">Google Flights ↗</a>' +
+          '<button type="button" class="watch-remove" data-remove="' + esc(w.id) + '" title="Odstrániť trasu z watchlistu">✕ odstrániť</button>' +
           (checked ? '<span class="watch-checked">' + esc(checked) + '</span>' : '') +
         '</div>' +
       '</div>';
@@ -449,7 +450,7 @@
     }
 
     var meta = [];
-    if (item.airline) meta.push('<span>' + PLANE_SVG + esc(item.airline) + '</span>');
+    if (item.airline) meta.push('<span>' + (item.preferred ? '<span class="pref-star" title="Preferovaná aerolinka">★</span>' : '') + PLANE_SVG + esc(item.airline) + '</span>');
     if (item.stops !== null && item.stops !== undefined) meta.push('<span>' + esc(stopsLabel(item.stops)) + '</span>');
     if (detail.total_duration) meta.push('<span>spolu ' + esc(fmtDuration(detail.total_duration)) + '</span>');
     if (detail.carbon_kg) meta.push('<span>CO₂ ' + esc(detail.carbon_kg) + ' kg</span>');
@@ -688,6 +689,14 @@
     });
   }
 
+  function openRemoveIssue(w) {
+    var title = '[watchlist-remove] ' + w.origin + ' → ' + w.destination + ' – ' + (w.label || w.destination);
+    var body = ['action: remove', 'remove: ' + w.origin, 'destination: ' + w.destination,
+                'label: ' + (w.label || '')].join('\n');
+    var url = REPO_URL + '/issues/new?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
+    window.open(url, '_blank', 'noopener');
+  }
+
   function setupAddToggle() {
     var btn = $('toggle-add');
     var panel = $('add-panel');
@@ -746,6 +755,12 @@
     });
 
     $('watch-list').addEventListener('click', function (e) {
+      var rm = e.target.closest ? e.target.closest('[data-remove]') : null;
+      if (rm) {
+        var rw = findWatch(rm.getAttribute('data-remove'));
+        if (rw) openRemoveIssue(rw);
+        return;
+      }
       var btn = e.target.closest ? e.target.closest('[data-watch-detail]') : null;
       if (!btn) return;
       var w = findWatch(btn.getAttribute('data-watch-detail'));
