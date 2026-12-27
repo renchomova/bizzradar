@@ -1,7 +1,7 @@
 {
  "usage": {
   "month": "2026-12",
-  "requests": 18
+  "requests": 22
  },
  "watch": {
   "vie-bkk": {
@@ -73,7 +73,7 @@
    "hit": false
   }
  },
- "last_run_at": "2026-12-27T20:51:42Z",
+ "last_run_at": "2026-12-27T20:53:26Z",
  "last_modes": {
   "deals": true,
   "watch": false
@@ -126,7 +126,62 @@
    "at": "2026-12-27T20:51:42Z",
    "price": 1267,
    "route": "VIE>EBL|business"
+  },
+  "deal:VIE>YUL|2027-05-30|business|2150": {
+   "at": "2026-12-27T20:53:26Z",
+   "price": 2150,
+   "route": "VIE>YUL|business"
+  },
+  "deal:KSC>DUB|2027-03-05|business|450": {
+   "at": "2026-12-27T20:53:26Z",
+   "price": 471,
+   "route": "KSC>DUB|business"
+  },
+  "deal:BUD>KWI|2027-01-02|business|1300": {
+   "at": "2026-12-27T20:53:26Z",
+   "price": 1329,
+   "route": "BUD>KWI|business"
+  },
+  "deal:VIE>ADB|2027-06-02|business|500": {
+   "at": "2026-12-27T20:53:26Z",
+   "price": 530,
+   "route": "VIE>ADB|business"
+  },
+  "deal:BUD>FNC|2027-02-14|business|600": {
+   "at": "2026-12-27T20:53:26Z",
+   "price": 610,
+   "route": "BUD>FNC|business"
+  },
+  "deal:BUD>SHJ|2027-03-28|business|1100": {
+   "at": "2026-12-27T20:53:26Z",
+   "price": 1100,
+   "route": "BUD>SHJ|business"
+  },
+  "deal:PRG>JFK|2026-12-28|business|1850": {
+   "at": "2026-12-27T20:53:26Z",
+   "price": 1850,
+   "route": "PRG>JFK|business"
+  },
+  "deal:BUD>KEF|2027-03-17|business|500": {
+   "at": "2026-12-27T20:53:26Z",
+   "price": 538,
+   "route": "BUD>KEF|business"
+  },
+  "deal:PRG>IBZ|2027-03-12|business|450": {
+   "at": "2026-12-27T20:53:26Z",
+   "price": 473,
+   "route": "PRG>IBZ|business"
+  },
+  "deal:PRG>FUE|2027-03-18|business|500": {
+   "at": "2026-12-27T20:53:26Z",
+   "price": 505,
+   "route": "PRG>FUE|business"
+  },
+  "deal:BUD>CKG|2027-03-02|business|1750": {
+   "at": "2026-12-27T20:53:26Z",
+   "price": 1757,
+   "route": "BUD>CKG|business"
   }
  },
- "last_digest_at": "2026-12-27T20:51:42Z"
+ "last_digest_at": "2026-12-27T20:53:26Z"
 }
