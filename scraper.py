@@ -786,7 +786,11 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
     for route in cfg.get("watchlist", []):
         if only_route and route.get("id") != only_route:
             continue
-        origin = str(route["origin"]).upper()
+        origin_cfg = str(route.get("origin") or "ANY").upper()
+        any_origin = origin_cfg in ("ANY", "*", "ALL", "AKOKOLVEK", "AKÝKOĽVEK", "")
+        pool = [str(o).upper() for o in cfg.get("watchlist_origins", ["VIE", "BUD", "PRG", "KSC"])]
+        departures = pool if any_origin else [origin_cfg]
+        origin = departures[0]  # pri ANY sa prepíše na skutočné letisko z vybraného letu
         destination = str(route["destination"]).upper()
         cabin = route.get("cabin", "business")
         best = None  # (price, option, dep, ret, insights)
@@ -794,7 +798,7 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
         for dep, ret in sample_dates(route, today):
             params = {
                 "engine": "google_flights",
-                "departure_id": origin,
+                "departure_id": ",".join(departures),
                 "arrival_id": destination,
                 "outbound_date": dep,
                 "return_date": ret,
@@ -831,6 +835,9 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
         if best:
             price, option, dep, ret, insights = best
             flights = (option or {}).get("flights") or []
+            if any_origin:
+                first_id = ((flights[0].get("departure_airport") or {}).get("id") if flights else "") or ""
+                origin = str(first_id).upper() if first_id else departures[0]
             stops = max(0, len(flights) - 1)
             airline = (flights[0].get("airline") if flights else "") or ""
             minutes = _int((option or {}).get("total_duration")) or 0
@@ -845,6 +852,8 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
                 "id": route.get("id"),
                 "label": route.get("label", destination),
                 "origin": origin,
+                "any_origin": any_origin,
+                "origins_pool": ",".join(departures) if any_origin else "",
                 "destination": destination,
                 "cabin": cabin,
                 "max_price": threshold,
@@ -964,12 +973,19 @@ def watch_rows(cfg: dict, state: dict) -> list:
     for route in cfg.get("watchlist", []):
         rid = route.get("id")
         saved = (state.get("watch") or {}).get(rid) or {}
+        route_origin = str(route.get("origin") or "ANY").upper()
+        any_origin = route_origin in ("ANY", "*", "ALL", "AKOKOLVEK", "AKÝKOĽVEK", "")
+        origin_use = (str(saved.get("origin")).upper()
+                      if any_origin and saved.get("origin") else route_origin)
+        pool = [str(o).upper() for o in cfg.get("watchlist_origins", ["VIE", "BUD", "PRG", "KSC"])]
         dates_map = dates_all.get(rid) or {}
         dates_list = sorted(dates_map.values(), key=lambda x: (x.get("price") or 10 ** 9))[:8]
         row = {
             "id": rid,
             "label": route.get("label", route.get("destination")),
-            "origin": str(route["origin"]).upper(),
+            "origin": origin_use,
+            "any_origin": any_origin,
+            "origins_pool": ",".join(pool) if any_origin else "",
             "destination": str(route["destination"]).upper(),
             "cabin": route.get("cabin", "business"),
             "max_price": int(route.get("max_price", 10 ** 9)),
@@ -987,12 +1003,12 @@ def watch_rows(cfg: dict, state: dict) -> list:
             "level": saved.get("level") or "",
             "checked_at": saved.get("checked_at"),
             "link": (
-                google_flights_link(str(route["origin"]).upper(), str(route["destination"]).upper(),
+                google_flights_link(origin_use, str(route["destination"]).upper(),
                                     saved.get("out_date") or "", saved.get("ret_date") or "",
                                     route.get("cabin", "business"))
                 if saved.get("out_date")
                 else (saved.get("link") or google_flights_link(
-                    str(route["origin"]).upper(), str(route["destination"]).upper(), "",
+                    origin_use, str(route["destination"]).upper(), "",
                     "", route.get("cabin", "business")))
             ),
             "hit": bool(saved.get("price") and int(saved["price"]) <= int(route.get("max_price", 10 ** 9))),

@@ -47,7 +47,7 @@ def parse_body(body: str) -> dict:
         key = key.strip().lower()
         value = value.strip().strip("*").strip()
         if key in ("origin", "destination", "label", "max_price", "trip_nights",
-                   "months_ahead", "weekday", "action", "remove") and value:
+                   "months_ahead", "weekday", "action", "remove", "id") and value:
             out[key] = value
     return out
 
@@ -114,11 +114,16 @@ def slugify_id(origin: str, destination: str, existing: list) -> str:
 def add_route(parsed: dict, cfg: dict, routes: list, airports: list,
               aliases: dict | None = None) -> tuple:
     """Vráti (nová_trasa | None, text_komentára)."""
-    origin = (parsed.get("origin") or "").upper()
+    origin_raw = (parsed.get("origin") or "").upper().strip()
     allowed = [str(o).upper() for o in cfg.get("deals", {}).get("origins", [])]
-    if origin not in allowed:
-        return None, (f"❌ Neznáme letisko odletu **{origin or '(chýba)'}**. "
-                      f"Povolené sú: {', '.join(allowed)}.")
+    pool = [str(o).upper() for o in cfg.get("watchlist_origins", [])] or allowed
+    if origin_raw in ("", "ANY", "*", "ALL", "AKOKOLVEK", "AKÝKOĽVEK"):
+        origin = "ANY"
+    elif origin_raw in pool or origin_raw in allowed:
+        origin = origin_raw
+    else:
+        return None, (f"❌ Neznáme letisko odletu **{origin_raw}**. Povolené sú: {', '.join(pool)} "
+                      f"alebo `ANY` (odkiaľkoľvek).")
     dest_query = parsed.get("destination") or ""
     if not dest_query:
         return None, "❌ Chýba `destination` (mesto alebo IATA kód letiska)."
@@ -157,7 +162,7 @@ def add_route(parsed: dict, cfg: dict, routes: list, airports: list,
     label = parsed.get("label") or airport.get("_label") or (
         (airport.get("city") or airport.get("name") or destination).split(",")[0])
     route = {
-        "id": slugify_id(origin, destination, routes),
+        "id": slugify_id("any" if origin == "ANY" else origin, destination, routes),
         "label": label,
         "origin": origin,
         "destination": destination,
@@ -167,7 +172,8 @@ def add_route(parsed: dict, cfg: dict, routes: list, airports: list,
         "months_ahead": months,
         "weekday": weekday,
     }
-    return route, (f"✅ Pridané na watchlist: **{origin} → {destination}** "
+    origin_txt = f"odkiaľkoľvek ({'/'.join(pool)})" if origin == "ANY" else origin
+    return route, (f"✅ Pridané na watchlist: **{origin_txt} → {destination}** "
                    f"({label}, {airport.get('country')}) s cieľom **≤ {max_price} €**, "
                    f"pobyt {nights[0]}–{nights[1]} nocí. Cena sa ukáže po najbližšej kontrole "
                    f"(watchlist beží v pondelok ráno).")
@@ -175,22 +181,35 @@ def add_route(parsed: dict, cfg: dict, routes: list, airports: list,
 
 def remove_route(parsed: dict, routes: list, airports: list,
                  aliases: dict | None = None) -> tuple:
-    """Odstráni trasu z watchlistu. Vráti (odstránená_trasa | None, komentár)."""
-    origin = (parsed.get("remove") or parsed.get("origin") or "").upper()
+    """Odstráni trasu z watchlistu. Vráti (odstránená_trasa | None, komentár).
+
+    Poradie: podľa `id` (presné), potom podľa odlet+destinácia, a pri `remove: ANY`
+    (alebo bez odletu) podľa samotnej destinácie – nech sa dá zmazať mesto aj bez letiska.
+    """
+    rid = str(parsed.get("id") or "").strip()
+    if rid:
+        for i, route in enumerate(routes):
+            if str(route.get("id")) == rid:
+                removed = routes.pop(i)
+                return removed, (f"🗑️ Odstránené z watchlistu: **{removed.get('origin', 'ANY')} → "
+                                 f"{removed.get('destination', '')}** ({removed.get('label', '')}).")
+    origin = (parsed.get("remove") or parsed.get("origin") or "").upper().strip()
     dest_query = parsed.get("destination") or ""
-    if not origin or not dest_query:
-        return None, "❌ Chýba `remove` (odkiaľ) alebo `destination` (kam)."
+    if not dest_query:
+        return None, "❌ Chýba `destination` (kam)."
     airport, _ = lookup_airport(dest_query, airports, aliases)
     destination = airport["iata"] if airport else (dest_query.upper() if re.fullmatch(r"[A-Za-z]{3}", dest_query) else "")
     if not destination:
         return None, f"❌ Letisko pre **{dest_query}** som nenašiel – použi trojpísmenový IATA kód."
+    want_any = origin in ("", "ANY", "*", "ALL", "AKOKOLVEK", "AKÝKOĽVEK")
     for i, route in enumerate(routes):
-        if (str(route.get("origin", "")).upper() == origin
-                and str(route.get("destination", "")).upper() == destination):
+        same_dest = str(route.get("destination", "")).upper() == destination
+        same_origin = str(route.get("origin", "")).upper() == origin
+        if same_dest and (want_any or same_origin):
             removed = routes.pop(i)
-            return removed, (f"🗑️ Odstránené z watchlistu: **{origin} → {destination}** "
-                             f"({removed.get('label', '')}).")
-    return None, (f"ℹ️ Trasu **{origin} → {destination}** som na watchliste nenašiel "
+            return removed, (f"🗑️ Odstránené z watchlistu: **{removed.get('origin', 'ANY')} → "
+                             f"{removed.get('destination', '')}** ({removed.get('label', '')}).")
+    return None, (f"ℹ️ Trasu **{origin or 'ANY'} → {destination}** som na watchliste nenašiel "
                   f"– možno už bola odstránená.")
 
 
@@ -206,14 +225,19 @@ def main() -> int:
     remove_mode = title.startswith("[watchlist-remove") or parsed.get("action") == "remove"
     if remove_mode:
         removed, comment = remove_route(parsed, routes, airports, aliases)
+        new_route = None
     else:
-        removed, comment = add_route(parsed, cfg, routes, airports, aliases)
+        new_route, comment = add_route(parsed, cfg, routes, airports, aliases)
+        removed = None
+        if new_route:
+            routes.append(new_route)
 
-    if removed:
+    if new_route or removed:
         scraper.save_json(WATCHLIST_PATH, routes)
         print(comment)
+        payload = removed if remove_mode else new_route
         print(f"[watchlist] {'odstránené' if remove_mode else 'pridané'}: "
-              f"{json.dumps(removed, ensure_ascii=False)}", file=sys.stderr)
+              f"{json.dumps(payload, ensure_ascii=False)}", file=sys.stderr)
     else:
         print(comment)
         print(f"[watchlist] nevykonané: {comment}", file=sys.stderr)

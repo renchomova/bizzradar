@@ -337,8 +337,9 @@
     return '' +
       '<div class="watch-row' + (w.hit ? ' hit' : '') + '">' +
         '<div>' +
-          '<div class="watch-route"><span class="watch-code">' + esc(w.origin) + '</span><span class="watch-arrow">→</span>' +
+          '<div class="watch-route"><span class="watch-code">' + (w.any_origin ? 'ANY' : esc(w.origin)) + '</span><span class="watch-arrow">→</span>' +
             '<span class="watch-code">' + esc(w.destination) + '</span>' +
+            (w.any_origin ? ' <span class="watch-any" title="Odlet z ktoréhokoľvek letiska">odkiaľkoľvek</span>' : '') +
             (wv ? ' <span class="vbadge v-' + esc(wv.code) + '">' + esc(wv.label) + '</span>' : '') + '</div>' +
           '<div class="watch-label">' + esc(w.label || '') + ' · ' + esc(dates) + '</div>' +
           aircraft + cheapest +
@@ -377,8 +378,41 @@
     return null;
   }
 
+  function seatLayout(airplane) {
+    var a = String(airplane || '').toLowerCase();
+    if (!a) return null;
+    if (/(a380|a350|b?787|b?777|b?767)/.test(a)) return { key: '121', label: '1-2-1 (typicky)' };
+    if (/a330/.test(a)) return { key: '121', label: '1-2-1 / 2-2-2 (podľa aerolinky)' };
+    if (/a340/.test(a)) return { key: '222', label: '2-2-2 (typicky)' };
+    if (/(a319|a320|a321|a220|e190|e195|e175|embraer|b?737|atr|crj)/.test(a)) return { key: '22', label: '2-2 (typicky)' };
+    return null;
+  }
+
+  function seatMapHtml(layout) {
+    if (!layout) return '';
+    var rows = layout.key === '22'
+      ? [[1, 1, -1, 1, 1], [1, 1, -1, 1, 1], [1, 1, -1, 1, 1]]
+      : layout.key === '222'
+        ? [[1, 1, -1, 1, 1, -1, 1, 1], [1, 1, -1, 1, 1, -1, 1, 1], [1, 1, -1, 1, 1, -1, 1, 1]]
+        : [[1, -1, 1, 1, -1, 1], [1, -1, 1, 1, -1, 1], [1, -1, 1, 1, -1, 1]];
+    var html = rows.map(function (row) {
+      return '<div class="sm-row">' + row.map(function (v) {
+        return v === -1 ? '<span class="sm-aisle"></span>' : '<span class="sm-seat"></span>';
+      }).join('') + '</div>';
+    }).join('');
+    return '<div class="seatmap" aria-label="Orientačný layout business kabíny">' + html + '</div>';
+  }
+
   function segmentHtml(seg) {
     var cls = seg.travel_class ? String(seg.travel_class) : '';
+    var layout = seatLayout(seg.airplane);
+    var seatQuery = encodeURIComponent([seg.airline || '', seg.airplane || '', 'business', 'seat map'].join(' ').trim());
+    var seatLink = seg.airplane
+      ? '<div class="seg-seatrow">' +
+          (layout ? '<span class="seg-layout">Layout ' + esc(layout.label) + '</span>' : '') +
+          '<a class="seg-seatlink" href="https://www.google.com/search?q=' + seatQuery + '" target="_blank" rel="noopener">Seat mapa ↗</a>' +
+        '</div>' + (layout ? seatMapHtml(layout) : '')
+      : '';
     return '' +
       '<div class="flight-seg">' +
         '<div class="seg-col">' +
@@ -392,6 +426,7 @@
           '<div class="seg-airline">' + esc(seg.airline || '') + (seg.flight_number ? ' · ' + esc(seg.flight_number) : '') + '</div>' +
           (seg.airplane ? '<div class="seg-plane">' + PLANE_SVG + esc(seg.airplane) + '</div>' : '') +
           (cls ? '<div class="seg-class">' + esc(cabinLabel(cls)) + '</div>' : '') +
+          seatLink +
         '</div>' +
         '<div class="seg-col right">' +
           '<div class="seg-time">' + esc(fmtClock(seg.arrival)) + '</div>' +
@@ -602,7 +637,8 @@
     var originSel = $('add-origin');
     var originList = (SETTINGS.watchlist_origins && SETTINGS.watchlist_origins.length)
       ? SETTINGS.watchlist_origins : ALL_ORIGINS;
-    originSel.innerHTML = originList.map(function (o) { return '<option value="' + esc(o) + '">' + esc(o) + '</option>'; }).join('');
+    originSel.innerHTML = '<option value="ANY">kdekoľvek (' + originList.join('/') + ')</option>' +
+      originList.map(function (o) { return '<option value="' + esc(o) + '">' + esc(o) + '</option>'; }).join('');
 
     var input = $('add-destination');
     var box = $('add-suggestions');
@@ -673,7 +709,8 @@
       var label = selectedAirport
         ? (selectedAirport._label || (selectedAirport.city || selectedAirport.name || iata).split(',')[0])
         : iata;
-      var title = '[watchlist] ' + origin + ' → ' + iata + ' – ' + label;
+      var originTxt = origin === 'ANY' ? 'kdekoľvek' : origin;
+      var title = '[watchlist] ' + originTxt + ' → ' + iata + ' – ' + label;
       var bodyLines = [
         'origin: ' + origin,
         'destination: ' + iata,
@@ -691,8 +728,8 @@
 
   function openRemoveIssue(w) {
     var title = '[watchlist-remove] ' + w.origin + ' → ' + w.destination + ' – ' + (w.label || w.destination);
-    var body = ['action: remove', 'remove: ' + w.origin, 'destination: ' + w.destination,
-                'label: ' + (w.label || '')].join('\n');
+    var body = ['action: remove', 'id: ' + w.id, 'remove: ' + (w.any_origin ? 'ANY' : w.origin),
+                'destination: ' + w.destination, 'label: ' + (w.label || '')].join('\n');
     var url = REPO_URL + '/issues/new?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
     window.open(url, '_blank', 'noopener');
   }

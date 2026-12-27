@@ -503,9 +503,60 @@ class WatchIssueTests(unittest.TestCase):
 
     def test_remove_route_missing_fields(self):
         removed, comment = self.wfi.remove_route(
-            {"destination": "DPS"}, [], self.airports, self.aliases)
+            {"remove": "VIE"}, [], self.airports, self.aliases)
         self.assertIsNone(removed)
         self.assertIn("Chýba", comment)
+
+    def test_add_route_any_origin(self):
+        cfg = test_cfg()
+        routes = []
+        route, comment = self.wfi.add_route(
+            {"origin": "ANY", "destination": "maledivy", "max_price": "2000"},
+            cfg, routes, self.airports, self.aliases)
+        self.assertIsNotNone(route)
+        self.assertEqual(route["origin"], "ANY")
+        self.assertEqual(route["destination"], "MLE")
+        self.assertEqual(route["id"], "any-mle")
+        self.assertIn("odkiaľkoľvek", comment)
+
+    def test_remove_route_by_id_and_any(self):
+        routes = [{"id": "any-dps", "origin": "ANY", "destination": "DPS", "label": "Bali"}]
+        removed, _ = self.wfi.remove_route({"id": "any-dps"}, routes, self.airports, self.aliases)
+        self.assertIsNotNone(removed)
+        self.assertEqual(routes, [])
+        routes = [{"id": "any-dps", "origin": "ANY", "destination": "DPS", "label": "Bali"}]
+        removed, comment = self.wfi.remove_route(
+            {"remove": "ANY", "destination": "bali"}, routes, self.airports, self.aliases)
+        self.assertIsNotNone(removed)
+        self.assertEqual(routes, [])
+
+    def test_main_adds_and_removes_via_issue(self):
+        import json
+        import os
+        import tempfile
+        from pathlib import Path as _Path
+        from unittest import mock
+        cfg = test_cfg()
+        with tempfile.TemporaryDirectory() as td:
+            wl = _Path(td) / "watchlist.json"
+            wl.write_text(json.dumps([]))
+            env_add = {"ISSUE_TITLE": "[watchlist] kdekoľvek → Bali",
+                       "ISSUE_BODY": "origin: ANY\ndestination: bali\nmax_price: 2000"}
+            with mock.patch.object(self.wfi, "WATCHLIST_PATH", wl), \
+                    mock.patch.object(self.wfi.scraper, "load_config", return_value=cfg), \
+                    mock.patch.dict(os.environ, env_add):
+                self.wfi.main()
+            routes = json.loads(wl.read_text())
+            self.assertEqual(len(routes), 1)
+            self.assertEqual(routes[0]["origin"], "ANY")
+            self.assertEqual(routes[0]["destination"], "DPS")
+            env_rm = {"ISSUE_TITLE": "[watchlist-remove] ANY → DPS",
+                      "ISSUE_BODY": "action: remove\nid: any-dps\ndestination: DPS"}
+            with mock.patch.object(self.wfi, "WATCHLIST_PATH", wl), \
+                    mock.patch.object(self.wfi.scraper, "load_config", return_value=cfg), \
+                    mock.patch.dict(os.environ, env_rm):
+                self.wfi.main()
+            self.assertEqual(json.loads(wl.read_text()), [])
 
 
 class PreferredAirlineTests(unittest.TestCase):
@@ -587,6 +638,31 @@ class WatchDatesStateTests(unittest.TestCase):
         self.assertEqual(hits[0]["verdict"]["code"], "buy")
         self.assertIn("segments", rows[0]["detail"])
         self.assertIn("/travel/flights/search?tfs=", rows[0]["link"])  # business + dátumy, nie economy q=
+
+
+class WatchAnyOriginTests(unittest.TestCase):
+    def test_any_origin_uses_all_airports_and_resolves_actual(self):
+        from unittest import mock
+        cfg = test_cfg()
+        cfg["watchlist"] = [{"id": "any-dps", "label": "Bali", "origin": "ANY",
+                             "destination": "DPS", "cabin": "business", "max_price": 2000,
+                             "trip_nights": [10, 14], "months_ahead": [2], "weekday": 2}]
+        state, history = {}, {}
+        calls = []
+
+        def fake(params, state, cfg, today):
+            calls.append(params["departure_id"])
+            return WATCH_RESPONSE
+
+        with mock.patch.object(scraper, "serpapi_search", side_effect=fake):
+            hits = scraper.fetch_watchlist(cfg, state, history, date(2026, 12, 27))
+        self.assertEqual(calls[0], ",".join(cfg["watchlist_origins"]))
+        self.assertEqual(hits[0]["origin"], "VIE")  # z prvej nohy letu (DETAIL_DATA začína VIE)
+        rows = scraper.watch_rows(cfg, state)
+        self.assertTrue(rows[0]["any_origin"])
+        self.assertEqual(rows[0]["origin"], "VIE")
+        self.assertIn("VIE", rows[0]["origins_pool"])
+        self.assertIn("/travel/flights/search?tfs=", rows[0]["link"])
 
 
 class TelegramTests(unittest.TestCase):
