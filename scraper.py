@@ -271,8 +271,12 @@ def record_history(history: dict, origin: str, destination: str, cabin: str,
 
 
 def filter_deals(raw_deals: list, cfg: dict, history: dict, discovered: dict,
-                 found_at: str) -> list:
+                 found_at: str, debug: dict | None = None) -> list:
     """Prefiltruje a ohodnotí deals; vráti najlepšie ponuky (max keep_per_origin na letisko)."""
+    def bump(reason: str) -> None:
+        if debug is not None:
+            debug[reason] = debug.get(reason, 0) + 1
+
     dcfg = cfg.get("deals", {})
     origins = {str(o).upper() for o in dcfg.get("origins", [])}
     excluded = {str(o).upper() for o in dcfg.get("exclude_destinations", [])}
@@ -291,22 +295,36 @@ def filter_deals(raw_deals: list, cfg: dict, history: dict, discovered: dict,
         for raw in raw_deals:
             deal = normalize_deal(raw, cabin, found_at)
             if not deal:
+                bump("invalid")
                 continue
-            if deal["origin"] not in origins or deal["destination"] in excluded:
+            if deal["origin"] not in origins:
+                bump("origin_not_allowed")
+                continue
+            if deal["destination"] in excluded:
+                bump("excluded_destination")
                 continue
             if deal["destination"] == deal["origin"]:
+                bump("same_origin_destination")
                 continue
             if deal["stops"] > max_stops:
+                bump("too_many_stops")
                 continue
             if deal["flight_minutes"] and deal["flight_minutes"] < min_minutes:
+                bump("too_short")
                 continue
-            if deal["price"] > max_price or deal["discount"] < min_discount:
+            if deal["price"] > max_price:
+                bump("too_expensive")
+                continue
+            if deal["discount"] < min_discount:
+                bump("low_discount")
                 continue
             if deal["nights"] is not None and not (trip_min <= deal["nights"] <= trip_max):
+                bump("nights_out_of_range")
                 continue
             key = route_key(deal["origin"], deal["destination"], cabin)
             deal["score"] = score_deal(deal, history_median(history, key))
             if deal["score"] < min_score:
+                bump("low_score")
                 continue
             pair = (deal["origin"], deal["destination"])
             prev = best.get(pair)
@@ -335,6 +353,7 @@ def fetch_deals(cfg: dict, state: dict, history: dict, today: date) -> list:
         return []
     found_at = iso_now()
     all_deals: list = []
+    raw_total = 0
     for cabin in dcfg.get("cabins", ["business"]):
         params = {
             "engine": "google_flights_deals",
@@ -350,8 +369,22 @@ def fetch_deals(cfg: dict, state: dict, history: dict, today: date) -> list:
             "max_price": int(dcfg.get("max_price", 4000)),
         }
         data = serpapi_search(params, state, cfg, today)
-        all_deals.extend(data.get("deals") or [])
-    return filter_deals(all_deals, cfg, history, {}, found_at)
+        got = data.get("deals") or []
+        raw_total += len(got)
+        all_deals.extend(got)
+        print(f"deals raw [{cabin}] z {params['departure_id']}: {len(got)} položiek")
+        for raw in got[:8]:
+            print("   raw:", raw.get("departure_airport_code"), "→", raw.get("arrival_airport_code"),
+                  raw.get("name"), "|", raw.get("price"), "/", raw.get("average_price"),
+                  "| −", raw.get("discount_percentage"), "% | stops", raw.get("stops"),
+                  "| min", raw.get("flight_duration"), "|",
+                  raw.get("outbound_date") or raw.get("start_date"), "→",
+                  raw.get("return_date") or raw.get("end_date"))
+    debug: dict = {}
+    result = filter_deals(all_deals, cfg, history, {}, found_at, debug=debug)
+    state["last_debug"] = {"deals_raw": raw_total, "deal_filter": debug}
+    print("deals filter:", json.dumps(debug, ensure_ascii=False))
+    return result
 
 
 # --------------------------------------------------------------------------- #
