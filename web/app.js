@@ -637,7 +637,7 @@
     var originSel = $('add-origin');
     var originList = (SETTINGS.watchlist_origins && SETTINGS.watchlist_origins.length)
       ? SETTINGS.watchlist_origins : ALL_ORIGINS;
-    originSel.innerHTML = '<option value="ANY">kdekoľvek (' + originList.join('/') + ')</option>' +
+    originSel.innerHTML = '<option value="ANY" title="VIE/BUD/PRG/KSC">kdekoľvek</option>' +
       originList.map(function (o) { return '<option value="' + esc(o) + '">' + esc(o) + '</option>'; }).join('');
 
     var input = $('add-destination');
