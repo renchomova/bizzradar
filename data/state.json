@@ -1,7 +1,7 @@
 {
  "usage": {
   "month": "2026-12",
-  "requests": 32
+  "requests": 42
  },
  "watch": {
   "vie-bkk": {
@@ -14,10 +14,57 @@
    "airline": "Etihad",
    "stops": 1,
    "flight_minutes": 1865,
+   "aircraft_summary": "Boeing 787",
+   "detail": {
+    "segments": [
+     {
+      "airline": "Etihad",
+      "flight_number": "EY 154",
+      "airplane": "Boeing 787",
+      "from": "VIE",
+      "from_name": "Vienna International Airport",
+      "to": "AUH",
+      "to_name": "Zayed International Airport",
+      "departure": "2027-02-10 10:35",
+      "arrival": "2027-02-10 19:20",
+      "duration": 345,
+      "travel_class": "Business Class"
+     },
+     {
+      "airline": "Etihad",
+      "flight_number": "EY 400",
+      "airplane": "Boeing 787",
+      "from": "AUH",
+      "from_name": "Zayed International Airport",
+      "to": "BKK",
+      "to_name": "Suvarnabhumi Airport",
+      "departure": "2027-02-11 14:20",
+      "arrival": "2027-02-11 23:40",
+      "duration": 380,
+      "travel_class": "Business Class"
+     }
+    ],
+    "layovers": [
+     {
+      "id": "AUH",
+      "name": "Zayed International Airport",
+      "duration": 1140,
+      "overnight": false
+     }
+    ],
+    "total_duration": 1865,
+    "price": 2338,
+    "carbon_kg": 2423,
+    "aircraft": [
+     "Boeing 787"
+    ],
+    "aircraft_summary": "Boeing 787",
+    "fetched_at": "2026-12-27T21:09:46Z"
+   },
    "typical_low": 2100,
    "typical_high": 2850,
    "level": "typical",
-   "checked_at": "2026-12-27T20:46:37Z",
+   "checked_at": "2026-12-27T21:09:46Z",
    "link": "https://www.google.com/travel/flights?q=Flights+from+VIE+to+BKK+on+2027-02-10+through+2027-02-22&curr=EUR&hl=en",
    "hit": false
   },
@@ -31,10 +78,58 @@
    "airline": "Air China",
    "stops": 1,
    "flight_minutes": 1425,
+   "aircraft_summary": "Airbus A350 · Airbus A321",
+   "detail": {
+    "segments": [
+     {
+      "airline": "Air China",
+      "flight_number": "CA 842",
+      "airplane": "Airbus A350",
+      "from": "VIE",
+      "from_name": "Vienna International Airport",
+      "to": "PEK",
+      "to_name": "Beijing Capital International Airport",
+      "departure": "2027-05-12 13:15",
+      "arrival": "2027-05-13 04:35",
+      "duration": 560,
+      "travel_class": "Business Class"
+     },
+     {
+      "airline": "Air China",
+      "flight_number": "CA 421",
+      "airplane": "Airbus A321",
+      "from": "PEK",
+      "from_name": "Beijing Capital International Airport",
+      "to": "HND",
+      "to_name": "Haneda Airport",
+      "departure": "2027-05-13 15:30",
+      "arrival": "2027-05-13 20:00",
+      "duration": 210,
+      "travel_class": "Business Class"
+     }
+    ],
+    "layovers": [
+     {
+      "id": "PEK",
+      "name": "Beijing Capital International Airport",
+      "duration": 655,
+      "overnight": false
+     }
+    ],
+    "total_duration": 1425,
+    "price": 2986,
+    "carbon_kg": 2748,
+    "aircraft": [
+     "Airbus A350",
+     "Airbus A321"
+    ],
+    "aircraft_summary": "Airbus A350 · Airbus A321",
+    "fetched_at": "2026-12-27T21:09:46Z"
+   },
    "typical_low": null,
    "typical_high": null,
    "level": "",
-   "checked_at": "2026-12-27T20:47:03Z",
+   "checked_at": "2026-12-27T21:09:46Z",
    "link": "https://www.google.com/travel/flights?q=Flights+from+VIE+to+HND+on+2027-05-12+through+2027-05-24&curr=EUR&hl=en",
    "hit": false
   },
@@ -48,10 +143,58 @@
    "airline": "Condor",
    "stops": 1,
    "flight_minutes": 1975,
+   "aircraft_summary": "Airbus A320 · Airbus A330-900neo",
+   "detail": {
+    "segments": [
+     {
+      "airline": "Condor",
+      "flight_number": "DE 4363",
+      "airplane": "Airbus A320",
+      "from": "VIE",
+      "from_name": "Vienna International Airport",
+      "to": "FRA",
+      "to_name": "Frankfurt Airport",
+      "departure": "2027-02-10 11:10",
+      "arrival": "2027-02-10 12:30",
+      "duration": 80,
+      "travel_class": "Business Class"
+     },
+     {
+      "airline": "Condor",
+      "flight_number": "DE 2016",
+      "airplane": "Airbus A330-900neo",
+      "from": "FRA",
+      "from_name": "Frankfurt Airport",
+      "to": "JFK",
+      "to_name": "John F. Kennedy International Airport",
+      "departure": "2027-02-11 11:15",
+      "arrival": "2027-02-11 14:05",
+      "duration": 530,
+      "travel_class": "Business Class"
+     }
+    ],
+    "layovers": [
+     {
+      "id": "FRA",
+      "name": "Frankfurt Airport",
+      "duration": 1365,
+      "overnight": false
+     }
+    ],
+    "total_duration": 1975,
+    "price": 2303,
+    "carbon_kg": 1970,
+    "aircraft": [
+     "Airbus A320",
+     "Airbus A330-900neo"
+    ],
+    "aircraft_summary": "Airbus A320 · Airbus A330-900neo",
+    "fetched_at": "2026-12-27T21:09:46Z"
+   },
    "typical_low": null,
    "typical_high": null,
    "level": "",
-   "checked_at": "2026-12-27T20:47:43Z",
+   "checked_at": "2026-12-27T21:09:46Z",
    "link": "https://www.google.com/travel/flights?q=Flights+from+VIE+to+JFK+on+2027-02-10+through+2027-02-18&curr=EUR&hl=en",
    "hit": false
   },
@@ -65,18 +208,131 @@
    "airline": "Shanghai Airlines",
    "stops": 1,
    "flight_minutes": 1765,
+   "aircraft_summary": "Boeing 787 · Airbus A330",
+   "detail": {
+    "segments": [
+     {
+      "airline": "Shanghai Airlines",
+      "flight_number": "FM 870",
+      "airplane": "Boeing 787",
+      "from": "BUD",
+      "from_name": "Budapest Ferenc Liszt International Airport",
+      "to": "PVG",
+      "to_name": "Shanghai Pudong International Airport",
+      "departure": "2027-03-11 11:30",
+      "arrival": "2027-03-12 05:25",
+      "duration": 655,
+      "travel_class": "Business Class"
+     },
+     {
+      "airline": "China Eastern",
+      "flight_number": "MU 5029",
+      "airplane": "Airbus A330",
+      "from": "PVG",
+      "from_name": "Shanghai Pudong International Airport",
+      "to": "DPS",
+      "to_name": "I Gusti Ngurah Rai International Airport",
+      "departure": "2027-03-12 17:30",
+      "arrival": "2027-03-12 23:55",
+      "duration": 385,
+      "travel_class": "Business Class"
+     }
+    ],
+    "layovers": [
+     {
+      "id": "PVG",
+      "name": "Shanghai Pudong International Airport",
+      "duration": 725,
+      "overnight": false
+     }
+    ],
+    "total_duration": 1765,
+    "price": 3562,
+    "carbon_kg": 3705,
+    "aircraft": [
+     "Boeing 787",
+     "Airbus A330"
+    ],
+    "aircraft_summary": "Boeing 787 · Airbus A330",
+    "fetched_at": "2026-12-27T21:09:46Z"
+   },
    "typical_low": null,
    "typical_high": null,
    "level": "",
-   "checked_at": "2026-12-27T20:47:57Z",
+   "checked_at": "2026-12-27T21:09:46Z",
    "link": "https://www.google.com/travel/flights?q=Flights+from+BUD+to+DPS+on+2027-03-11+through+2027-03-24&curr=EUR&hl=en",
+   "hit": false
+  },
+  "vie-sin": {
+   "origin": "VIE",
+   "destination": "SIN",
+   "price": 2718,
+   "out_date": "2027-04-14",
+   "ret_date": "2027-04-24",
+   "nights": 10,
+   "airline": "Finnair",
+   "stops": 1,
+   "flight_minutes": 1045,
+   "aircraft_summary": "Embraer 190 · Airbus A350",
+   "detail": {
+    "segments": [
+     {
+      "airline": "Finnair",
+      "flight_number": "AY 1476",
+      "airplane": "Embraer 190",
+      "from": "VIE",
+      "from_name": "Vienna International Airport",
+      "to": "HEL",
+      "to_name": "Helsinki Airport",
+      "departure": "2027-04-14 19:05",
+      "arrival": "2027-04-14 22:30",
+      "duration": 145,
+      "travel_class": "Business Class"
+     },
+     {
+      "airline": "Finnair",
+      "flight_number": "AY 131",
+      "airplane": "Airbus A350",
+      "from": "HEL",
+      "from_name": "Helsinki Airport",
+      "to": "SIN",
+      "to_name": "Singapore Changi Airport",
+      "departure": "2027-04-15 00:30",
+      "arrival": "2027-04-15 18:30",
+      "duration": 780,
+      "travel_class": "Business Class"
+     }
+    ],
+    "layovers": [
+     {
+      "id": "HEL",
+      "name": "Helsinki Airport",
+      "duration": 120,
+      "overnight": false
+     }
+    ],
+    "total_duration": 1045,
+    "price": 2718,
+    "carbon_kg": 3933,
+    "aircraft": [
+     "Embraer 190",
+     "Airbus A350"
+    ],
+    "aircraft_summary": "Embraer 190 · Airbus A350",
+    "fetched_at": "2026-12-27T21:09:57Z"
+   },
+   "typical_low": 2350,
+   "typical_high": 5000,
+   "level": "typical",
+   "checked_at": "2026-12-27T21:09:57Z",
+   "link": "https://www.google.com/travel/flights?q=Flights+from+VIE+to+SIN+on+2027-04-14+through+2027-04-24&curr=EUR&hl=en",
    "hit": false
   }
  },
- "last_run_at": "2026-12-27T21:08:22Z",
+ "last_run_at": "2026-12-27T21:09:57Z",
  "last_modes": {
-  "deals": true,
-  "watch": false
+  "deals": false,
+  "watch": true
  },
  "last_debug": {
   "deals_raw": 90,

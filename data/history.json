@@ -274,5 +274,17 @@
     1757
    ]
   ]
+ },
+ "VIE>SIN|business": {
+  "origin": "VIE",
+  "destination": "SIN",
+  "cabin": "business",
+  "label": "Singapur",
+  "points": [
+   [
+    "2026-12-27",
+    2718
+   ]
+  ]
  }
 }
