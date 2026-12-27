@@ -697,6 +697,24 @@ class MixedAirlineWatchTests(unittest.TestCase):
         self.assertTrue(rows[0]["mixed_airlines"])
         self.assertEqual(rows[0]["airlines"], ["Austrian", "EgyptAir"])
 
+    def test_watch_collects_airline_options(self):
+        from unittest import mock
+        cfg = test_cfg()
+        cfg["deals"]["prefer_airlines"] = ["Turkish Airlines"]
+        cfg["watchlist"] = [{"id": "any-bkk", "label": "Bangkok", "origin": "ANY", "destination": "BKK",
+                             "cabin": "business", "max_price": 2000, "trip_nights": [10, 14],
+                             "months_ahead": [2], "weekday": 2}]
+        state, history = {}, {}
+        with mock.patch.object(scraper, "serpapi_search", return_value=WATCH_RESPONSE):
+            scraper.fetch_watchlist(cfg, state, history, date(2026, 12, 27))
+        rows = scraper.watch_rows(cfg, state)
+        opts = {o["airline"]: o for o in rows[0]["airline_options"]}
+        self.assertEqual(opts["Turkish Airlines"]["price"], 1290)
+        self.assertTrue(opts["Turkish Airlines"]["preferred"])
+        self.assertEqual(opts["Other Air"]["price"], 1500)
+        self.assertEqual(opts["Other Air"]["stops"], 0)
+        self.assertFalse(opts["Other Air"]["preferred"])
+
     def test_join_airlines(self):
         self.assertEqual(scraper.join_airlines([]), "")
         self.assertEqual(scraper.join_airlines(["Lufthansa"]), "Lufthansa")

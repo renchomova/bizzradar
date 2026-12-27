@@ -427,6 +427,15 @@
     var aircraft = planeBits.length
       ? '<span class="watch-aircraft">' + PLANE_SVG + planeBits.join(' · ') + '</span>'
       : '';
+    var altList = Array.isArray(w.airline_options) ? w.airline_options.filter(function (a) {
+      return a && a.airline && a.airline !== w.airline;
+    }).slice(0, 4) : [];
+    var altsHtml = altList.length
+      ? '<div class="watch-alts">aj: ' + altList.map(function (a) {
+          return '<span class="alt-air' + (a.preferred ? ' pref' : '') + '">' + (a.preferred ? '★ ' : '') +
+            esc(a.airline) + ' <b>' + fmtPrice(a.price) + '</b></span>';
+        }).join(' · ') + '</div>'
+      : '';
     var wv = verdictOf(w);
     var datesList = Array.isArray(w.dates) ? w.dates : [];
     var cheapest = datesList.length
@@ -441,7 +450,7 @@
             (w.any_origin ? ' <span class="watch-any" title="Odlet z ktoréhokoľvek letiska">odkiaľkoľvek</span>' : '') +
             (wv ? ' <span class="vbadge v-' + esc(wv.code) + '">' + esc(wv.label) + '</span>' : '') + '</div>' +
           '<div class="watch-label">' + esc(w.label || '') + ' · ' + esc(dates) + '</div>' +
-          aircraft + cheapest +
+          aircraft + altsHtml + cheapest +
         '</div>' +
         '<div class="watch-price-block">' + priceHtml +
           '<div class="watch-target">cieľ <b>≤ ' + fmtPrice(w.max_price) + '</b>' + (w.hit ? ' · <span style="color:var(--good);font-weight:700;">pod prahom</span>' : '') + '</div>' +
@@ -610,11 +619,24 @@
       }).join('');
       datesHtml = '<div class="dates-block"><div class="dates-title">Cenová mriežka – najlacnejšie dátumy z našich kontrol</div>' + drows + '</div>';
     }
+    var altsBlock = '';
+    if (isWatch && Array.isArray(item.airline_options) && item.airline_options.length) {
+      var altRows = item.airline_options.filter(function (a) { return a.airline && a.airline !== item.airline; });
+      if (altRows.length) {
+        altsBlock = '<div class="dates-block alts-block"><div class="dates-title">Ďalšie aerolinky z tejto kontroly (rovnaké dátumy)</div>' +
+          altRows.map(function (a) {
+            return '<div class="drow"><span>' + (a.preferred ? '<span class="pref-star">★</span> ' : '') +
+              esc(a.airline) + (a.stops === 0 ? ' · priamy let' : (a.stops ? ' · ' + esc(stopsLabel(a.stops)) : '')) +
+              '</span><b>' + fmtPrice(a.price) + '</b></div>';
+          }).join('') + '</div>';
+      }
+    }
 
     return header + priceBlock + verdictBlock +
       '<div class="modal-meta">' + meta.join('') + '</div>' +
       cabinNote + cabinWarn +
       body +
+      altsBlock +
       datesHtml +
       '<div class="modal-actions">' +
         '<a class="deal-btn" href="' + esc(item.link || '#') + '" target="_blank" rel="noopener">Otvoriť na Google Flights ↗</a>' +

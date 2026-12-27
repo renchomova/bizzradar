@@ -834,7 +834,31 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
         destination = str(route["destination"]).upper()
         cabin = route.get("cabin", "business")
         best = None  # (price, option, dep, ret, insights)
+        alt_offers = {}  # label aeroliniek -> najlacnejšia ponuka z tejto kontroly
+        prefer = {str(a).strip().lower() for a in cfg.get("deals", {}).get("prefer_airlines", [])}
         checked_any = False
+
+        def collect_alt_offers(data, dep, ret):
+            for opt in list(data.get("best_flights") or []) + list(data.get("other_flights") or []):
+                p = _int(opt.get("price"))
+                fl = opt.get("flights") or []
+                if not p or not fl:
+                    continue
+                names = airlines_of(fl)
+                label = join_airlines(names)
+                if not label:
+                    continue
+                cur = alt_offers.get(label)
+                if cur is None or p < cur["price"]:
+                    alt_offers[label] = {
+                        "airline": label,
+                        "price": p,
+                        "stops": max(0, len(fl) - 1),
+                        "preferred": any(n.strip().lower() in prefer for n in names),
+                        "out_date": dep,
+                        "ret_date": ret,
+                    }
+
         for dep, ret in sample_dates(route, today):
             params = {
                 "engine": "google_flights",
@@ -861,6 +885,7 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
             # cenová mriežka: každý skontrolovaný dátum si pamätáme (cheapest dates)
             dates_map = watch_dates.setdefault(route.get("id"), {})
             dates_map[dep] = {"out_date": dep, "ret_date": ret, "price": price, "at": iso_now()}
+            collect_alt_offers(data, dep, ret)
             if best is None or price < best[0]:
                 best = (price, option, dep, ret, data.get("price_insights") or {})
 
@@ -890,6 +915,7 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
             high = _int(typical[1]) if len(typical) > 1 else None
             avg = int(round((low + high) / 2)) if low and high else None
             hist = history_median(history, route_key(origin, destination, cabin))
+            alt_list = sorted(alt_offers.values(), key=lambda x: (x["price"], not x["preferred"]))[:8]
             row = {
                 "id": route.get("id"),
                 "label": route.get("label", destination),
@@ -907,6 +933,7 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
                 "airlines": airline_names,
                 "airline_main": airline_main,
                 "mixed_airlines": len(airline_names) > 1,
+                "airline_options": alt_list,
                 "stops": stops,
                 "flight_minutes": minutes,
                 "aircraft_summary": detail.get("aircraft_summary", ""),
@@ -921,6 +948,9 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
                 "verdict": verdict_for({"price": price, "avg_price": avg}, hist, low),
             }
             watch_state[route.get("id")] = {k: v for k, v in row.items() if k not in ("id", "label", "cabin", "max_price")}
+            print(f"watch {origin}→{destination}: {airline} {price} € · ďalšie: "
+                  + (", ".join(f"{a['airline']} {a['price']} €" for a in alt_list if a["airline"] != airline)[:220]
+                     or "–"))
             record_history(history, origin, destination, cabin, price, route.get("label", destination), today)
             if price <= threshold:
                 discount = int(round((1 - price / avg) * 100)) if avg and avg > 0 else 0
@@ -1045,6 +1075,7 @@ def watch_rows(cfg: dict, state: dict) -> list:
             "airlines": saved.get("airlines") or [],
             "airline_main": saved.get("airline_main") or saved.get("airline") or "",
             "mixed_airlines": bool(saved.get("mixed_airlines")) or len(saved.get("airlines") or []) > 1,
+            "airline_options": saved.get("airline_options") or [],
             "stops": saved.get("stops"),
             "aircraft_summary": saved.get("aircraft_summary") or "",
             "detail": saved.get("detail") or {},
