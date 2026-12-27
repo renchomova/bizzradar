@@ -1,3 +1,81 @@
 {
- "usage": {}
+ "usage": {
+  "month": "2026-12",
+  "requests": 9
+ },
+ "watch": {
+  "vie-bkk": {
+   "origin": "VIE",
+   "destination": "BKK",
+   "price": 2338,
+   "out_date": "2027-02-10",
+   "ret_date": "2027-02-22",
+   "nights": 12,
+   "airline": "Etihad",
+   "stops": 1,
+   "flight_minutes": 1865,
+   "typical_low": 2100,
+   "typical_high": 2850,
+   "level": "typical",
+   "checked_at": "2026-12-27T20:46:37Z",
+   "link": "https://www.google.com/travel/flights?q=Flights+from+VIE+to+BKK+on+2027-02-10+through+2027-02-22&curr=EUR&hl=en",
+   "hit": false
+  },
+  "vie-hnd": {
+   "origin": "VIE",
+   "destination": "HND",
+   "price": 2986,
+   "out_date": "2027-05-12",
+   "ret_date": "2027-05-24",
+   "nights": 12,
+   "airline": "Air China",
+   "stops": 1,
+   "flight_minutes": 1425,
+   "typical_low": null,
+   "typical_high": null,
+   "level": "",
+   "checked_at": "2026-12-27T20:47:03Z",
+   "link": "https://www.google.com/travel/flights?q=Flights+from+VIE+to+HND+on+2027-05-12+through+2027-05-24&curr=EUR&hl=en",
+   "hit": false
+  },
+  "vie-jfk": {
+   "origin": "VIE",
+   "destination": "JFK",
+   "price": 2303,
+   "out_date": "2027-02-10",
+   "ret_date": "2027-02-18",
+   "nights": 8,
+   "airline": "Condor",
+   "stops": 1,
+   "flight_minutes": 1975,
+   "typical_low": null,
+   "typical_high": null,
+   "level": "",
+   "checked_at": "2026-12-27T20:47:43Z",
+   "link": "https://www.google.com/travel/flights?q=Flights+from+VIE+to+JFK+on+2027-02-10+through+2027-02-18&curr=EUR&hl=en",
+   "hit": false
+  },
+  "bud-dps": {
+   "origin": "BUD",
+   "destination": "DPS",
+   "price": 3562,
+   "out_date": "2027-03-11",
+   "ret_date": "2027-03-24",
+   "nights": 13,
+   "airline": "Shanghai Airlines",
+   "stops": 1,
+   "flight_minutes": 1765,
+   "typical_low": null,
+   "typical_high": null,
+   "level": "",
+   "checked_at": "2026-12-27T20:47:57Z",
+   "link": "https://www.google.com/travel/flights?q=Flights+from+BUD+to+DPS+on+2027-03-11+through+2027-03-24&curr=EUR&hl=en",
+   "hit": false
+  }
+ },
+ "last_run_at": "2026-12-27T20:47:57Z",
+ "last_modes": {
+  "deals": true,
+  "watch": true
+ }
 }
