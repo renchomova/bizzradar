@@ -61,7 +61,7 @@ GitHub Actions (issue opened/edited, title začína "[watchlist" – pridať ale
 
 **Pridať:** na stránke v sekcii *Watchlist trás* → **+ Pridať mesto** → odlet nechaj na **„kdekoľvek“** (sleduje destináciu zo VIE/BUD/PRG/KSC naraz), napíš mesto („Bali“, „Tokio“, „Maledivy“…) alebo IATA kód, cenu a noci → **Pridať na watchlist ↗** → v novom GitHub issue klikni *Submit new issue*. Bot trasu do minúty zapíše a issue zatvorí.
 
-**Odstrániť:** v riadku destinácie klikni **✕ odstrániť** → otvorí sa GitHub issue `[watchlist-remove] …` → *Submit new issue*. Bot trasu zmaže, okomentuje a zatvorí issue. (Funguje aj keď je destinácia vedená ako ANY.)
+**Odstrániť:** v riadku destinácie klikni červené tlačidlo **✕ Odstrániť** (alebo v okne *Detail letu* → **✕ Odstrániť z watchlistu**) → otvorí sa GitHub issue `[watchlist-remove] …` → *Submit new issue*. Bot destináciu zmaže, okomentuje a zatvorí issue. (Funguje aj keď je destinácia vedená ako ANY.)
 
 Cena sa ukáže po najbližšom watch behu (pondelok ráno). Ručne sa dá watchlist upraviť v `config/watchlist.json`. Issue spracuje workflow len od vlastníka repa.
 

@@ -359,7 +359,7 @@
         '<div class="watch-action">' +
           '<button type="button" class="watch-link watch-detail" data-watch-detail="' + esc(w.id) + '">Detail letu</button>' +
           '<a class="watch-link" href="' + esc(w.link || '#') + '" target="_blank" rel="noopener">Google Flights ↗</a>' +
-          '<button type="button" class="watch-remove" data-remove="' + esc(w.id) + '" title="Odstrániť trasu z watchlistu">✕ odstrániť</button>' +
+          '<button type="button" class="watch-remove" data-remove="' + esc(w.id) + '" title="Odstrániť destináciu z watchlistu" aria-label="Odstrániť destináciu z watchlistu">✕ Odstrániť</button>' +
           (checked ? '<span class="watch-checked">' + esc(checked) + '</span>' : '') +
         '</div>' +
       '</div>';
@@ -527,6 +527,9 @@
       datesHtml +
       '<div class="modal-actions">' +
         '<a class="deal-btn" href="' + esc(item.link || '#') + '" target="_blank" rel="noopener">Otvoriť na Google Flights ↗</a>' +
+        (isWatch
+          ? '<button type="button" class="btn-danger" data-remove="' + esc(item.id) + '">✕ Odstrániť z watchlistu</button>'
+          : '') +
       '</div>' +
       '<div class="modal-hint">Cena je orientačná z Google Flights v čase behu – nie je to rezervácia.</div>';
   }
@@ -820,6 +823,13 @@
 
     var modal = $('modal');
     modal.addEventListener('click', function (e) {
+      var rm = e.target.closest ? e.target.closest('[data-remove]') : null;
+      if (rm) {
+        var rw = findWatch(rm.getAttribute('data-remove'));
+        if (rw) openRemoveIssue(rw);
+        closeModal();
+        return;
+      }
       if (e.target.hasAttribute && e.target.hasAttribute('data-close')) closeModal();
     });
     document.addEventListener('keydown', function (e) {
