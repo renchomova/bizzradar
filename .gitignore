@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+.browser-profile/
+scripts/shot-*.png
+scripts/probe.png
+scripts/_icon.html
+data/*.log

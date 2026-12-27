@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Letenky – business deal radar</title>
+  <meta name="description" content="Sledované business letenky z Viedne, Budapešti, Prahy a Košíc. Dobré ceny, ktoré stoja za to.">
+  <meta name="theme-color" content="#070d1a">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="./index.html" aria-label="Letenky – domov">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-name">Letenky</span>
+          <span class="brand-sub">business deal radar</span>
+        </span>
+      </a>
+      <div class="header-meta">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="updated-text" id="updated">načítavam…</span>
+        <a href="https://www.google.com/travel/flights?hl=en&curr=EUR" target="_blank" rel="noopener">Google Flights ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="demo-banner" id="demo-banner">Ukážkové dáta — web sa naplní live ponukami po prvom behu scrapera s API kľúčom.</div>
+
+    <section class="hero">
+      <p class="eyebrow">Business trieda · VIE · BUD · PRG · KSC</p>
+      <h1>Letenky, ktoré <span>stojia za to.</span></h1>
+      <p>Deals radar sleduje Google Flights z Viedne, Budapešti, Prahy a Košíc a watchlist trás stráži ceny, ktoré si nechceš nechať ujsť. Keď sa objaví niečo nad prahom, príde ti email.</p>
+
+      <div class="stats" id="stats" aria-live="polite">
+        <div class="stat accent"><div class="stat-label">Aktívne ponuky</div><div class="stat-value" id="stat-deals">–</div></div>
+        <div class="stat lime"><div class="stat-label">Najlepšia zľava</div><div class="stat-value" id="stat-discount">–</div></div>
+        <div class="stat"><div class="stat-label">Najnižšia cena</div><div class="stat-value" id="stat-cheapest">–</div></div>
+        <div class="stat"><div class="stat-label">Watchlist hity</div><div class="stat-value" id="stat-watch">–</div></div>
+      </div>
+    </section>
+
+    <section class="section" id="deals-section">
+      <div class="section-head">
+        <div>
+          <h2>Najlepšie ponuky</h2>
+          <p>Zoradené podľa skóre: zľava vs. bežná cena, kvalita letu a vývoj ceny.</p>
+        </div>
+        <span class="count-pill" id="deals-count">–</span>
+      </div>
+
+      <div class="controls">
+        <div class="chips" id="origin-chips" role="group" aria-label="Filtrovať podľa letiska"></div>
+
+        <label class="control">Hľadať
+          <input type="search" id="search" placeholder="mesto, krajina…" autocomplete="off">
+        </label>
+
+        <label class="control">Prestupy
+          <select id="stops">
+            <option value="any">akékoľvek</option>
+            <option value="0">len priame</option>
+            <option value="1">max 1</option>
+          </select>
+        </label>
+
+        <label class="control">Max cena
+          <input type="range" id="price-range" min="0" max="4000" step="50">
+          <span class="range-value" id="price-value">–</span>
+        </label>
+
+        <label class="control push">Zoradiť
+          <select id="sort">
+            <option value="score">podľa skóre</option>
+            <option value="price">od najlacnejšej</option>
+            <option value="discount">podľa zľavy</option>
+            <option value="date">podľa dátumu odletu</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="deals-grid" id="deals-grid"></div>
+      <div class="empty" id="empty-deals" hidden>Žiadne ponuky pre zvolené filtre. Skús uvolniť cenu alebo prestupy.</div>
+    </section>
+
+    <section class="section" id="watchlist-section">
+      <div class="section-head">
+        <div>
+          <h2>Watchlist trás</h2>
+          <p>Ceny, ktoré aktívne strážime. Zelená = aktuálna cena je pod tvojím prahom.</p>
+        </div>
+        <span class="count-pill" id="watch-count">–</span>
+      </div>
+      <div class="watch-list" id="watch-list"></div>
+    </section>
+
+    <section class="section" id="how-section">
+      <div class="section-head">
+        <div>
+          <h2>Ako to funguje</h2>
+          <p>Žiadne čierne skrinky – presne vieš, odkiaľ ceny sú a kedy sa aktualizujú.</p>
+        </div>
+      </div>
+      <div class="how">
+        <div class="how-card">
+          <h3>Deals radar</h3>
+          <p>Raz denne stiahne Google Flights Deals pre letiská <code>VIE, BUD, PRG, KSC</code>. Filtruje business lety 5–16 nocí, max 1 prestup, zľava aspoň 25 % a cena do 4 000 €.</p>
+        </div>
+        <div class="how-card">
+          <h3>Skóre 0–100</h3>
+          <p><b>55 %</b> zľava voči bežnej cene, <b>20 %</b> kvalita letu (priamy let, trvanie), <b>25 %</b> cena voči vlastnej histórii trasy. Nad 55 bodov ide ponuka do prehľadu.</p>
+        </div>
+        <div class="how-card">
+          <h3>Email bez spamu</h3>
+          <p>Keď sa nájde nová ponuka nad prahom, príde jeden digest. Rovnaká ponuka sa neposiela dvakrát a trasa má 7-dňový cooldown, pokiaľ cena neklesne aspoň o 15 %.</p>
+        </div>
+      </div>
+      <p class="note">Ceny sú orientačné snapshoty z Google Flights v čase behu, nie rezervácia. Pred kúpou skontroluj podmienky business triedy (batožina, zmeny, prestupy) priamo u leteckej spoločnosti. Watchlist prahy sú nastaviteľné v <code>config/settings.yml</code>.</p>
+    </section>
+
+    <footer class="site-footer">
+      <span>Letenky · osobný radar na business deals</span>
+      <span>Dáta: Google Flights cez SerpApi · <a href="https://github.com/renchomova/letenky" target="_blank" rel="noopener">GitHub</a></span>
+    </footer>
+  </main>
+
+  <script src="./data.js"></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>

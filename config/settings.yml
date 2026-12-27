@@ -1,0 +1,65 @@
+# Letenky – nastavenia radaru
+
+currency: EUR
+gl: sk
+hl: en
+
+budget:
+  # SerpApi Free = 250 vyhľadávaní / mesiac. Držíme rezervu na ručné behy a retry.
+  monthly_requests: 230
+
+deals:
+  enabled: true
+  cabins: [business]          # neskôr pridaj "economy"
+  origins: [VIE, BUD, PRG, KSC]
+  window_days: 180            # okno odletu od dnes
+  trip_length: "5,16"         # min,max nocí
+  max_stops: 1                # 0 = len priame, 1 = max 1 prestup
+  min_flight_minutes: 300     # let pod 5 h pri business nemá zmysel
+  min_discount: 25            # % pod bežnou cenou
+  max_price: 4000            # € strop pre deal
+  min_score: 55
+  keep_per_origin: 10
+  exclude_destinations: []    # IATA kódy, ktoré nechceme (napr. [IST])
+
+# Watchlist sa kontroluje len v tieto dni (0 = pondelok, 2 = streda, 4 = piatok)
+watchlist_days: [0, 2, 4]
+
+watchlist:
+  - id: vie-bkk
+    label: Bangkok
+    origin: VIE
+    destination: BKK
+    max_price: 1450
+    trip_nights: [10, 14]
+    months_ahead: [2, 4]
+    weekday: 2                # streda
+  - id: vie-hnd
+    label: Tokio (Haneda)
+    origin: VIE
+    destination: HND
+    max_price: 1900
+    trip_nights: [10, 14]
+    months_ahead: [2, 5]
+    weekday: 2
+  - id: vie-jfk
+    label: New York (JFK)
+    origin: VIE
+    destination: JFK
+    max_price: 1250
+    trip_nights: [6, 10]
+    months_ahead: [2, 4]
+    weekday: 2
+  - id: bud-dps
+    label: Bali (Denpasar)
+    origin: BUD
+    destination: DPS
+    max_price: 1700
+    trip_nights: [10, 16]
+    months_ahead: [3, 5]
+    weekday: 3
+
+notifications:
+  email: renchomova@gmail.com
+  max_items: 8
+  site_url: https://renchomova.github.io/letenky/

@@ -1,0 +1,750 @@
+#!/usr/bin/env python3
+"""Letenky – business flight deal radar.
+
+Stiahne Google Flights Deals (SerpApi) pre sledované letiská, skontroluje
+watchlist trás, zapíše históriu cien, vygeneruje web/data.js a pošle email
+digest s novými zaujímavými ponukami.
+
+Použitie:
+    python scraper.py                 # auto: deals denne, watchlist v sledované dni
+    python scraper.py --mode deals    # len deals radar
+    python scraper.py --mode watch    # len watchlist
+    python scraper.py --mode both     # oboje bez ohľadu na deň
+    python scraper.py --no-email      # bez odoslania emailu (napr. ručný test)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from statistics import median
+from typing import Any
+from urllib.parse import quote_plus
+
+import requests
+import yaml
+
+ROOT = Path(__file__).resolve().parent
+DATA_DIR = ROOT / "data"
+WEB_DIR = ROOT / "web"
+CONFIG_PATH = ROOT / "config" / "settings.yml"
+SERPAPI_URL = "https://serpapi.com/search.json"
+
+CABIN_TO_CLASS = {"economy": 1, "premium_economy": 2, "business": 3, "first": 4}
+CABIN_LABEL = {
+    "economy": "Economy",
+    "premium_economy": "Premium economy",
+    "business": "Business",
+    "first": "First",
+}
+# SerpApi stops: 1 = nonstop only, 2 = <=1 stop, 3 = <=2 stops
+STOPS_PARAM = {0: 1, 1: 2, 2: 3}
+
+
+class SerpApiError(RuntimeError):
+    pass
+
+
+class BudgetExceeded(RuntimeError):
+    pass
+
+
+# --------------------------------------------------------------------------- #
+# Pomocné funkcie
+# --------------------------------------------------------------------------- #
+def now_utc() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def iso_now() -> str:
+    return now_utc().strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def load_json(path: Path, default: Any) -> Any:
+    try:
+        with open(path, "r", encoding="utf-8") as fh:
+            return json.load(fh)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return default
+
+
+def save_json(path: Path, obj: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(obj, fh, ensure_ascii=False, indent=1)
+        fh.write("\n")
+
+
+def load_config(path: Path = CONFIG_PATH) -> dict:
+    with open(path, "r", encoding="utf-8") as fh:
+        return yaml.safe_load(fh)
+
+
+def _int(value: Any) -> int | None:
+    try:
+        return int(round(float(value)))
+    except (TypeError, ValueError):
+        return None
+
+
+def _parse_day(value: Any) -> date | None:
+    if not value:
+        return None
+    try:
+        return date.fromisoformat(str(value)[:10])
+    except ValueError:
+        return None
+
+
+def nights_between(out_date: Any, ret_date: Any) -> int | None:
+    a, b = _parse_day(out_date), _parse_day(ret_date)
+    if not a or not b:
+        return None
+    return (b - a).days
+
+
+def route_key(origin: str, destination: str, cabin: str) -> str:
+    return f"{origin}>{destination}|{cabin}"
+
+
+def add_months(d: date, months: int) -> date:
+    y = d.year + (d.month - 1 + months) // 12
+    m = (d.month - 1 + months) % 12 + 1
+    return date(y, m, 1)
+
+
+def nth_weekday(year: int, month: int, weekday: int, n: int = 2) -> date:
+    """n-tý výskyt weekdayu (0=Po) v danom mesiaci, napr. 2. streda."""
+    first = date(year, month, 1)
+    offset = (weekday - first.weekday()) % 7
+    return first + timedelta(days=offset + 7 * (n - 1))
+
+
+def google_flights_link(origin: str, destination: str, out_date: str, ret_date: str) -> str:
+    q = f"Flights from {origin} to {destination} on {out_date}"
+    if ret_date:
+        q += f" through {ret_date}"
+    return "https://www.google.com/travel/flights?q=" + quote_plus(q) + "&curr=EUR&hl=en"
+
+
+# --------------------------------------------------------------------------- #
+# SerpApi
+# --------------------------------------------------------------------------- #
+def _usage(state: dict, today: date) -> dict:
+    usage = state.setdefault("usage", {})
+    month = today.strftime("%Y-%m")
+    if usage.get("month") != month:
+        usage.clear()
+        usage["month"] = month
+        usage["requests"] = 0
+    return usage
+
+
+def serpapi_search(params: dict, state: dict, cfg: dict, today: date | None = None) -> dict:
+    today = today or date.today()
+    api_key = os.environ.get("SERPAPI_API_KEY", "").strip()
+    if not api_key:
+        raise SerpApiError("SERPAPI_API_KEY nie je nastavený")
+    usage = _usage(state, today)
+    limit = int(cfg.get("budget", {}).get("monthly_requests", 230))
+    if int(usage.get("requests", 0)) >= limit:
+        raise BudgetExceeded(f"mesačný rozpočet {limit} vyhľadávaní vyčerpaný")
+    query = dict(params)
+    query["api_key"] = api_key
+    resp = requests.get(SERPAPI_URL, params=query, timeout=45)
+    try:
+        data = resp.json()
+    except ValueError:
+        raise SerpApiError(f"HTTP {resp.status_code}: nečitateľná odpoveď")
+    if resp.status_code != 200 or data.get("error"):
+        raise SerpApiError(f"HTTP {resp.status_code}: {data.get('error', str(data)[:200])}")
+    usage["requests"] = int(usage.get("requests", 0)) + 1
+    return data
+
+
+# --------------------------------------------------------------------------- #
+# Skóre a normalizácia
+# --------------------------------------------------------------------------- #
+def score_deal(deal: dict, hist_median: float | None = None) -> int:
+    """Skóre 0–100: zľava 55 %, kvalita letu 20 %, cena vs. vlastná história 25 %."""
+    discount = max(0.0, min(float(deal.get("discount") or 0), 70.0))
+    disc_score = discount / 70.0 * 100.0
+
+    stops = int(deal.get("stops") or 0)
+    stops_part = 70.0 if stops == 0 else (45.0 if stops == 1 else 20.0)
+    minutes = int(deal.get("flight_minutes") or 0)
+    if 0 < minutes <= 600:
+        dur_part = 30.0
+    elif minutes <= 840:
+        dur_part = 20.0
+    elif minutes:
+        dur_part = 10.0
+    else:
+        dur_part = 15.0
+    quality = stops_part + dur_part
+
+    price = float(deal.get("price") or 0)
+    if hist_median and hist_median > 0 and price > 0:
+        hist_score = max(0.0, min(100.0, 50.0 + (hist_median - price) / hist_median * 250.0))
+    else:
+        hist_score = 50.0
+
+    return int(round(0.55 * disc_score + 0.20 * quality + 0.25 * hist_score))
+
+
+def normalize_deal(raw: dict, cabin: str, found_at: str) -> dict | None:
+    """Prevedie jednu položku z google_flights_deals na interný tvar."""
+    origin = str(raw.get("departure_airport_code") or "").upper()
+    destination = str(raw.get("arrival_airport_code") or "").upper()
+    price = _int(raw.get("price"))
+    if not origin or not destination or not price:
+        return None
+
+    out_date = str(raw.get("outbound_date") or raw.get("start_date") or "")[:10]
+    ret_date = str(raw.get("return_date") or raw.get("end_date") or "")[:10]
+    avg_price = _int(raw.get("average_price"))
+    discount = _int(raw.get("discount_percentage"))
+    if discount is None and avg_price and avg_price > 0:
+        discount = int(round((1 - price / avg_price) * 100))
+    if out_date and ret_date:
+        nights = nights_between(out_date, ret_date)
+    else:
+        nights = _int(raw.get("nights"))
+
+    return {
+        "id": f"deal:{origin}:{destination}:{out_date}:{ret_date}:{cabin}",
+        "kind": "deal",
+        "cabin": cabin,
+        "origin": origin,
+        "destination": destination,
+        "city": raw.get("name") or destination,
+        "country": raw.get("country") or "",
+        "price": price,
+        "avg_price": avg_price,
+        "discount": max(0, min(int(discount or 0), 100)),
+        "airline": raw.get("airline") or "",
+        "stops": int(raw.get("stops") or 0),
+        "flight_minutes": _int(raw.get("flight_duration")) or 0,
+        "out_date": out_date,
+        "ret_date": ret_date,
+        "nights": nights,
+        "link": raw.get("flight_link")
+        or google_flights_link(origin, destination, out_date, ret_date),
+        "image": raw.get("thumbnail") or "",
+        "description": raw.get("description") or "",
+        "found_at": found_at,
+    }
+
+
+def history_median(history: dict, key: str, lookback: int = 45) -> float | None:
+    entry = history.get(key) or {}
+    points = entry.get("points") or []
+    prices = [float(p[1]) for p in points[-lookback:] if len(p) > 1]
+    if len(prices) < 3:
+        return None
+    return float(median(prices))
+
+
+def record_history(history: dict, origin: str, destination: str, cabin: str,
+                   price: int, label: str = "", today: date | None = None) -> None:
+    today = today or date.today()
+    key = route_key(origin, destination, cabin)
+    entry = history.setdefault(key, {
+        "origin": origin,
+        "destination": destination,
+        "cabin": cabin,
+        "label": label or destination,
+        "points": [],
+    })
+    if label:
+        entry["label"] = label
+    day = today.isoformat()
+    points = entry.setdefault("points", [])
+    if points and points[-1][0] == day:
+        points[-1][1] = min(int(points[-1][1]), int(price))
+    else:
+        points.append([day, int(price)])
+    entry["points"] = points[-180:]
+
+
+def filter_deals(raw_deals: list, cfg: dict, history: dict, discovered: dict,
+                 found_at: str) -> list:
+    """Prefiltruje a ohodnotí deals; vráti najlepšie ponuky (max keep_per_origin na letisko)."""
+    dcfg = cfg.get("deals", {})
+    origins = {str(o).upper() for o in dcfg.get("origins", [])}
+    excluded = {str(o).upper() for o in dcfg.get("exclude_destinations", [])}
+    trip_min, trip_max = 0, 999
+    if dcfg.get("trip_length"):
+        parts = [int(x) for x in str(dcfg["trip_length"]).split(",")]
+        trip_min, trip_max = parts[0], parts[-1]
+    min_discount = float(dcfg.get("min_discount", 0))
+    max_price = int(dcfg.get("max_price", 10 ** 9))
+    max_stops = int(dcfg.get("max_stops", 9))
+    min_minutes = int(dcfg.get("min_flight_minutes", 0))
+    min_score = int(dcfg.get("min_score", 0))
+
+    best: dict = {}
+    for cabin in dcfg.get("cabins", ["business"]):
+        for raw in raw_deals:
+            deal = normalize_deal(raw, cabin, found_at)
+            if not deal:
+                continue
+            if deal["origin"] not in origins or deal["destination"] in excluded:
+                continue
+            if deal["destination"] == deal["origin"]:
+                continue
+            if deal["stops"] > max_stops:
+                continue
+            if deal["flight_minutes"] and deal["flight_minutes"] < min_minutes:
+                continue
+            if deal["price"] > max_price or deal["discount"] < min_discount:
+                continue
+            if deal["nights"] is not None and not (trip_min <= deal["nights"] <= trip_max):
+                continue
+            key = route_key(deal["origin"], deal["destination"], cabin)
+            deal["score"] = score_deal(deal, history_median(history, key))
+            if deal["score"] < min_score:
+                continue
+            pair = (deal["origin"], deal["destination"])
+            prev = best.get(pair)
+            if prev is None or (deal["score"], -deal["price"]) > (prev["score"], -prev["price"]):
+                best[pair] = deal
+
+    ordered = sorted(best.values(), key=lambda d: (-d["score"], d["price"]))
+    keep_per_origin = int(dcfg.get("keep_per_origin", 10))
+    per_origin: dict = {}
+    result = []
+    for deal in ordered:
+        bucket = per_origin.setdefault(deal["origin"], 0)
+        if bucket >= keep_per_origin:
+            continue
+        per_origin[deal["origin"]] = bucket + 1
+        result.append(deal)
+    return result
+
+
+# --------------------------------------------------------------------------- #
+# Deals radar
+# --------------------------------------------------------------------------- #
+def fetch_deals(cfg: dict, state: dict, history: dict, today: date) -> list:
+    dcfg = cfg.get("deals", {})
+    if not dcfg.get("enabled", True):
+        return []
+    found_at = iso_now()
+    all_deals: list = []
+    for cabin in dcfg.get("cabins", ["business"]):
+        params = {
+            "engine": "google_flights_deals",
+            "departure_id": ",".join(dcfg.get("origins", [])),
+            "travel_class": CABIN_TO_CLASS.get(cabin, 3),
+            "currency": cfg.get("currency", "EUR"),
+            "hl": cfg.get("hl", "en"),
+            "gl": cfg.get("gl", "sk"),
+            "type": 1,
+            "outbound_date": f"{today.isoformat()},{(today + timedelta(days=int(dcfg.get('window_days', 180)))).isoformat()}",
+            "trip_length": str(dcfg.get("trip_length", "5,16")),
+            "stops": STOPS_PARAM.get(int(dcfg.get("max_stops", 1)), 2),
+            "max_price": int(dcfg.get("max_price", 4000)),
+        }
+        data = serpapi_search(params, state, cfg, today)
+        all_deals.extend(data.get("deals") or [])
+    return filter_deals(all_deals, cfg, history, {}, found_at)
+
+
+# --------------------------------------------------------------------------- #
+# Watchlist
+# --------------------------------------------------------------------------- #
+def sample_dates(route: dict, today: date) -> list:
+    """Vráti zoznam (odlet, návrat) pre sledovanú trasu."""
+    nights = route.get("trip_nights") or [10, 14]
+    mid = int(round((nights[0] + nights[-1]) / 2))
+    weekday = int(route.get("weekday", 2))
+    picks = []
+    for offset in route.get("months_ahead", [2, 4]):
+        target = add_months(today, int(offset))
+        dep = nth_weekday(target.year, target.month, weekday, 2)
+        if dep <= today + timedelta(days=14):
+            continue
+        picks.append((dep.isoformat(), (dep + timedelta(days=mid)).isoformat()))
+    return picks
+
+
+def _option_price(data: dict) -> tuple:
+    """Vráti (najnižšia cena, najlepšia ponuka) z odpovede google_flights."""
+    options = list(data.get("best_flights") or []) + list(data.get("other_flights") or [])
+    priced = [o for o in options if _int(o.get("price"))]
+    if not priced:
+        return None, None
+    best = min(priced, key=lambda o: _int(o.get("price")) or 10 ** 9)
+    return _int(best.get("price")), best
+
+
+def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
+                    only_route: str | None = None) -> list:
+    """Skontroluje watchlist; vráti zoznam 'watch' kandidátov (aj neúspešných kvôli UI)."""
+    watch_state = state.setdefault("watch", {})
+    hits = []
+    for route in cfg.get("watchlist", []):
+        if only_route and route.get("id") != only_route:
+            continue
+        origin = str(route["origin"]).upper()
+        destination = str(route["destination"]).upper()
+        cabin = route.get("cabin", "business")
+        best = None  # (price, option, dep, ret, insights)
+        checked_any = False
+        for dep, ret in sample_dates(route, today):
+            params = {
+                "engine": "google_flights",
+                "departure_id": origin,
+                "arrival_id": destination,
+                "outbound_date": dep,
+                "return_date": ret,
+                "type": 1,
+                "travel_class": CABIN_TO_CLASS.get(cabin, 3),
+                "currency": cfg.get("currency", "EUR"),
+                "hl": cfg.get("hl", "en"),
+                "gl": cfg.get("gl", "sk"),
+                "stops": STOPS_PARAM.get(int(cfg.get("deals", {}).get("max_stops", 1)), 2),
+            }
+            try:
+                data = serpapi_search(params, state, cfg, today)
+            except BudgetExceeded:
+                print("! watchlist: vyčerpaný mesačný rozpočet, preskakujem zvyšok", file=sys.stderr)
+                break
+            checked_any = True
+            price, option = _option_price(data)
+            if price is None:
+                continue
+            if best is None or price < best[0]:
+                best = (price, option, dep, ret, data.get("price_insights") or {})
+
+        threshold = int(route.get("max_price", 10 ** 9))
+        checked_at = iso_now()
+        if best:
+            price, option, dep, ret, insights = best
+            flights = (option or {}).get("flights") or []
+            stops = max(0, len(flights) - 1)
+            airline = (flights[0].get("airline") if flights else "") or ""
+            minutes = _int((option or {}).get("total_duration")) or 0
+            typical = insights.get("typical_price_range") or [None, None]
+            low = _int(typical[0]) if typical else None
+            high = _int(typical[1]) if len(typical) > 1 else None
+            avg = int(round((low + high) / 2)) if low and high else None
+            row = {
+                "id": route.get("id"),
+                "label": route.get("label", destination),
+                "origin": origin,
+                "destination": destination,
+                "cabin": cabin,
+                "max_price": threshold,
+                "price": price,
+                "out_date": dep,
+                "ret_date": ret,
+                "nights": nights_between(dep, ret),
+                "airline": airline,
+                "stops": stops,
+                "flight_minutes": minutes,
+                "typical_low": low,
+                "typical_high": high,
+                "level": insights.get("price_level") or "",
+                "checked_at": checked_at,
+                "link": google_flights_link(origin, destination, dep, ret),
+                "hit": price <= threshold,
+            }
+            watch_state[route.get("id")] = {k: v for k, v in row.items() if k not in ("id", "label", "cabin", "max_price")}
+            record_history(history, origin, destination, cabin, price, route.get("label", destination), today)
+            if price <= threshold:
+                discount = int(round((1 - price / avg) * 100)) if avg and avg > 0 else 0
+                hit = {
+                    "id": f"watch:{route.get('id')}:{dep}:{ret}",
+                    "kind": "watch",
+                    "cabin": cabin,
+                    "origin": origin,
+                    "destination": destination,
+                    "city": route.get("label", destination),
+                    "country": "",
+                    "price": price,
+                    "avg_price": avg,
+                    "discount": max(0, discount),
+                    "airline": airline,
+                    "stops": stops,
+                    "flight_minutes": minutes,
+                    "out_date": dep,
+                    "ret_date": ret,
+                    "nights": nights_between(dep, ret),
+                    "link": row["link"],
+                    "image": "",
+                    "description": "",
+                    "found_at": checked_at,
+                }
+                hit["score"] = score_deal(hit, history_median(history, route_key(origin, destination, cabin)))
+                hits.append(hit)
+        elif checked_any:
+            # beh prebehol, ale nič sa nenašlo – zapíšeme aspoň čas kontroly
+            prev = watch_state.get(route.get("id")) or {}
+            prev["checked_at"] = checked_at
+            watch_state[route.get("id")] = prev
+    return hits
+
+
+# --------------------------------------------------------------------------- #
+# Alerty a dedupe
+# --------------------------------------------------------------------------- #
+def alert_fingerprint(item: dict) -> str:
+    bucket = int(item["price"] // 50) * 50
+    return f"{item.get('kind','deal')}:{item['origin']}>{item['destination']}|{item.get('out_date','')}|{item.get('cabin','business')}|{bucket}"
+
+
+def should_alert(item: dict, state: dict, now: datetime | None = None) -> bool:
+    now = now or now_utc()
+    alerted = state.setdefault("alerted", {})
+    fp = alert_fingerprint(item)
+    if fp in alerted:
+        return False
+    route = f"{item['origin']}>{item['destination']}|{item.get('cabin', 'business')}"
+    for record in alerted.values():
+        if record.get("route") != route:
+            continue
+        try:
+            at = datetime.strptime(record.get("at", ""), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+        if now - at < timedelta(days=7) and item["price"] > float(record.get("price", 0)) * 0.85:
+            return False
+    return True
+
+
+def mark_alerted(items: list, state: dict, now: datetime | None = None) -> None:
+    now = now or now_utc()
+    alerted = state.setdefault("alerted", {})
+    for item in items:
+        alerted[alert_fingerprint(item)] = {
+            "at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "price": item["price"],
+            "route": f"{item['origin']}>{item['destination']}|{item.get('cabin', 'business')}",
+        }
+    cutoff = now - timedelta(days=120)
+    state["alerted"] = {
+        k: v for k, v in alerted.items()
+        if _safe_dt(v.get("at")) and _safe_dt(v.get("at")) >= cutoff
+    }
+
+
+def _safe_dt(value: Any) -> datetime | None:
+    try:
+        return datetime.strptime(str(value), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    except (ValueError, TypeError):
+        return None
+
+
+# --------------------------------------------------------------------------- #
+# Zostavenie payloadu pre web + email
+# --------------------------------------------------------------------------- #
+def watch_rows(cfg: dict, state: dict) -> list:
+    rows = []
+    for route in cfg.get("watchlist", []):
+        rid = route.get("id")
+        saved = (state.get("watch") or {}).get(rid) or {}
+        row = {
+            "id": rid,
+            "label": route.get("label", route.get("destination")),
+            "origin": str(route["origin"]).upper(),
+            "destination": str(route["destination"]).upper(),
+            "cabin": route.get("cabin", "business"),
+            "max_price": int(route.get("max_price", 10 ** 9)),
+            "price": saved.get("price"),
+            "out_date": saved.get("out_date"),
+            "ret_date": saved.get("ret_date"),
+            "nights": saved.get("nights"),
+            "airline": saved.get("airline") or "",
+            "stops": saved.get("stops"),
+            "typical_low": saved.get("typical_low"),
+            "typical_high": saved.get("typical_high"),
+            "level": saved.get("level") or "",
+            "checked_at": saved.get("checked_at"),
+            "link": saved.get("link") or google_flights_link(
+                str(route["origin"]).upper(), str(route["destination"]).upper(),
+                (date.today() + timedelta(days=60)).isoformat(), ""),
+            "hit": bool(saved.get("price") and int(saved["price"]) <= int(route.get("max_price", 10 ** 9))),
+        }
+        rows.append(row)
+    return rows
+
+
+def carry_over_fields(deals: list, prev_payload: dict) -> None:
+    previous = {}
+    for item in (prev_payload or {}).get("deals", []):
+        if isinstance(item, dict) and item.get("id"):
+            previous[item["id"]] = item
+    for deal in deals:
+        old = previous.get(deal["id"])
+        if old:
+            deal["first_seen"] = old.get("first_seen") or old.get("found_at") or deal["found_at"]
+            deal["prev_price"] = old.get("price")
+        else:
+            deal["first_seen"] = deal["found_at"]
+            deal["prev_price"] = None
+
+
+def build_payload(deals: list, watch: list, history: dict, state: dict,
+                  cfg: dict, usage: dict) -> dict:
+    discounts = [d["discount"] for d in deals if d.get("discount")]
+    prices = [d["price"] for d in deals if d.get("price")]
+    return {
+        "updated_at": iso_now(),
+        "currency": cfg.get("currency", "EUR"),
+        "demo": False,
+        "cabin": "business",
+        "deals": deals,
+        "watch": watch,
+        "history": history,
+        "settings": {
+            "watchlist_days": cfg.get("watchlist_days", [0, 2, 4]),
+            "origins": cfg.get("deals", {}).get("origins", []),
+            "site_url": cfg.get("notifications", {}).get("site_url", ""),
+        },
+        "stats": {
+            "deals": len(deals),
+            "watch": len(watch),
+            "watch_hits": sum(1 for w in watch if w.get("hit")),
+            "best_discount": max(discounts) if discounts else 0,
+            "cheapest": min(prices) if prices else None,
+            "origins": sorted({d["origin"] for d in deals}) if deals else [],
+        },
+        "usage": usage,
+    }
+
+
+def write_outputs(payload: dict) -> None:
+    save_json(DATA_DIR / "deals.json", payload)
+    save_json(DATA_DIR / "history.json", payload.get("history", {}))
+    js = "window.LETENKY_DATA = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    (WEB_DIR / "data.js").write_text(js, encoding="utf-8")
+
+
+# --------------------------------------------------------------------------- #
+# Main
+# --------------------------------------------------------------------------- #
+def main(argv: list | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Letenky – business deal radar")
+    parser.add_argument("--mode", choices=["auto", "deals", "watch", "both"], default="auto")
+    parser.add_argument("--no-email", action="store_true", help="neposlať email digest")
+    parser.add_argument("--route", help="skontrolovať len jednu watchlist trasu (id)")
+    parser.add_argument("--test-email", action="store_true",
+                        help="poslať skúšobný digest (top 3 ponuky) a skončiť")
+    args = parser.parse_args(argv)
+
+    cfg = load_config()
+
+    if args.test_email:
+        import mailer
+        payload = load_json(DATA_DIR / "deals.json", {})
+        items = list(payload.get("deals") or [])[:3]
+        if not items:
+            items = [{
+                "kind": "deal", "city": "Bangkok", "country": "Thailand", "origin": "VIE",
+                "destination": "BKK", "price": 1290, "avg_price": 2150, "discount": 40,
+                "airline": "Turkish Airlines", "stops": 1, "nights": 11,
+                "out_date": "2027-03-10", "ret_date": "2027-03-21",
+                "link": "https://www.google.com/travel/flights?q=Flights+from+VIE+to+BKK",
+                "score": 78, "cabin": "business",
+            }]
+        result = mailer.send_digest(items, payload, cfg)
+        print("test email:", json.dumps(result, ensure_ascii=False))
+        return 0 if result.get("ok") else 1
+
+    today = date.today()
+    state = load_json(DATA_DIR / "state.json", {})
+    history = load_json(DATA_DIR / "history.json", {})
+    prev_payload = load_json(DATA_DIR / "deals.json", {})
+    usage = _usage(state, today)
+
+    do_deals = args.mode in ("auto", "deals", "both") and cfg.get("deals", {}).get("enabled", True)
+    do_watch = args.mode in ("watch", "both") or (
+        args.mode == "auto" and today.weekday() in cfg.get("watchlist_days", [0, 2, 4])
+    )
+    if args.route:
+        do_watch, do_deals = True, False
+
+    if (do_deals or do_watch) and not os.environ.get("SERPAPI_API_KEY", "").strip():
+        print("::warning::SERPAPI_API_KEY nie je nastavený – scrape preskočený. "
+              "Pridaj ho ako GitHub secret (Settings → Secrets and variables → Actions).")
+        return 0
+
+    deals, watch_hits = [], []
+    if do_deals:
+        try:
+            deals = fetch_deals(cfg, state, history, today)
+            print(f"deals: {len(deals)} ponúk (requesty celkovo: {usage.get('requests')})")
+        except BudgetExceeded as exc:
+            print(f"! deals: {exc}", file=sys.stderr)
+        except SerpApiError as exc:
+            print(f"CHYBA deals: {exc}", file=sys.stderr)
+            if "SERPAPI_API_KEY" in str(exc):
+                return 1
+
+    if do_watch:
+        try:
+            watch_hits = fetch_watchlist(cfg, state, history, today, only_route=args.route)
+            print(f"watchlist: {len(watch_hits)} hitov (requesty celkovo: {usage.get('requests')})")
+        except BudgetExceeded as exc:
+            print(f"! watchlist: {exc}", file=sys.stderr)
+        except SerpApiError as exc:
+            print(f"CHYBA watchlist: {exc}", file=sys.stderr)
+
+    # história z deals (najlepšia cena trasy za dnešok)
+    for deal in deals:
+        record_history(history, deal["origin"], deal["destination"], deal["cabin"],
+                       deal["price"], deal["city"], today)
+    # orež históriu na 180 bodov
+    for entry in history.values():
+        entry["points"] = (entry.get("points") or [])[-180:]
+
+    # kandidáti na alert: nové deals + watchlist hity
+    candidates = [dict(d) for d in deals] + watch_hits
+    alerts = [c for c in candidates if should_alert(c, state)]
+    alerts.sort(key=lambda x: (-x.get("score", 0), x["price"]))
+    max_items = int(cfg.get("notifications", {}).get("max_items", 8))
+    alerts_to_send = alerts[:max_items]
+
+    carry_over_fields(deals, prev_payload)
+    payload = build_payload(deals, watch_rows(cfg, state), history, state, cfg, usage)
+    # alerty neukladáme do payloadu (sú to len novinky tohto behu)
+
+    state["last_run_at"] = iso_now()
+    state["last_modes"] = {"deals": do_deals, "watch": do_watch}
+
+    sent_ok = False
+    if alerts_to_send and not args.no_email:
+        try:
+            import mailer  # lokálny modul
+            result = mailer.send_digest(alerts_to_send, payload, cfg)
+            sent_ok = bool(result.get("ok"))
+            print(f"email: {result.get('reason') or result.get('id') or 'odoslané'}")
+        except Exception as exc:  # email nesmie zhodiť zvyšok behu
+            print(f"! email zlyhal: {exc}", file=sys.stderr)
+    elif args.no_email:
+        sent_ok = True
+    elif not alerts_to_send:
+        print("email: žiadne nové ponuky – ticho")
+
+    if sent_ok and alerts_to_send:
+        mark_alerted(alerts_to_send, state)
+        state["last_digest_at"] = iso_now()
+        payload["last_digest_at"] = state["last_digest_at"]
+    elif state.get("last_digest_at"):
+        payload["last_digest_at"] = state["last_digest_at"]
+
+    save_json(DATA_DIR / "state.json", state)
+    save_json(DATA_DIR / "history.json", history)
+    write_outputs(payload)
+    print(f"hotovo: {len(deals)} deals, {sum(1 for w in payload['watch'] if w['hit'])} watch hitov, "
+          f"{len(alerts_to_send)} alertov k odoslaniu")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
