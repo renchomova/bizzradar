@@ -2,7 +2,7 @@
 from playwright.sync_api import sync_playwright
 
 URL = "http://127.0.0.1:8765/index.html"
-OUT = "/Users/renatachomova/Projects/letenky/scripts"
+OUT = "/Users/renatachomova/Projects/bizzradar/scripts"
 
 with sync_playwright() as p:
     b = p.chromium.launch(channel="chrome", headless=True)

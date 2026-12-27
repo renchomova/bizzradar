@@ -2,7 +2,7 @@
 from playwright.sync_api import sync_playwright
 
 URL = "http://127.0.0.1:8765/?v=50"
-OUT = "/Users/renatachomova/Projects/letenky/scripts"
+OUT = "/Users/renatachomova/Projects/bizzradar/scripts"
 
 def check(page, label):
     page.wait_for_timeout(500)

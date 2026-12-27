@@ -3,7 +3,7 @@ import base64
 from playwright.sync_api import sync_playwright
 
 URL = "https://renchomova.github.io/bizzradar/?v=12"
-OUT = "/Users/renatachomova/Projects/letenky/scripts"
+OUT = "/Users/renatachomova/Projects/bizzradar/scripts"
 
 with sync_playwright() as p:
     b = p.chromium.launch(channel="chrome", headless=True)
