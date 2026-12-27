@@ -1,46 +1,87 @@
 [
-  {
-    "id": "vie-bkk",
-    "label": "Bangkok",
-    "origin": "VIE",
-    "destination": "BKK",
-    "cabin": "business",
-    "max_price": 1450,
-    "trip_nights": [10, 14],
-    "months_ahead": [2, 4],
-    "weekday": 2
-  },
-  {
-    "id": "vie-hnd",
-    "label": "Tokio (Haneda)",
-    "origin": "VIE",
-    "destination": "HND",
-    "cabin": "business",
-    "max_price": 1900,
-    "trip_nights": [10, 14],
-    "months_ahead": [2, 5],
-    "weekday": 2
-  },
-  {
-    "id": "vie-jfk",
-    "label": "New York (JFK)",
-    "origin": "VIE",
-    "destination": "JFK",
-    "cabin": "business",
-    "max_price": 1250,
-    "trip_nights": [6, 10],
-    "months_ahead": [2, 4],
-    "weekday": 2
-  },
-  {
-    "id": "bud-dps",
-    "label": "Bali (Denpasar)",
-    "origin": "BUD",
-    "destination": "DPS",
-    "cabin": "business",
-    "max_price": 1700,
-    "trip_nights": [10, 16],
-    "months_ahead": [3, 5],
-    "weekday": 3
-  }
+ {
+  "id": "vie-bkk",
+  "label": "Bangkok",
+  "origin": "VIE",
+  "destination": "BKK",
+  "cabin": "business",
+  "max_price": 1450,
+  "trip_nights": [
+   10,
+   14
+  ],
+  "months_ahead": [
+   2,
+   4
+  ],
+  "weekday": 2
+ },
+ {
+  "id": "vie-hnd",
+  "label": "Tokio (Haneda)",
+  "origin": "VIE",
+  "destination": "HND",
+  "cabin": "business",
+  "max_price": 1900,
+  "trip_nights": [
+   10,
+   14
+  ],
+  "months_ahead": [
+   2,
+   5
+  ],
+  "weekday": 2
+ },
+ {
+  "id": "vie-jfk",
+  "label": "New York (JFK)",
+  "origin": "VIE",
+  "destination": "JFK",
+  "cabin": "business",
+  "max_price": 1250,
+  "trip_nights": [
+   6,
+   10
+  ],
+  "months_ahead": [
+   2,
+   4
+  ],
+  "weekday": 2
+ },
+ {
+  "id": "bud-dps",
+  "label": "Bali (Denpasar)",
+  "origin": "BUD",
+  "destination": "DPS",
+  "cabin": "business",
+  "max_price": 1700,
+  "trip_nights": [
+   10,
+   16
+  ],
+  "months_ahead": [
+   3,
+   5
+  ],
+  "weekday": 3
+ },
+ {
+  "id": "vie-sin",
+  "label": "Singapur",
+  "origin": "VIE",
+  "destination": "SIN",
+  "cabin": "business",
+  "max_price": 1600,
+  "trip_nights": [
+   8,
+   12
+  ],
+  "months_ahead": [
+   2,
+   4
+  ],
+  "weekday": 2
+ }
 ]
