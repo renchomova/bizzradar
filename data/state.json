@@ -1,7 +1,7 @@
 {
  "usage": {
   "month": "2026-12",
-  "requests": 22
+  "requests": 27
  },
  "watch": {
   "vie-bkk": {
@@ -73,17 +73,17 @@
    "hit": false
   }
  },
- "last_run_at": "2026-12-27T20:53:26Z",
+ "last_run_at": "2026-12-27T21:07:07Z",
  "last_modes": {
   "deals": true,
   "watch": false
  },
  "last_debug": {
-  "deals_raw": 100,
+  "deals_raw": 90,
   "deal_filter": {
-   "too_short": 34,
-   "low_score": 30,
-   "low_discount": 17
+   "too_short": 28,
+   "low_score": 29,
+   "low_discount": 15
   }
  },
  "alerted": {
@@ -183,5 +183,108 @@
    "route": "BUD>CKG|business"
   }
  },
- "last_digest_at": "2026-12-27T20:53:26Z"
+ "last_digest_at": "2026-12-27T20:53:26Z",
+ "enrichment": {
+  "deal:BUD:DOH:2026-12-29:2027-01-09:business": {
+   "detail": {
+    "segments": [
+     {
+      "airline": "EgyptAir",
+      "flight_number": "MS 752",
+      "airplane": "Airbus A320neo",
+      "from": "BUD",
+      "from_name": "Budapest Ferenc Liszt International Airport",
+      "to": "CAI",
+      "to_name": "Cairo International Airport",
+      "departure": "2026-12-29 16:00",
+      "arrival": "2026-12-29 20:20",
+      "duration": 200,
+      "travel_class": "Business Class"
+     },
+     {
+      "airline": "EgyptAir",
+      "flight_number": "MS 937",
+      "airplane": "Boeing 737MAX 8 Passenger",
+      "from": "CAI",
+      "from_name": "Cairo International Airport",
+      "to": "DOH",
+      "to_name": "Hamad International Airport",
+      "departure": "2026-12-29 23:20",
+      "arrival": "2026-12-30 03:20",
+      "duration": 180,
+      "travel_class": "Premium Economy"
+     }
+    ],
+    "layovers": [
+     {
+      "id": "CAI",
+      "name": "Cairo International Airport",
+      "duration": 180,
+      "overnight": false
+     }
+    ],
+    "total_duration": 560,
+    "price": 1107,
+    "carbon_kg": 479,
+    "aircraft": [
+     "Airbus A320neo",
+     "Boeing 737MAX 8 Passenger"
+    ],
+    "aircraft_summary": "Airbus A320neo · Boeing 737MAX 8 Passenger",
+    "fetched_at": "2026-12-27T21:07:02Z"
+   }
+  },
+  "deal:PRG:NQZ:2027-01-22:2027-01-29:business": {
+   "detail": {
+    "segments": [
+     {
+      "airline": "Azerbaijan Airlines",
+      "flight_number": "J2 110",
+      "airplane": "Airbus A320neo",
+      "from": "PRG",
+      "from_name": "Letiště Václava Havla Praha",
+      "to": "GYD",
+      "to_name": "Heydar Aliyev International Airport",
+      "departure": "2027-01-22 12:15",
+      "arrival": "2027-01-22 19:40",
+      "duration": 265,
+      "travel_class": "Business Class"
+     },
+     {
+      "airline": "Azerbaijan Airlines",
+      "flight_number": "J2 8049",
+      "airplane": "Airbus A320neo",
+      "from": "GYD",
+      "from_name": "Heydar Aliyev International Airport",
+      "to": "NQZ",
+      "to_name": "Astana International Airport",
+      "departure": "2027-01-22 21:15",
+      "arrival": "2027-01-23 01:20",
+      "duration": 185,
+      "travel_class": "Business Class"
+     }
+    ],
+    "layovers": [
+     {
+      "id": "GYD",
+      "name": "Heydar Aliyev International Airport",
+      "duration": 95,
+      "overnight": false
+     }
+    ],
+    "total_duration": 545,
+    "price": 817,
+    "carbon_kg": 669,
+    "aircraft": [
+     "Airbus A320neo"
+    ],
+    "aircraft_summary": "Airbus A320neo",
+    "fetched_at": "2026-12-27T21:07:07Z"
+   }
+  }
+ },
+ "enrich_usage": {
+  "month": "2026-12",
+  "requests": 2
+ }
 }
