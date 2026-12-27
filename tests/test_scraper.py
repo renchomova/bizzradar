@@ -827,5 +827,44 @@ class TelegramTests(unittest.TestCase):
         self.assertEqual(result["reason"], "telegram_not_configured")
 
 
+class RollingBudgetTests(unittest.TestCase):
+    def test_month_reset_keeps_daily_counts(self):
+        state = {"usage": {"month": "2026-12", "requests": 161, "daily": {"2026-12-30": 10}}}
+        usage = scraper._usage(state, date(2027, 1, 1))
+        self.assertEqual(usage["month"], "2027-01")
+        self.assertEqual(usage["requests"], 0)
+        self.assertEqual(usage["daily"]["2026-12-30"], 10)
+
+    def test_rolling_30d_blocks_after_month_boundary(self):
+        from datetime import timedelta
+        from unittest import mock
+        cfg = test_cfg()
+        today = date(2027, 1, 2)
+        daily = {(today - timedelta(days=i)).isoformat(): 15 for i in range(15)}  # 225 za 30 dní
+        state = {"usage": {"month": "2027-01", "requests": 0, "daily": daily}}
+        resp = mock.Mock(status_code=200)
+        resp.json.return_value = {"ok": True}
+        import os
+        with mock.patch.object(scraper.requests, "get", return_value=resp) as g, \
+                mock.patch.dict(os.environ, {"SERPAPI_API_KEY": "***"}):
+            with self.assertRaises(scraper.BudgetExceeded):
+                scraper.serpapi_search({"engine": "google_flights"}, state, cfg, today)
+            g.assert_not_called()
+
+    def test_success_counts_month_and_daily(self):
+        import os
+        from unittest import mock
+        cfg = test_cfg()
+        today = date(2027, 1, 2)
+        state = {"usage": {"month": "2027-01", "requests": 5}}
+        resp = mock.Mock(status_code=200)
+        resp.json.return_value = {"ok": True}
+        with mock.patch.object(scraper.requests, "get", return_value=resp), \
+                mock.patch.dict(os.environ, {"SERPAPI_API_KEY": "***"}):
+            scraper.serpapi_search({"engine": "google_flights"}, state, cfg, today)
+        self.assertEqual(state["usage"]["requests"], 6)
+        self.assertEqual(state["usage"]["daily"]["2027-01-02"], 1)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

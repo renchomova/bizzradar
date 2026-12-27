@@ -190,10 +190,13 @@ def google_flights_link(origin: str, destination: str, out_date: str = "",
 # SerpApi
 # --------------------------------------------------------------------------- #
 def _usage(state: dict, today: date) -> dict:
+    """Mesačné počítadlo requestov – resetuje sa 1. dňa kalendárneho mesiaca (UTC).
+
+    `daily` (počty po dňoch) ostáva kvôli 30-dňovému kĺzavému stropu v `serpapi_search`.
+    """
     usage = state.setdefault("usage", {})
     month = today.strftime("%Y-%m")
     if usage.get("month") != month:
-        usage.clear()
         usage["month"] = month
         usage["requests"] = 0
     return usage
@@ -208,6 +211,14 @@ def serpapi_search(params: dict, state: dict, cfg: dict, today: date | None = No
     limit = int(cfg.get("budget", {}).get("monthly_requests", 230))
     if int(usage.get("requests", 0)) >= limit:
         raise BudgetExceeded(f"mesačný rozpočet {limit} vyhľadávaní vyčerpaný")
+    # poistka nezávislá od toho, kedy presne SerpApi obnovuje kvótu: kĺzavý strop za 30 dní
+    rolling_limit = int(cfg.get("budget", {}).get("rolling_30d_requests", limit))
+    daily = usage.get("daily") or {}
+    cutoff = (today - timedelta(days=29)).isoformat()
+    today_s = today.isoformat()
+    rolling = sum(int(v or 0) for k, v in daily.items() if cutoff <= k <= today_s)
+    if rolling >= rolling_limit:
+        raise BudgetExceeded(f"30-dňový kĺzavý limit {rolling_limit} vyhľadávaní vyčerpaný")
     query = dict(params)
     query["api_key"] = api_key
     resp = requests.get(SERPAPI_URL, params=query, timeout=45)
@@ -218,6 +229,11 @@ def serpapi_search(params: dict, state: dict, cfg: dict, today: date | None = No
     if resp.status_code != 200 or data.get("error"):
         raise SerpApiError(f"HTTP {resp.status_code}: {data.get('error', str(data)[:200])}")
     usage["requests"] = int(usage.get("requests", 0)) + 1
+    daily = usage.setdefault("daily", {})
+    daily[today_s] = int(daily.get(today_s, 0)) + 1
+    prune_before = (today - timedelta(days=35)).isoformat()
+    for old_key in [k for k in daily if k < prune_before]:
+        daily.pop(old_key, None)
     return data
 
 

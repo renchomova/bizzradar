@@ -10,6 +10,7 @@ budget:
   # Rozpočet: deals ~93 + watchlist ~40 + detaily 40 = ~173 / mes, zvyšok je rezerva.
   # Po upgrade na SerpApi Starter (1 000/mes.) nastav monthly_requests: 950 a enrich_monthly: 120.
   monthly_requests: 220
+  rolling_30d_requests: 220    # poistka: za posledných 30 dní nikdy viac (nezávisle od dátumu obnovy kvóty)
   enrich_monthly: 40          # strop requestov na detaily letov (typ lietadla) za mesiac
 
 deals:

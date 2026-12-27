@@ -38,6 +38,8 @@ GitHub Actions (issue opened/edited, title začína "[watchlist" – pridať ale
 
 ## Náklady a limity (dôležité)
 
+- **Čo ťahá SerpApi requesty:** deals radar ~128 / mes (1 request = 1 letisko × kabína), watchlist 2 requesty na trasu za pondelok (6 trás = 12 / týždeň ≈ 48 / mes), detaily letov max 40 / mes (enrich). **Pridanie/odstránenie destinácie cez GitHub issue = 0 requestov** (workflow len prepíše `config/watchlist.json`); spotreba príde až pri najbližšom pondelkovom watch behu (2 requesty na trasu). Web je statická PWA = 0 requestov.
+- **Obnova kvóty:** SerpApi Free = 250 **úspešných** vyhľadávaní / mesiac, obnovuje sa na začiatku kalendárneho mesiaca (1. 1., nie od dátumu registrácie). Náš strop 220 sa resetuje tiež 1. dňa mesiaca (UTC) a navyše platí 30-dňový kĺzavý strop `rolling_30d_requests: 220` – limit sa nedá prekročiť, aj keby SerpApi obnovoval kvótu v iný deň. SerpApi nepočíta cached ani error odpovede; náš počítač je preto konzervatívnejší (počíta každý úspešný request).
 - **SerpApi Free = 250 vyhľadávaní / mesiac.** `budget.monthly_requests: 220` je **tvrdý strop** – `serpapi_search()` odmietne poslať ďalší request, takže free limit sa nedá prekročiť (30 requestov je bezpečná rezerva).
 - Aktuálne nastavenie (7 watchlist destinácií × 2 vzorky = 14 requestov/pondelok): simulácia januára **216 / 220** = deals 120 (každé letisko ~40×/mes = 1,3× denne), watchlist 56, detaily letov 40.
 - Plánovač počíta zvyšok rozpočtu každý beh: `(strop − minuté − rezerva na watchlist) / zostávajúce behy`. Keď rozpočet tesní, prepne na sloty (06:30 VIE → 12:30 BUD → 18:30 PRG); keď je minutý, deals preskočí a web drží posledné dáta.
