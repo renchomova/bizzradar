@@ -9,7 +9,7 @@ Osobný nástroj na sledovanie **business triedy** z letísk **VIE, BUD, PRG, KS
 - **Detail letu + layout sedadiel**: pri každom úseku je typ lietadla, link na seat mapu (Google) a orientačný **layout business kabíny** (1-2-1 pri wide-body, 2-2 pri narrow-body) – vidno priamo v modále. Plus itinerár: časy, prestupy, trvanie, CO₂, upozornenie na nižšiu kabínu.
 - **Mix aeroliniek**: ak itinerár kombinuje viac spoločností (napr. Austrian VIE→CAI + EgyptAir CAI→DXB), všade – karta, watchlist, modál, email – sa zobrazí **„Austrian + EgyptAir“** (nie len prvá aerolinka). Filter aerolinky funguje aj pre jednotlivé zložky mixu.
 - **Flexibilné dátumy a trvanie**: deals hľadajú v okne 180 dní s pobytom 5–16 nocí; watchlist každý týždeň posúva mesiac aj dĺžku pobytu a ukladá ceny do **cenovej mriežky**.
-- **Filtre na webe**: letisko, verdikt, aerolinka, aliancia (Star Alliance / SkyTeam / Oneworld / bez), prestupy, max cena, hľadanie, radenie.
+- **Filtre na webe**: kontinent (Európa / Ázia / Afrika / Severná Amerika / Južná Amerika / Oceánia, s počtami), letisko, verdikt, aerolinka, aliancia (Star Alliance / SkyTeam / Oneworld / bez), prestupy, max cena, hľadanie, radenie.
 - **Web**: statická PWA na GitHub Pages – karty dealov, detaily letu, sparkline vývoja ceny, cenová mriežka, watchlist, využitie SerpApi v pätičke.
 - **Email digest / Telegram push**: keď sa nájde nová ponuka nad prahom, príde email (Resend alebo Gmail SMTP); voliteľne Telegram. Bez noviniek = ticho.
 

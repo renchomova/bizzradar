@@ -12,6 +12,7 @@
 
   var state = {
     origin: 'all',
+    continent: 'any',
     q: '',
     stops: 'any',
     maxPrice: null,
@@ -126,6 +127,62 @@
       'royal air maroc', 'oman air']
   };
 
+  var CONTINENT_LABELS = { eu: 'Európa', as: 'Ázia', af: 'Afrika', na: 'Severná Amerika', sa: 'Južná Amerika', oc: 'Oceánia' };
+  var CONTINENT_ORDER = ['eu', 'as', 'af', 'na', 'sa', 'oc'];
+  var COUNTRY_CONTINENT = {
+    "afghanistan": "as", "albania": "eu", "algeria": "af", "american samoa": "oc", "andorra": "eu", "angola": "af",
+    "anguilla": "na", "antigua and barbuda": "na", "argentina": "sa", "armenia": "as", "aruba": "na", "australia": "oc",
+    "austria": "eu", "azerbaijan": "as", "bahamas": "na", "bahrain": "as", "bangladesh": "as", "barbados": "na",
+    "belarus": "eu", "belgium": "eu", "belize": "na", "benin": "af", "bermuda": "na", "bhutan": "as",
+    "bolivia": "sa", "bosnia": "eu", "bosnia and herzegovina": "eu", "botswana": "af", "brazil": "sa", "british indian ocean territory": "as",
+    "british virgin islands": "na", "brunei": "as", "brunei darussalam": "as", "bulgaria": "eu", "burkina faso": "af", "burma": "as",
+    "burundi": "af", "cabo verde": "af", "cambodia": "as", "cameroon": "af", "canada": "na", "cape verde": "af",
+    "caribbean netherlands": "na", "cayman islands": "na", "central african republic": "af", "chad": "af", "chile": "sa", "china": "as",
+    "christmas island": "as", "cocos (keeling) islands": "as", "colombia": "sa", "comoros": "af", "congo": "af", "cook islands": "oc",
+    "costa rica": "na", "croatia": "eu", "cuba": "na", "curaçao": "na", "cyprus": "eu", "czech republic": "eu",
+    "czechia": "eu", "côte d'ivoire": "af", "democratic republic of the congo": "af", "denmark": "eu", "djibouti": "af", "dominica": "na",
+    "dominican republic": "na", "ecuador": "sa", "egypt": "af", "el salvador": "na", "equatorial guinea": "af", "eritrea": "af",
+    "estonia": "eu", "eswatini": "af", "ethiopia": "af", "falkland islands": "sa", "faroe islands": "eu", "fiji": "oc",
+    "finland": "eu", "france": "eu", "french guiana": "sa", "french polynesia": "oc", "french southern and antarctic lands": "af", "gabon": "af",
+    "gambia": "af", "georgia": "as", "germany": "eu", "ghana": "af", "gibraltar": "eu", "greece": "eu",
+    "greenland": "na", "grenada": "na", "guadeloupe": "na", "guam": "oc", "guatemala": "na", "guernsey": "eu",
+    "guinea": "af", "guinea-bissau": "af", "guyana": "sa", "haiti": "na", "heard and mcdonald islands": "oc", "herzegovina": "eu",
+    "honduras": "na", "hong kong": "as", "hungary": "eu", "iceland": "eu", "india": "as", "indonesia": "as",
+    "iran": "as", "iraq": "as", "ireland": "eu", "isle of man": "eu", "israel": "as", "italy": "eu",
+    "ivory coast": "af", "jamaica": "na", "japan": "as", "jersey": "eu", "jordan": "as", "kazakhstan": "as",
+    "kenya": "af", "kiribati": "oc", "korea": "as", "kosovo": "eu", "kuwait": "as", "kyrgyzstan": "as",
+    "laos": "as", "latvia": "eu", "lebanon": "as", "lesotho": "af", "liberia": "af", "libya": "af",
+    "liechtenstein": "eu", "lithuania": "eu", "luxembourg": "eu", "macao": "as", "macau": "as", "macedonia": "eu",
+    "madagascar": "af", "malawi": "af", "malaysia": "as", "maldives": "as", "mali": "af", "malta": "eu",
+    "marshall islands": "oc", "martinique": "na", "mauritania": "af", "mauritius": "af", "mayotte": "af", "mexico": "na",
+    "micronesia": "oc", "moldova": "eu", "monaco": "eu", "mongolia": "as", "montenegro": "eu", "montserrat": "na",
+    "morocco": "af", "mozambique": "af", "myanmar": "as", "namibia": "af", "nauru": "oc", "nepal": "as",
+    "netherlands": "eu", "new caledonia": "oc", "new zealand": "oc", "nicaragua": "na", "niger": "af", "nigeria": "af",
+    "niue": "oc", "norfolk island": "oc", "north korea": "as", "north macedonia": "eu", "northern mariana islands": "oc", "norway": "eu",
+    "oman": "as", "pakistan": "as", "palau": "oc", "palestine": "as", "palestinian territory": "as", "panama": "na",
+    "papua new guinea": "oc", "paracel islands (disputed)": "as", "paraguay": "sa", "peru": "sa", "philippines": "as", "pitcairn": "oc",
+    "poland": "eu", "portugal": "eu", "puerto rico": "na", "qatar": "as", "republic of korea": "as", "republic of the congo": "af",
+    "romania": "eu", "russia": "eu", "rwanda": "af", "réunion": "af", "saint barthélemy": "na", "saint helena, ascension and tristan da cunha": "af",
+    "saint kitts and nevis": "na", "saint lucia": "na", "saint martin": "na", "saint pierre and miquelon": "na", "saint vincent and the grenadines": "na", "samoa": "oc",
+    "san marino": "eu", "saudi arabia": "as", "senegal": "af", "serbia": "eu", "seychelles": "af", "sierra leone": "af",
+    "singapore": "as", "sint maarten": "na", "slovakia": "eu", "slovenia": "eu", "solomon islands": "oc", "somalia": "af",
+    "south africa": "af", "south korea": "as", "south sudan": "af", "spain": "eu", "sri lanka": "as", "sudan": "af",
+    "suriname": "sa", "swaziland": "af", "sweden": "eu", "switzerland": "eu", "syria": "as", "são tomé and principe": "af",
+    "taiwan": "as", "tajikistan": "as", "tanzania": "af", "thailand": "as", "timor-leste": "as", "togo": "af",
+    "tokelau": "oc", "tonga": "oc", "trinidad and tobago": "na", "tunisia": "af", "turkey": "eu", "turkmenistan": "as",
+    "turks and caicos islands": "na", "tuvalu": "oc", "türkiye": "eu", "u.s. virgin islands": "na", "uae": "as", "uganda": "af",
+    "uk": "eu", "ukraine": "eu", "united arab emirates": "as", "united kingdom": "eu", "united states": "na", "united states minor outlying islands": "oc",
+    "united states of america": "na", "unknown or unassigned country": "af", "uruguay": "sa", "usa": "na", "uzbekistan": "as", "vanuatu": "oc",
+    "vatican city": "eu", "venezuela": "sa", "viet nam": "as", "vietnam": "as", "wallis and futuna": "oc", "western sahara (disputed territory)": "af",
+    "yemen": "as", "zambia": "af", "zimbabwe": "af"
+  };
+  function continentOf(item) {
+    var c = String((item && item.country) || '').trim().toLowerCase();
+    if (!c) return '';
+    return COUNTRY_CONTINENT[c] || '';
+  }
+  function continentLabel(code) { return CONTINENT_LABELS[code] || ''; }
+
   function patternMatch(airline, pat) {
     if (airline === pat) return true;
     if (airline.indexOf(pat + ' ') === 0) return true;
@@ -197,10 +254,44 @@
     });
   }
 
+  function renderContinentChips() {
+    var box = $('continent-chips');
+    if (!box) return;
+    var counts = {};
+    DEALS.forEach(function (d) {
+      var c = continentOf(d);
+      if (c) counts[c] = (counts[c] || 0) + 1;
+    });
+    var html = '<button class="chip' + (state.continent === 'any' ? ' active' : '') + '" data-continent="any">Všetky' +
+      '<span class="chip-count">' + DEALS.length + '</span></button>';
+    CONTINENT_ORDER.forEach(function (c) {
+      if (!counts[c]) return;
+      html += '<button class="chip' + (state.continent === c ? ' active' : '') + '" data-continent="' + esc(c) + '">' +
+        esc(continentLabel(c)) + '<span class="chip-count">' + counts[c] + '</span></button>';
+    });
+    var unknown = DEALS.filter(function (d) { return !continentOf(d); }).length;
+    if (unknown) {
+      html += '<button class="chip' + (state.continent === 'other' ? ' active' : '') + '" data-continent="other">Iné' +
+        '<span class="chip-count">' + unknown + '</span></button>';
+    }
+    box.innerHTML = html;
+    Array.prototype.forEach.call(box.querySelectorAll('.chip'), function (btn) {
+      btn.addEventListener('click', function () {
+        state.continent = btn.getAttribute('data-continent');
+        renderContinentChips();
+        renderDeals();
+      });
+    });
+  }
+
   function visibleDeals() {
     var q = state.q.trim().toLowerCase();
     var list = DEALS.filter(function (d) {
       if (state.origin !== 'all' && d.origin !== state.origin) return false;
+      if (state.continent !== 'any') {
+        var cont = continentOf(d);
+        if (state.continent === 'other' ? !!cont : cont !== state.continent) return false;
+      }
       if (state.stops !== 'any' && Number(d.stops || 0) > Number(state.stops)) return false;
       if (state.maxPrice !== null && Number(d.price) > state.maxPrice) return false;
       if (state.verdict !== 'any') {
@@ -216,7 +307,7 @@
         if (state.alliance === 'none' ? al !== '' : al !== state.alliance) return false;
       }
       if (q) {
-        var hay = [d.city, d.country, d.destination, d.origin, d.airline, d.aircraft_summary].join(' ').toLowerCase();
+        var hay = [d.city, d.country, continentLabel(continentOf(d)), d.destination, d.origin, d.airline, d.aircraft_summary].join(' ').toLowerCase();
         if (hay.indexOf(q) === -1) return false;
       }
       return true;
@@ -842,6 +933,7 @@
     if (DATA.demo) $('demo-banner').classList.add('show');
     renderStats();
     renderOriginChips();
+    renderContinentChips();
     populateAirlineFilters();
     bind();
     renderDeals();
