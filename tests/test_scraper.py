@@ -586,6 +586,13 @@ class WatchIssueTests(unittest.TestCase):
 
 
 class PreferredAirlineTests(unittest.TestCase):
+    def test_is_preferred_fuzzy(self):
+        prefer = test_cfg()["deals"]["prefer_airlines"]
+        self.assertTrue(scraper.is_preferred("Etihad", prefer))
+        self.assertTrue(scraper.is_preferred(["Austrian", "EgyptAir"], prefer))
+        self.assertFalse(scraper.is_preferred("Air China", prefer))
+        self.assertFalse(scraper.is_preferred("", prefer))
+
     def test_preferred_airline_gets_bonus(self):
         cfg = test_cfg()
         raw = [

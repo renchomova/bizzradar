@@ -183,6 +183,21 @@
   }
   function continentLabel(code) { return CONTINENT_LABELS[code] || ''; }
 
+  function isPreferredName(name) {
+    var prefer = SETTINGS.prefer_airlines || [];
+    var names = String(name || '').split(' + ');
+    for (var i = 0; i < names.length; i++) {
+      var n = names[i].trim().toLowerCase();
+      if (!n) continue;
+      for (var j = 0; j < prefer.length; j++) {
+        var p = String(prefer[j] || '').trim().toLowerCase();
+        if (!p) continue;
+        if (n === p || p.indexOf(n + ' ') === 0 || n.indexOf(p + ' ') === 0) return true;
+      }
+    }
+    return false;
+  }
+
   function patternMatch(airline, pat) {
     if (airline === pat) return true;
     if (airline.indexOf(pat + ' ') === 0) return true;
@@ -428,11 +443,12 @@
       ? '<span class="watch-aircraft">' + PLANE_SVG + planeBits.join(' · ') + '</span>'
       : '';
     var altList = Array.isArray(w.airline_options) ? w.airline_options.filter(function (a) {
-      return a && a.airline && a.airline !== w.airline;
-    }).slice(0, 4) : [];
+      return a && a.airline && a.airline !== w.airline && Number(a.price) !== Number(w.price);
+    }).slice(0, 5) : [];
     var altsHtml = altList.length
       ? '<div class="watch-alts">aj: ' + altList.map(function (a) {
-          return '<span class="alt-air' + (a.preferred ? ' pref' : '') + '">' + (a.preferred ? '★ ' : '') +
+          var pref = a.preferred || isPreferredName(a.airline);
+          return '<span class="alt-air' + (pref ? ' pref' : '') + '">' + (pref ? '★ ' : '') +
             esc(a.airline) + ' <b>' + fmtPrice(a.price) + '</b></span>';
         }).join(' · ') + '</div>'
       : '';
@@ -621,11 +637,14 @@
     }
     var altsBlock = '';
     if (isWatch && Array.isArray(item.airline_options) && item.airline_options.length) {
-      var altRows = item.airline_options.filter(function (a) { return a.airline && a.airline !== item.airline; });
+      var altRows = item.airline_options.filter(function (a) {
+        return a.airline && a.airline !== item.airline && Number(a.price) !== Number(item.price);
+      });
       if (altRows.length) {
         altsBlock = '<div class="dates-block alts-block"><div class="dates-title">Ďalšie aerolinky z tejto kontroly (rovnaké dátumy)</div>' +
           altRows.map(function (a) {
-            return '<div class="drow"><span>' + (a.preferred ? '<span class="pref-star">★</span> ' : '') +
+            var pref = a.preferred || isPreferredName(a.airline);
+            return '<div class="drow"><span>' + (pref ? '<span class="pref-star">★</span> ' : '') +
               esc(a.airline) + (a.stops === 0 ? ' · priamy let' : (a.stops ? ' · ' + esc(stopsLabel(a.stops)) : '')) +
               '</span><b>' + fmtPrice(a.price) + '</b></div>';
           }).join('') + '</div>';

@@ -421,8 +421,7 @@ def filter_deals(raw_deals: list, cfg: dict, history: dict, discovered: dict,
             key = route_key(deal["origin"], deal["destination"], cabin)
             deal["score"] = score_deal(deal, history_median(history, key))
             deal["verdict"] = verdict_for(deal, history_median(history, key))
-            deal["preferred"] = bool(deal.get("airline")
-                                     and str(deal["airline"]).strip().lower() in prefer)
+            deal["preferred"] = is_preferred(deal.get("airline"), prefer)
             if deal["preferred"]:
                 deal["score"] = min(100, deal["score"] + 8)
             if deal["score"] < min_score:
@@ -666,6 +665,23 @@ def parse_option_detail(option: dict | None) -> dict:
     }
 
 
+def is_preferred(name_or_names, prefer) -> bool:
+    """Je aerolinka (alebo niektorá z aeroliniek itinerára) v zozname preferovaných?
+
+    Zhovievavé na varianty názvu: 'Etihad' sedí na 'Etihad Airways', 'ANA' na 'ANA'…
+    """
+    names = name_or_names if isinstance(name_or_names, (list, tuple, set)) else [name_or_names]
+    plist = [str(p).strip().lower() for p in (prefer or []) if str(p).strip()]
+    for raw in names:
+        n = str(raw or "").strip().lower()
+        if not n:
+            continue
+        for p in plist:
+            if n == p or p.startswith(n + " ") or n.startswith(p + " "):
+                return True
+    return False
+
+
 def _apply_itinerary_airlines(item: dict, names: list) -> None:
     """Ak sú v itinerári viaceré aerolinky, label sa zobrazí ako 'Austrian + EgyptAir'."""
     names = [n for n in (names or []) if n]
@@ -854,7 +870,7 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
                         "airline": label,
                         "price": p,
                         "stops": max(0, len(fl) - 1),
-                        "preferred": any(n.strip().lower() in prefer for n in names),
+                        "preferred": is_preferred(names, prefer),
                         "out_date": dep,
                         "ret_date": ret,
                     }
@@ -1146,6 +1162,7 @@ def build_payload(deals: list, watch: list, history: dict, state: dict,
             "runs_per_day": cfg.get("deals", {}).get("runs_per_day", 3),
             "monthly_requests": cfg.get("budget", {}).get("monthly_requests", 220),
             "site_url": cfg.get("notifications", {}).get("site_url", ""),
+            "prefer_airlines": cfg.get("deals", {}).get("prefer_airlines", []),
         },
         "stats": {
             "deals": len(deals),
