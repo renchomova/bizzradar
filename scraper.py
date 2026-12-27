@@ -15,6 +15,7 @@ Použitie:
 from __future__ import annotations
 
 import argparse
+import calendar
 import json
 import os
 import sys
@@ -31,6 +32,7 @@ ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
 WEB_DIR = ROOT / "web"
 CONFIG_PATH = ROOT / "config" / "settings.yml"
+WATCHLIST_PATH = ROOT / "config" / "watchlist.json"
 SERPAPI_URL = "https://serpapi.com/search.json"
 
 CABIN_TO_CLASS = {"economy": 1, "premium_economy": 2, "business": 3, "first": 4}
@@ -80,7 +82,14 @@ def save_json(path: Path, obj: Any) -> None:
 
 def load_config(path: Path = CONFIG_PATH) -> dict:
     with open(path, "r", encoding="utf-8") as fh:
-        return yaml.safe_load(fh)
+        cfg = yaml.safe_load(fh) or {}
+    # Watchlist je v samostatnom JSON, aby sa dala pridávať z webu cez GitHub issue.
+    wl = load_json(WATCHLIST_PATH, None)
+    if isinstance(wl, list):
+        cfg["watchlist"] = wl
+    else:
+        cfg.setdefault("watchlist", [])
+    return cfg
 
 
 def _int(value: Any) -> int | None:
@@ -392,10 +401,13 @@ def probe_deals(cfg: dict, state: dict, today: date) -> None:
                       "dur", d.get("flight_duration"), "stops", d.get("stops"))
 
 
-def fetch_deals(cfg: dict, state: dict, history: dict, today: date) -> list:
+def fetch_deals(cfg: dict, state: dict, history: dict, today: date,
+                origins: list | None = None) -> list:
     dcfg = cfg.get("deals", {})
     if not dcfg.get("enabled", True):
         return []
+    if origins is None:
+        origins = dcfg.get("origins", [])
     found_at = iso_now()
     all_deals: list = []
     raw_total = 0
@@ -403,7 +415,7 @@ def fetch_deals(cfg: dict, state: dict, history: dict, today: date) -> list:
         # Poznámka: comma-separated viac letísk v departure_id vracia pre deals
         # nekvalitné výsledky (chýba average_price/discount, len krátke lety),
         # preto voláme deals pre každé letisko samostatne.
-        for origin in dcfg.get("origins", []):
+        for origin in origins:
             params = {
                 "engine": "google_flights_deals",
                 "departure_id": str(origin).upper(),
@@ -464,6 +476,201 @@ def _option_price(data: dict) -> tuple:
     return _int(best.get("price")), best
 
 
+def pick_option(data: dict, target_price: int | None = None) -> tuple:
+    """Vyberie ponuku z google_flights: najbližšiu cene dealu, inak najlacnejšiu."""
+    options = list(data.get("best_flights") or []) + list(data.get("other_flights") or [])
+    priced = [o for o in options if _int(o.get("price"))]
+    if not priced:
+        return None, None
+    chosen = None
+    if target_price:
+        tolerance = max(25, int(target_price * 0.1))
+        close = [o for o in priced if abs((_int(o.get("price")) or 0) - target_price) <= tolerance]
+        if close:
+            chosen = min(close, key=lambda o: abs((_int(o.get("price")) or 0) - target_price))
+    if chosen is None:
+        chosen = min(priced, key=lambda o: _int(o.get("price")) or 10 ** 9)
+    return _int(chosen.get("price")), chosen
+
+
+def parse_option_detail(option: dict | None) -> dict:
+    """Prepíše ponuku google_flights na detail letu pre modal na webe (úseky, lietadlá, prestupy)."""
+    if not option:
+        return {}
+    segments = []
+    for f in option.get("flights") or []:
+        dep = f.get("departure_airport") or {}
+        arr = f.get("arrival_airport") or {}
+        segments.append({
+            "airline": f.get("airline") or "",
+            "flight_number": f.get("flight_number") or "",
+            "airplane": f.get("airplane") or "",
+            "from": dep.get("id") or "",
+            "from_name": dep.get("name") or "",
+            "to": arr.get("id") or "",
+            "to_name": arr.get("name") or "",
+            "departure": dep.get("time") or "",
+            "arrival": arr.get("time") or "",
+            "duration": _int(f.get("duration")) or 0,
+            "travel_class": f.get("travel_class") or "",
+        })
+    layovers = []
+    for l in option.get("layovers") or []:
+        layovers.append({
+            "id": l.get("id") or "",
+            "name": l.get("name") or "",
+            "duration": _int(l.get("duration")) or 0,
+            "overnight": bool(l.get("overnight")),
+        })
+    aircraft = []
+    for seg in segments:
+        ap = seg["airplane"].strip()
+        if ap and ap not in aircraft:
+            aircraft.append(ap)
+    carbon = option.get("carbon_emissions") or {}
+    this_flight = _int(carbon.get("this_flight"))
+    return {
+        "segments": segments,
+        "layovers": layovers,
+        "total_duration": _int(option.get("total_duration")) or 0,
+        "price": _int(option.get("price")),
+        "carbon_kg": int(round(this_flight / 1000)) if this_flight else None,
+        "aircraft": aircraft,
+        "aircraft_summary": " · ".join(aircraft),
+    }
+
+
+def enrich_deals(deals: list, cfg: dict, state: dict, today: date,
+                 slots: int | None = None) -> int:
+    """Doplní k dealom detail letu (úseky, typ lietadla) cez 1 google_flights request.
+
+    Cache drží state['enrichment'] podľa id dealu, takže každý deal sa dopĺňa len raz.
+    """
+    dcfg = cfg.get("deals", {})
+    if slots is None:
+        slots = int(dcfg.get("enrich_per_run", 2))
+    cache = state.setdefault("enrichment", {})
+    # mesačný strop na detaily (aby enrich nezožral rozpočet na deals/watchlist)
+    eusage = state.setdefault("enrich_usage", {})
+    month = today.strftime("%Y-%m")
+    if eusage.get("month") != month:
+        eusage.clear()
+        eusage["month"] = month
+        eusage["requests"] = 0
+    enrich_max = int(cfg.get("budget", {}).get("enrich_monthly", 45))
+    done = 0
+    for deal in deals:
+        cached = cache.get(deal["id"])
+        if cached and cached.get("detail"):
+            deal["detail"] = cached["detail"]
+            deal["aircraft_summary"] = cached["detail"].get("aircraft_summary", "")
+            continue
+        if done >= slots:
+            continue
+        if int(eusage.get("requests", 0)) >= enrich_max:
+            print("! enrich: mesačný strop detailov vyčerpaný", file=sys.stderr)
+            break
+        params = {
+            "engine": "google_flights",
+            "departure_id": deal["origin"],
+            "arrival_id": deal["destination"],
+            "outbound_date": deal["out_date"],
+            "return_date": deal["ret_date"],
+            "type": 1,
+            "travel_class": CABIN_TO_CLASS.get(deal.get("cabin", "business"), 3),
+            "currency": cfg.get("currency", "EUR"),
+            "hl": cfg.get("hl", "en"),
+            "gl": cfg.get("gl", "sk"),
+            "stops": STOPS_PARAM.get(int(dcfg.get("max_stops", 1)), 2),
+        }
+        try:
+            data = serpapi_search(params, state, cfg, today)
+        except BudgetExceeded as exc:
+            print(f"! enrich: {exc}", file=sys.stderr)
+            break
+        except SerpApiError as exc:
+            print(f"! enrich {deal['origin']}→{deal['destination']}: {exc}", file=sys.stderr)
+            continue
+        _, option = pick_option(data, int(deal["price"]))
+        detail = parse_option_detail(option)
+        if not detail:
+            continue
+        detail["fetched_at"] = iso_now()
+        cache[deal["id"]] = {"detail": detail}
+        deal["detail"] = detail
+        deal["aircraft_summary"] = detail.get("aircraft_summary", "")
+        eusage["requests"] = int(eusage.get("requests", 0)) + 1
+        done += 1
+        print(f"enrich {deal['origin']}→{deal['destination']}: "
+              f"{detail.get('aircraft_summary') or 'typ lietadla neznámy'}")
+    return done
+
+
+def prune_enrichment(state: dict, deals: list) -> None:
+    cache = state.get("enrichment") or {}
+    keep = {d["id"] for d in deals}
+    now = now_utc()
+    pruned = {}
+    for key, entry in cache.items():
+        if key not in keep:
+            continue
+        at = _safe_dt((entry.get("detail") or {}).get("fetched_at"))
+        if at and now - at > timedelta(days=45):
+            continue
+        pruned[key] = entry
+    state["enrichment"] = pruned
+
+
+def days_in_month(d: date) -> int:
+    return calendar.monthrange(d.year, d.month)[1]
+
+
+def watch_reserve_requests(cfg: dict, today: date) -> int:
+    """Odhad, koľko requestov ešte tento mesiac zhltne watchlist."""
+    routes = cfg.get("watchlist") or []
+    days = cfg.get("watchlist_days", [0, 3])
+    if not routes:
+        return 0
+    per_watch_run = sum(max(1, len(r.get("months_ahead", [2, 4]))) for r in routes)
+    total = 0
+    d = today
+    end = date(today.year, today.month, days_in_month(today))
+    while d <= end:
+        if d.weekday() in days:
+            total += per_watch_run
+        d += timedelta(days=1)
+    return total
+
+
+def plan_deal_origins(cfg: dict, state: dict, today: date) -> list:
+    """Rozdelí mesačný rozpočet medzi behy; pri tesnom rozpočte rotuje letiská."""
+    dcfg = cfg.get("deals", {})
+    origins = [str(o).upper() for o in dcfg.get("origins", [])]
+    if not origins:
+        return []
+    cap = int(cfg.get("budget", {}).get("monthly_requests", 230))
+    usage = _usage(state, today)
+    used = int(usage.get("requests", 0))
+    runs_per_day = max(1, int(dcfg.get("runs_per_day", 3)))
+    days_left = days_in_month(today) - today.day + 1
+    runs_left = max(1, days_left * runs_per_day)
+    reserve = watch_reserve_requests(cfg, today)
+    avail = cap - used - reserve
+    per_run = avail / runs_left
+    k = int(per_run)
+    if k <= 0 and avail > 0:
+        k = 1
+    k = max(0, min(len(origins), k))
+    if k == 0:
+        return []
+    if k >= len(origins):
+        return origins
+    cursor = int(state.get("deal_cursor", 0)) % len(origins)
+    picked = [origins[(cursor + i) % len(origins)] for i in range(k)]
+    state["deal_cursor"] = (cursor + k) % len(origins)
+    return picked
+
+
 def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
                     only_route: str | None = None) -> list:
     """Skontroluje watchlist; vráti zoznam 'watch' kandidátov (aj neúspešných kvôli UI)."""
@@ -511,6 +718,8 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
             stops = max(0, len(flights) - 1)
             airline = (flights[0].get("airline") if flights else "") or ""
             minutes = _int((option or {}).get("total_duration")) or 0
+            detail = parse_option_detail(option)
+            detail["fetched_at"] = checked_at
             typical = insights.get("typical_price_range") or [None, None]
             low = _int(typical[0]) if typical else None
             high = _int(typical[1]) if len(typical) > 1 else None
@@ -529,6 +738,8 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
                 "airline": airline,
                 "stops": stops,
                 "flight_minutes": minutes,
+                "aircraft_summary": detail.get("aircraft_summary", ""),
+                "detail": detail,
                 "typical_low": low,
                 "typical_high": high,
                 "level": insights.get("price_level") or "",
@@ -554,6 +765,8 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
                     "airline": airline,
                     "stops": stops,
                     "flight_minutes": minutes,
+                    "aircraft_summary": detail.get("aircraft_summary", ""),
+                    "detail": detail,
                     "out_date": dep,
                     "ret_date": ret,
                     "nights": nights_between(dep, ret),
@@ -643,6 +856,8 @@ def watch_rows(cfg: dict, state: dict) -> list:
             "nights": saved.get("nights"),
             "airline": saved.get("airline") or "",
             "stops": saved.get("stops"),
+            "aircraft_summary": saved.get("aircraft_summary") or "",
+            "detail": saved.get("detail") or {},
             "typical_low": saved.get("typical_low"),
             "typical_high": saved.get("typical_high"),
             "level": saved.get("level") or "",
@@ -684,8 +899,10 @@ def build_payload(deals: list, watch: list, history: dict, state: dict,
         "watch": watch,
         "history": history,
         "settings": {
-            "watchlist_days": cfg.get("watchlist_days", [0, 2, 4]),
+            "watchlist_days": cfg.get("watchlist_days", [0, 3]),
             "origins": cfg.get("deals", {}).get("origins", []),
+            "watchlist_origins": cfg.get("watchlist_origins", ["VIE", "BUD", "PRG", "KSC"]),
+            "runs_per_day": cfg.get("deals", {}).get("runs_per_day", 3),
             "site_url": cfg.get("notifications", {}).get("site_url", ""),
         },
         "stats": {
@@ -755,7 +972,10 @@ def main(argv: list | None = None) -> int:
 
     do_deals = args.mode in ("auto", "deals", "both") and cfg.get("deals", {}).get("enabled", True)
     do_watch = args.mode in ("watch", "both") or (
-        args.mode == "auto" and today.weekday() in cfg.get("watchlist_days", [0, 2, 4])
+        # v auto režime len prvý beh dňa (06:30 UTC) v sledované dni
+        args.mode == "auto"
+        and today.weekday() in cfg.get("watchlist_days", [0, 3])
+        and now_utc().hour < 12
     )
     if args.route:
         do_watch, do_deals = True, False
@@ -767,9 +987,19 @@ def main(argv: list | None = None) -> int:
 
     deals, watch_hits = [], []
     if do_deals:
+        origins_plan = plan_deal_origins(cfg, state, today)
+        all_origins = [str(o).upper() for o in cfg.get("deals", {}).get("origins", [])]
+        if not origins_plan:
+            print("deals: rozpočet na tento mesiac je vyčerpaný – preskakujem")
+        elif len(origins_plan) < len(all_origins):
+            print(f"deals: rozpočet je tesný → rotácia letísk, tento beh: {','.join(origins_plan)}")
         try:
-            deals = fetch_deals(cfg, state, history, today)
+            deals = fetch_deals(cfg, state, history, today, origins=origins_plan)
             print(f"deals: {len(deals)} ponúk (requesty celkovo: {usage.get('requests')})")
+            if deals:
+                enriched = enrich_deals(deals, cfg, state, today)
+                print(f"enrich: {enriched} nových detailov (requesty celkovo: {usage.get('requests')})")
+            prune_enrichment(state, deals)
         except BudgetExceeded as exc:
             print(f"! deals: {exc}", file=sys.stderr)
         except SerpApiError as exc:

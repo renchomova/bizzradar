@@ -2,8 +2,10 @@ name: Letenky – obnova dealov
 
 on:
   schedule:
-    # 06:30 UTC = 07:30 SK (zima) / 08:30 SK (leto), denne
+    # 06:30, 12:30, 18:30 UTC = 07:30, 13:30, 19:30 SK (zima) / 08:30, 14:30, 20:30 (leto)
     - cron: "30 6 * * *"
+    - cron: "30 12 * * *"
+    - cron: "30 18 * * *"
   workflow_dispatch:
     inputs:
       mode:

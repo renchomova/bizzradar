@@ -1,4 +1,5 @@
 # Letenky – nastavenia radaru
+# Watchlist trás je v config/watchlist.json (dá sa pridávať aj z webu cez formulár).
 
 currency: EUR
 gl: sk
@@ -6,12 +7,16 @@ hl: en
 
 budget:
   # SerpApi Free = 250 vyhľadávaní / mesiac. Držíme rezervu na ručné behy a retry.
+  # Po upgrade na SerpApi Starter (1 000/mes.) nastav napr. 950 a enrich_monthly 120.
   monthly_requests: 230
+  enrich_monthly: 45          # strop requestov na detaily letov (typ lietadla) za mesiac
 
 deals:
   enabled: true
   cabins: [business]          # neskôr pridaj "economy"
-  origins: [VIE, BUD, PRG, KSC]
+  origins: [VIE, BUD, PRG]    # KSC má len krátke lety (< 5 h) → v deals nemá zmysel
+  runs_per_day: 3             # koľkokrát denne beží cron (06:30, 12:30, 18:30 UTC)
+  enrich_per_run: 2           # max nových detailov letu (typ lietadla) na jeden beh
   window_days: 180            # okno odletu od dnes
   trip_length: "5,16"         # min,max nocí
   max_stops: 1                # 0 = len priame, 1 = max 1 prestup
@@ -22,42 +27,12 @@ deals:
   keep_per_origin: 10
   exclude_destinations: []    # IATA kódy, ktoré nechceme (napr. [IST])
 
-# Watchlist sa kontroluje len v tieto dni (0 = pondelok, 2 = streda, 4 = piatok)
+# Watchlist sa kontroluje len v tieto dni (0 = pondelok, 2 = streda, 4 = piatok),
+# a to vždy len pri prvom behu dňa (06:30 UTC).
 watchlist_days: [0, 3]
 
-watchlist:
-  - id: vie-bkk
-    label: Bangkok
-    origin: VIE
-    destination: BKK
-    max_price: 1450
-    trip_nights: [10, 14]
-    months_ahead: [2, 4]
-    weekday: 2                # streda
-  - id: vie-hnd
-    label: Tokio (Haneda)
-    origin: VIE
-    destination: HND
-    max_price: 1900
-    trip_nights: [10, 14]
-    months_ahead: [2, 5]
-    weekday: 2
-  - id: vie-jfk
-    label: New York (JFK)
-    origin: VIE
-    destination: JFK
-    max_price: 1250
-    trip_nights: [6, 10]
-    months_ahead: [2, 4]
-    weekday: 2
-  - id: bud-dps
-    label: Bali (Denpasar)
-    origin: BUD
-    destination: DPS
-    max_price: 1700
-    trip_nights: [10, 16]
-    months_ahead: [3, 5]
-    weekday: 3
+# Letiská, z ktorých sa dá pridať trasa na watchlist cez formulár na webe
+watchlist_origins: [VIE, BUD, PRG, KSC]
 
 notifications:
   email: renchomova@gmail.com

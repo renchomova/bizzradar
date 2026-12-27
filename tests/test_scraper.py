@@ -262,5 +262,185 @@ class DigestTests(unittest.TestCase):
         self.assertFalse(result["ok"])
 
 
+DETAIL_DATA = {
+    "best_flights": [
+        {
+            "price": 1290,
+            "total_duration": 900,
+            "flights": [
+                {"airline": "Turkish Airlines", "flight_number": "TK 1881", "airplane": "Airbus A321neo",
+                 "departure_airport": {"id": "VIE", "name": "Vienna International Airport", "time": "2027-03-10 10:20"},
+                 "arrival_airport": {"id": "IST", "name": "Istanbul Airport", "time": "2027-03-10 14:45"},
+                 "duration": 145, "travel_class": "Business"},
+                {"airline": "Turkish Airlines", "flight_number": "TK 64", "airplane": "Boeing 777-300ER",
+                 "departure_airport": {"id": "IST", "name": "Istanbul Airport", "time": "2027-03-10 17:00"},
+                 "arrival_airport": {"id": "BKK", "name": "Suvarnabhumi Airport", "time": "2027-03-11 08:30"},
+                 "duration": 600, "travel_class": "Business"},
+            ],
+            "layovers": [{"id": "IST", "name": "Istanbul Airport", "duration": 135, "overnight": False}],
+            "carbon_emissions": {"this_flight": 950000},
+        }
+    ],
+    "other_flights": [
+        {"price": 1500, "total_duration": 1200,
+         "flights": [{"airline": "Other Air", "flight_number": "OA 1", "airplane": "Airbus A330",
+                      "departure_airport": {"id": "VIE", "name": "Vienna", "time": "2027-03-10 09:00"},
+                      "arrival_airport": {"id": "BKK", "name": "Bangkok", "time": "2027-03-10 23:00"},
+                      "duration": 800, "travel_class": "Business"}]},
+    ],
+}
+
+
+class DetailTests(unittest.TestCase):
+    def test_parse_option_detail(self):
+        detail = scraper.parse_option_detail(DETAIL_DATA["best_flights"][0])
+        self.assertEqual(len(detail["segments"]), 2)
+        self.assertEqual(detail["segments"][0]["airplane"], "Airbus A321neo")
+        self.assertEqual(detail["segments"][1]["from"], "IST")
+        self.assertEqual(detail["aircraft_summary"], "Airbus A321neo · Boeing 777-300ER")
+        self.assertEqual(detail["layovers"][0]["id"], "IST")
+        self.assertEqual(detail["layovers"][0]["duration"], 135)
+        self.assertEqual(detail["carbon_kg"], 950)
+        self.assertEqual(detail["total_duration"], 900)
+
+    def test_pick_option_prefers_price_close_to_deal(self):
+        price, option = scraper.pick_option(DETAIL_DATA, 1300)
+        self.assertEqual(price, 1290)
+        price, option = scraper.pick_option(DETAIL_DATA, 1450)
+        self.assertEqual(price, 1500)
+
+    def test_enrich_deals_caches_detail(self):
+        from unittest import mock
+        cfg = test_cfg()
+        state = {}
+        deals = [{"id": "deal:VIE:BKK:2027-03-10:2027-03-21:business", "origin": "VIE",
+                  "destination": "BKK", "out_date": "2027-03-10", "ret_date": "2027-03-21",
+                  "cabin": "business", "price": 1290}]
+        with mock.patch.object(scraper, "serpapi_search", return_value=DETAIL_DATA) as m:
+            done = scraper.enrich_deals(deals, cfg, state, date(2026, 12, 27), slots=1)
+            self.assertEqual(done, 1)
+            self.assertEqual(deals[0]["aircraft_summary"], "Airbus A321neo · Boeing 777-300ER")
+            self.assertIn("segments", deals[0]["detail"])
+            self.assertEqual(m.call_count, 1)
+            # druhý beh = cache, žiadny nový request
+            deals2 = [dict(deals[0])]
+            deals2[0].pop("detail", None)
+            deals2[0].pop("aircraft_summary", None)
+            done2 = scraper.enrich_deals(deals2, cfg, state, date(2026, 12, 28), slots=1)
+            self.assertEqual(done2, 0)
+            self.assertEqual(m.call_count, 1)
+            self.assertEqual(deals2[0]["aircraft_summary"], "Airbus A321neo · Boeing 777-300ER")
+
+    def test_enrich_respects_monthly_cap(self):
+        from unittest import mock
+        cfg = test_cfg()
+        cfg["budget"]["enrich_monthly"] = 0
+        state = {}
+        deals = [{"id": "deal:VIE:BKK:2027-03-10:2027-03-21:business", "origin": "VIE",
+                  "destination": "BKK", "out_date": "2027-03-10", "ret_date": "2027-03-21",
+                  "cabin": "business", "price": 1290}]
+        with mock.patch.object(scraper, "serpapi_search") as m:
+            done = scraper.enrich_deals(deals, cfg, state, date(2026, 12, 27), slots=1)
+            self.assertEqual(done, 0)
+            m.assert_not_called()
+
+    def test_prune_enrichment_keeps_only_current_deals(self):
+        state = {"enrichment": {"a": {"detail": {"fetched_at": "2026-12-27T06:00:00Z"}},
+                                "b": {"detail": {"fetched_at": "2026-12-27T06:00:00Z"}}}}
+        scraper.prune_enrichment(state, [{"id": "a"}])
+        self.assertEqual(list(state["enrichment"].keys()), ["a"])
+
+
+class PlannerTests(unittest.TestCase):
+    def test_free_budget_rotates_origins(self):
+        cfg = test_cfg()
+        cfg["budget"]["monthly_requests"] = 230
+        today = date(2027, 1, 1)
+        state = {}
+        seen = set()
+        for _ in range(4):
+            picked = scraper.plan_deal_origins(cfg, state, today)
+            self.assertGreaterEqual(len(picked), 1)
+            self.assertLess(len(picked), 4)
+            seen.update(picked)
+        self.assertEqual(seen, set(cfg["deals"]["origins"]))
+
+    def test_large_budget_returns_all_origins(self):
+        cfg = test_cfg()
+        cfg["budget"]["monthly_requests"] = 950
+        state = {}
+        picked = scraper.plan_deal_origins(cfg, state, date(2027, 1, 1))
+        self.assertEqual(picked, [str(o).upper() for o in cfg["deals"]["origins"]])
+        self.assertNotIn("deal_cursor", state)
+
+    def test_watch_reserve_counts_remaining_watch_days(self):
+        cfg = test_cfg()
+        reserve_start = scraper.watch_reserve_requests(cfg, date(2027, 1, 1))
+        reserve_end = scraper.watch_reserve_requests(cfg, date(2027, 1, 29))
+        self.assertGreater(reserve_start, reserve_end)
+        self.assertEqual(reserve_end, 0)
+
+
+class WatchIssueTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import sys as _sys
+        _sys.path.insert(0, str(ROOT / "scripts"))
+        import watchlist_from_issue as wfi
+        cls.wfi = wfi
+        cls.airports = wfi.load_airports()
+        cls.aliases = wfi.load_aliases()
+
+    def test_parse_body(self):
+        parsed = self.wfi.parse_body("**origin:** VIE\n- destination: DPS\nlabel: Bali\n"
+                                     "max_price: 1600\ntrip_nights: 10,14\nneznáme: x")
+        self.assertEqual(parsed["origin"], "VIE")
+        self.assertEqual(parsed["destination"], "DPS")
+        self.assertEqual(parsed["max_price"], "1600")
+        self.assertNotIn("neznáme", parsed)
+
+    def test_lookup_alias_and_code(self):
+        a, _ = self.wfi.lookup_airport("bali", self.airports, self.aliases)
+        self.assertEqual(a["iata"], "DPS")
+        self.assertEqual(a["_label"], "Bali")
+        a, _ = self.wfi.lookup_airport("tokio", self.airports, self.aliases)
+        self.assertEqual(a["iata"], "HND")
+        a, candidates = self.wfi.lookup_airport("DPS", self.airports, self.aliases)
+        self.assertEqual(a["iata"], "DPS")
+        self.assertEqual(len(candidates), 1)
+
+    def test_lookup_ambiguous_city(self):
+        a, candidates = self.wfi.lookup_airport("rome", self.airports, self.aliases)
+        self.assertIsNone(a)
+        self.assertGreater(len(candidates), 1)
+
+    def test_add_route_ok(self):
+        cfg = test_cfg()
+        routes = []
+        route, comment = self.wfi.add_route(
+            {"origin": "VIE", "destination": "bali", "max_price": "1500", "trip_nights": "10,14"},
+            cfg, routes, self.airports, self.aliases)
+        self.assertIsNotNone(route)
+        self.assertEqual(route["destination"], "DPS")
+        self.assertEqual(route["label"], "Bali")
+        self.assertEqual(route["max_price"], 1500)
+        self.assertEqual(route["trip_nights"], [10, 14])
+        self.assertIn("Pridané", comment)
+
+    def test_add_route_duplicate_and_bad_origin(self):
+        cfg = test_cfg()
+        routes = [{"id": "vie-dps", "origin": "VIE", "destination": "DPS", "max_price": 1700}]
+        route, comment = self.wfi.add_route(
+            {"origin": "VIE", "destination": "DPS", "max_price": "1500"},
+            cfg, routes, self.airports, self.aliases)
+        self.assertIsNone(route)
+        self.assertIn("už je na watchliste", comment)
+        route, comment = self.wfi.add_route(
+            {"origin": "XXX", "destination": "DPS"},
+            cfg, routes, self.airports, self.aliases)
+        self.assertIsNone(route)
+        self.assertIn("Neznáme letisko odletu", comment)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

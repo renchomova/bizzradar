@@ -7,6 +7,8 @@
   var WATCH = Array.isArray(DATA.watch) ? DATA.watch.slice() : [];
   var HISTORY = DATA.history || {};
   var CURRENCY = DATA.currency || 'EUR';
+  var SETTINGS = DATA.settings || {};
+  var REPO_URL = 'https://github.com/renchomova/letenky';
 
   var state = {
     origin: 'all',
@@ -17,6 +19,9 @@
   };
 
   var ALL_ORIGINS = [];
+  (SETTINGS.origins && SETTINGS.origins.length ? SETTINGS.origins : []).forEach(function (o) {
+    if (ALL_ORIGINS.indexOf(o) === -1) ALL_ORIGINS.push(o);
+  });
   DEALS.forEach(function (d) { if (d.origin && ALL_ORIGINS.indexOf(d.origin) === -1) ALL_ORIGINS.push(d.origin); });
   WATCH.forEach(function (w) { if (w.origin && ALL_ORIGINS.indexOf(w.origin) === -1) ALL_ORIGINS.push(w.origin); });
   ALL_ORIGINS.sort();
@@ -29,6 +34,8 @@
     return Math.ceil(max / 100) * 100;
   })();
   state.maxPrice = PRICE_CEIL;
+
+  var PLANE_SVG = '<svg class="ico-plane" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>';
 
   // ---------- helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -61,6 +68,20 @@
     return d.getDate() + '. ' + (d.getMonth() + 1) + '. ' + d.getFullYear() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
   }
 
+  function fmtClock(value) {
+    if (!value) return '';
+    var m = String(value).match(/(\d{2}):(\d{2})/);
+    return m ? m[1] + ':' + m[2] : String(value);
+  }
+
+  function fmtDuration(minutes) {
+    var m = Number(minutes || 0);
+    if (!m) return '';
+    var h = Math.floor(m / 60);
+    var rest = m % 60;
+    return h + ' h' + (rest ? ' ' + rest + ' min' : '');
+  }
+
   function stopsLabel(stops) {
     var n = Number(stops || 0);
     if (n === 0) return 'priamy let';
@@ -78,6 +99,11 @@
   function initials(city, dest) {
     var s = String(city || dest || '??').trim();
     return s.slice(0, 2).toUpperCase();
+  }
+
+  function cabinLabel(cabin) {
+    var map = { business: 'Business', economy: 'Economy', premium_economy: 'Premium economy', first: 'First' };
+    return map[cabin] || (cabin ? String(cabin) : 'Business');
   }
 
   // ---------- stats ----------
@@ -119,7 +145,7 @@
       if (state.stops !== 'any' && Number(d.stops || 0) > Number(state.stops)) return false;
       if (state.maxPrice !== null && Number(d.price) > state.maxPrice) return false;
       if (q) {
-        var hay = [d.city, d.country, d.destination, d.origin, d.airline].join(' ').toLowerCase();
+        var hay = [d.city, d.country, d.destination, d.origin, d.airline, d.aircraft_summary].join(' ').toLowerCase();
         if (hay.indexOf(q) === -1) return false;
       }
       return true;
@@ -140,16 +166,19 @@
       ? '<img src="' + esc(d.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">'
       : '';
     var meta = [];
-    if (d.airline) meta.push('<span>✈ ' + esc(d.airline) + '</span>');
+    if (d.airline) meta.push('<span>' + PLANE_SVG + esc(d.airline) + '</span>');
     meta.push('<span>' + esc(stopsLabel(d.stops)) + '</span>');
     if (d.nights) meta.push('<span>' + esc(nightsLabel(d.nights)) + '</span>');
-    if (d.flight_minutes) meta.push('<span>' + Math.floor(d.flight_minutes / 60) + ' h ' + (d.flight_minutes % 60 ? (d.flight_minutes % 60) + ' min' : '') + '</span>');
+    if (d.flight_minutes) meta.push('<span>' + esc(fmtDuration(d.flight_minutes)) + '</span>');
 
     var verdict = '';
     if (d.avg_price && d.price) {
       var ratio = d.price / d.avg_price;
       verdict = ratio <= 0.5 ? 'výborná cena' : (ratio <= 0.65 ? 'dobrá cena' : '');
     }
+    var aircraft = d.aircraft_summary
+      ? '<div class="deal-aircraft">' + PLANE_SVG + '<span>' + esc(d.aircraft_summary) + '</span></div>'
+      : '';
 
     return '' +
       '<article class="deal-card">' +
@@ -168,8 +197,12 @@
           (verdict ? '<div class="deal-verdict">' + esc(verdict) + '</div>' : '') +
           '<div class="deal-dates">' + esc(fmtDate(d.out_date)) + (d.ret_date ? ' – ' + esc(fmtDate(d.ret_date)) : '') + '</div>' +
           '<div class="deal-meta">' + meta.join('') + '</div>' +
-          '<div class="deal-route">' + esc(d.origin) + ' → ' + esc(d.destination) + ' · ' + esc((d.cabin || 'business').toUpperCase()) + '</div>' +
-          '<a class="deal-btn" href="' + esc(d.link || '#') + '" target="_blank" rel="noopener">Otvoriť na Google Flights ↗</a>' +
+          aircraft +
+          '<div class="deal-route">' + esc(d.origin) + ' → ' + esc(d.destination) + ' · ' + esc(cabinLabel(d.cabin).toUpperCase()) + '</div>' +
+          '<div class="deal-actions">' +
+            '<button type="button" class="deal-btn secondary" data-detail="' + esc(d.id) + '">Detaily letu</button>' +
+            '<a class="deal-btn" href="' + esc(d.link || '#') + '" target="_blank" rel="noopener">Google Flights ↗</a>' +
+          '</div>' +
         '</div>' +
       '</article>';
   }
@@ -193,9 +226,7 @@
     var pts = points.slice(-24).map(function (p) { return Number(p[1]); });
     var min = Math.min.apply(null, pts);
     var max = Math.max.apply(null, pts);
-    if (threshold && threshold > 0 && threshold >= min && threshold <= max) {
-      // threshold sa zmestí do rozsahu
-    } else {
+    if (!(threshold && threshold > 0 && threshold >= min && threshold <= max)) {
       threshold = null;
     }
     var w = 140, h = 40, pad = 4;
@@ -231,18 +262,21 @@
       : '<span class="watch-price">–</span>';
     var dates = w.out_date ? fmtDate(w.out_date) + (w.ret_date ? ' – ' + fmtDate(w.ret_date) : '') : 'zatiaľ nekontrolované';
     var checked = w.checked_at ? 'kontrola ' + fmtDateTime(w.checked_at) : '';
+    var aircraft = w.aircraft_summary ? '<span class="watch-aircraft">' + PLANE_SVG + esc(w.aircraft_summary) + '</span>' : '';
     return '' +
       '<div class="watch-row' + (w.hit ? ' hit' : '') + '">' +
         '<div>' +
           '<div class="watch-route"><span class="watch-code">' + esc(w.origin) + '</span><span class="watch-arrow">→</span>' +
             '<span class="watch-code">' + esc(w.destination) + '</span></div>' +
           '<div class="watch-label">' + esc(w.label || '') + ' · ' + esc(dates) + '</div>' +
+          aircraft +
         '</div>' +
         '<div class="watch-price-block">' + priceHtml +
           '<div class="watch-target">cieľ <b>≤ ' + fmtPrice(w.max_price) + '</b>' + (w.hit ? ' · <span style="color:var(--good);font-weight:700;">pod prahom</span>' : '') + '</div>' +
         '</div>' +
         '<div class="watch-trend">' + sparkline(points, w.max_price) + '</div>' +
         '<div class="watch-action">' +
+          '<button type="button" class="watch-link watch-detail" data-watch-detail="' + esc(w.id) + '">Detail letu</button>' +
           '<a class="watch-link" href="' + esc(w.link || '#') + '" target="_blank" rel="noopener">Google Flights ↗</a>' +
           (checked ? '<span class="watch-checked">' + esc(checked) + '</span>' : '') +
         '</div>' +
@@ -252,12 +286,319 @@
   function renderWatch() {
     var box = $('watch-list');
     if (!WATCH.length) {
-      box.innerHTML = '<div class="empty">Watchlist je prázdny.</div>';
+      box.innerHTML = '<div class="empty">Watchlist je prázdny. Pridaj mesto cez „+ Pridať mesto“.</div>';
     } else {
       box.innerHTML = WATCH.map(watchRow).join('');
     }
     var hits = WATCH.filter(function (w) { return w.hit; }).length;
     $('watch-count').textContent = WATCH.length + ' trás · ' + hits + ' pod prahom';
+  }
+
+  // ---------- detail modal ----------
+  function findDeal(id) {
+    for (var i = 0; i < DEALS.length; i++) { if (DEALS[i].id === id) return DEALS[i]; }
+    return null;
+  }
+  function findWatch(id) {
+    for (var i = 0; i < WATCH.length; i++) { if (WATCH[i].id === id) return WATCH[i]; }
+    return null;
+  }
+
+  function segmentHtml(seg) {
+    var cls = seg.travel_class ? String(seg.travel_class) : '';
+    return '' +
+      '<div class="flight-seg">' +
+        '<div class="seg-col">' +
+          '<div class="seg-time">' + esc(fmtClock(seg.departure)) + '</div>' +
+          '<div class="seg-code">' + esc(seg.from || '') + '</div>' +
+          '<div class="seg-airport">' + esc(seg.from_name || '') + '</div>' +
+        '</div>' +
+        '<div class="seg-mid">' +
+          '<div class="seg-dur">' + esc(fmtDuration(seg.duration)) + '</div>' +
+          '<div class="seg-track" aria-hidden="true"><span></span></div>' +
+          '<div class="seg-airline">' + esc(seg.airline || '') + (seg.flight_number ? ' · ' + esc(seg.flight_number) : '') + '</div>' +
+          (seg.airplane ? '<div class="seg-plane">' + PLANE_SVG + esc(seg.airplane) + '</div>' : '') +
+          (cls ? '<div class="seg-class">' + esc(cabinLabel(cls.toLowerCase().replace(' ', '_'))) + '</div>' : '') +
+        '</div>' +
+        '<div class="seg-col right">' +
+          '<div class="seg-time">' + esc(fmtClock(seg.arrival)) + '</div>' +
+          '<div class="seg-code">' + esc(seg.to || '') + '</div>' +
+          '<div class="seg-airport">' + esc(seg.to_name || '') + '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function detailHtml(item, isWatch) {
+    var detail = item.detail || {};
+    var segs = detail.segments || [];
+    var layovers = detail.layovers || [];
+    var header = '' +
+      '<div class="modal-head">' +
+        '<div class="modal-eyebrow">' + (isWatch ? 'Watchlist · ' : 'Deal radar · ') + esc(cabinLabel(item.cabin)) + ' trieda</div>' +
+        '<h3 id="modal-title">' + esc(item.city || item.label || item.destination) +
+          (item.country ? ' <span>' + esc(item.country) + '</span>' : '') + '</h3>' +
+        '<div class="modal-sub">' + esc(item.origin) + ' → ' + esc(item.destination) + ' · ' +
+          esc(fmtDate(item.out_date)) + (item.ret_date ? ' – ' + esc(fmtDate(item.ret_date)) : '') +
+          (item.nights ? ' · ' + esc(nightsLabel(item.nights)) : '') + '</div>' +
+      '</div>';
+
+    var priceBlock = '' +
+      '<div class="modal-price-row">' +
+        '<div class="modal-price">' + fmtPrice(item.price) + '</div>' +
+        (item.avg_price ? '<div class="modal-avg">bežne ' + fmtPrice(item.avg_price) + '</div>' : '') +
+        (item.discount ? '<div class="modal-disc">−' + Number(item.discount) + ' %</div>' : '') +
+        (isWatch
+          ? '<div class="modal-score">cieľ ≤ ' + fmtPrice(item.max_price) + '</div>'
+          : '<div class="modal-score">skóre ' + esc(item.score == null ? '–' : item.score) + '</div>') +
+      '</div>';
+
+    var body = '';
+    if (segs.length) {
+      body = '<div class="segs">' + segs.map(segmentHtml).join('') + '</div>';
+      if (layovers.length) {
+        body += layovers.map(function (l) {
+          return '<div class="layover">' + (l.overnight ? 'Nocľah v ' : 'Prestup v ') + esc(l.id || '') +
+            (l.name ? ' · ' + esc(l.name) : '') + (l.duration ? ' · ' + esc(fmtDuration(l.duration)) : '') + '</div>';
+        }).join('');
+      }
+    } else {
+      body = '<div class="modal-pending">Detaily letu (typ lietadla, časy, prestupy) sa doplnia pri najbližšom behu scrapera.</div>';
+    }
+
+    var meta = [];
+    if (item.airline) meta.push('<span>' + PLANE_SVG + esc(item.airline) + '</span>');
+    if (item.stops !== null && item.stops !== undefined) meta.push('<span>' + esc(stopsLabel(item.stops)) + '</span>');
+    if (detail.total_duration) meta.push('<span>spolu ' + esc(fmtDuration(detail.total_duration)) + '</span>');
+    if (detail.carbon_kg) meta.push('<span>CO₂ ' + esc(detail.carbon_kg) + ' kg</span>');
+
+    var cabinNote = '<div class="cabin-note">' +
+      '<strong>Business trieda</strong> – pohodlné sedadlo, prioritný nástup a batožina podľa tarify. ' +
+      'Podmienky (batožina, zmena, refundácia) skontroluj pri rezervácii.</div>';
+
+    return header + priceBlock +
+      '<div class="modal-meta">' + meta.join('') + '</div>' +
+      cabinNote +
+      body +
+      '<div class="modal-actions">' +
+        '<a class="deal-btn" href="' + esc(item.link || '#') + '" target="_blank" rel="noopener">Otvoriť na Google Flights ↗</a>' +
+      '</div>' +
+      '<div class="modal-hint">Cena je orientačná z Google Flights v čase behu – nie je to rezervácia.</div>';
+  }
+
+  var lastFocus = null;
+
+  function openModal(item, isWatch) {
+    var modal = $('modal');
+    lastFocus = document.activeElement;
+    $('modal-content').innerHTML = detailHtml(item, isWatch);
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    var closeBtn = modal.querySelector('.modal-close');
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function closeModal() {
+    var modal = $('modal');
+    if (modal.hidden) return;
+    modal.hidden = true;
+    document.body.classList.remove('modal-open');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  // ---------- add to watchlist (GitHub issue) ----------
+  var airportsCache = null;
+  var aliasesCache = {};
+  var airportsLoading = null;
+  var selectedAirport = null;
+
+  function loadAirports() {
+    if (airportsCache) return Promise.resolve(airportsCache);
+    if (airportsLoading) return airportsLoading;
+    airportsLoading = Promise.all([
+      fetch('./airports.json').then(function (r) { if (!r.ok) throw new Error('airports'); return r.json(); }),
+      fetch('./airport_aliases.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+    ]).then(function (res) {
+      airportsCache = res[0];
+      aliasesCache = res[1] || {};
+      return airportsCache;
+    }).catch(function () { airportsLoading = null; return []; });
+    return airportsLoading;
+  }
+
+  function haystack(a) {
+    return ((a.city || '') + ' ' + (a.name || '') + ' ' + (a.country || '') + ' ' + a.iata).toLowerCase();
+  }
+
+  function findByIata(list, code) {
+    code = String(code || '').toUpperCase();
+    for (var i = 0; i < list.length; i++) { if (list[i].iata === code) return list[i]; }
+    return null;
+  }
+
+  function capFirst(s) {
+    s = String(s || '');
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  function searchAirports(list, query) {
+    var q = String(query || '').trim().toLowerCase();
+    if (!q) return [];
+    var tokens = q.split(/[\s,]+/).filter(Boolean);
+    var out = [];
+    var seen = {};
+    function push(a, label) {
+      if (!a || seen[a.iata]) return;
+      seen[a.iata] = true;
+      var copy = {};
+      for (var k in a) { if (Object.prototype.hasOwnProperty.call(a, k)) copy[k] = a[k]; }
+      if (label) copy._label = label;
+      out.push(copy);
+    }
+    if (aliasesCache[q]) {
+      push(findByIata(list, aliasesCache[q]), capFirst(q));
+    }
+    if (/^[a-z]{3}$/.test(q)) {
+      push(findByIata(list, q.toUpperCase()), null);
+    }
+    tokens.forEach(function (t) {
+      if (aliasesCache[t]) push(findByIata(list, aliasesCache[t]), capFirst(t));
+    });
+    if (out.length) return out.slice(0, 7);
+
+    var hits = list.filter(function (a) {
+      var h = haystack(a);
+      return tokens.every(function (t) { return h.indexOf(t) !== -1; });
+    });
+    hits.sort(function (a, b) {
+      var ac = (a.city || '').toLowerCase().indexOf(q) === 0 ? 0 : 1;
+      var bc = (b.city || '').toLowerCase().indexOf(q) === 0 ? 0 : 1;
+      return ac - bc || (a.city || '').length - (b.city || '').length || a.iata.localeCompare(b.iata);
+    });
+    hits.slice(0, 7).forEach(function (a) { push(a, null); });
+    return out;
+  }
+
+  function setSelectedAirport(a) {
+    selectedAirport = a || null;
+    var input = $('add-destination');
+    var hint = $('add-resolve');
+    if (a) {
+      input.value = (a._label || a.city || a.name) + ' (' + a.iata + ')';
+      hint.textContent = '✓ ' + a.iata + ' – ' + a.name + (a.country ? ', ' + a.country : '');
+    } else {
+      hint.textContent = '';
+    }
+  }
+
+  function hideSuggestions() {
+    $('add-suggestions').hidden = true;
+    $('add-destination').setAttribute('aria-expanded', 'false');
+  }
+
+  function setupAddForm() {
+    var originSel = $('add-origin');
+    var originList = (SETTINGS.watchlist_origins && SETTINGS.watchlist_origins.length)
+      ? SETTINGS.watchlist_origins : ALL_ORIGINS;
+    originSel.innerHTML = originList.map(function (o) { return '<option value="' + esc(o) + '">' + esc(o) + '</option>'; }).join('');
+
+    var input = $('add-destination');
+    var box = $('add-suggestions');
+    var debounce = null;
+
+    input.addEventListener('input', function () {
+      selectedAirport = null;
+      $('add-resolve').textContent = '';
+      clearTimeout(debounce);
+      var q = input.value;
+      if (!q || q.length < 2) { hideSuggestions(); return; }
+      debounce = setTimeout(function () {
+        loadAirports().then(function (list) {
+          var hits = searchAirports(list, q);
+          if (!hits.length) {
+            box.innerHTML = '<div class="combo-empty">Nič som nenašiel – skús iný názov alebo IATA kód.</div>';
+          } else {
+            box.innerHTML = hits.map(function (a, idx) {
+              return '<button type="button" class="combo-item" role="option" data-idx="' + idx + '">' +
+                '<b>' + esc(a.iata) + '</b><span>' + esc(a.city || a.name) + ', ' + esc(a.country) + '</span>' +
+                '<em>' + esc(a.name) + '</em></button>';
+            }).join('');
+            Array.prototype.forEach.call(box.querySelectorAll('.combo-item'), function (btn) {
+              btn.addEventListener('click', function () {
+                setSelectedAirport(hits[Number(btn.getAttribute('data-idx'))]);
+                hideSuggestions();
+                input.focus();
+              });
+            });
+          }
+          box.hidden = false;
+          input.setAttribute('aria-expanded', 'true');
+        });
+      }, 160);
+    });
+
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') hideSuggestions();
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!box.hidden && !box.contains(e.target) && e.target !== input) hideSuggestions();
+    });
+
+    $('add-panel').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var note = $('add-note');
+      var origin = originSel.value;
+      var iata = selectedAirport ? selectedAirport.iata : '';
+      if (!iata) {
+        var raw = input.value.trim().toUpperCase();
+        var codeMatch = raw.match(/\(([A-Z]{3})\)\s*$/);
+        if (codeMatch) iata = codeMatch[1];
+        else if (/^[A-Z]{3}$/.test(raw)) iata = raw;
+      }
+      if (!iata) {
+        note.textContent = 'Vyber mesto alebo letisko zo zoznamu (alebo napíš 3-písmenový kód letiska).';
+        note.classList.add('warn');
+        input.focus();
+        return;
+      }
+      var price = parseInt($('add-price').value, 10);
+      var nMin = parseInt($('add-nights-min').value, 10);
+      var nMax = parseInt($('add-nights-max').value, 10);
+      if (!(price >= 100)) { note.textContent = 'Zadaj cieľovú cenu aspoň 100 €.'; note.classList.add('warn'); return; }
+      if (!(nMin >= 1) || !(nMax >= nMin)) { note.textContent = 'Noci musia byť min ≥ 1 a max ≥ min.'; note.classList.add('warn'); return; }
+
+      var label = selectedAirport
+        ? (selectedAirport._label || (selectedAirport.city || selectedAirport.name || iata).split(',')[0])
+        : iata;
+      var title = '[watchlist] ' + origin + ' → ' + iata + ' – ' + label;
+      var bodyLines = [
+        'origin: ' + origin,
+        'destination: ' + iata,
+        'label: ' + label,
+        'max_price: ' + price,
+        'trip_nights: ' + nMin + ',' + nMax
+      ];
+      var url = REPO_URL + '/issues/new?title=' + encodeURIComponent(title) +
+        '&body=' + encodeURIComponent(bodyLines.join('\n'));
+      note.textContent = 'Otváram GitHub issue – tam klikni „Submit new issue“.';
+      note.classList.remove('warn');
+      window.open(url, '_blank', 'noopener');
+    });
+  }
+
+  function setupAddToggle() {
+    var btn = $('toggle-add');
+    var panel = $('add-panel');
+    btn.addEventListener('click', function () {
+      var open = panel.hidden;
+      panel.hidden = !open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.textContent = open ? '× Zavrieť' : '+ Pridať mesto';
+      if (open) {
+        loadAirports();
+        $('add-destination').focus();
+      }
+    });
   }
 
   // ---------- init ----------
@@ -277,6 +618,28 @@
       state.maxPrice = Number(range.value);
       renderDeals();
     });
+
+    $('deals-grid').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('[data-detail]') : null;
+      if (!btn) return;
+      var deal = findDeal(btn.getAttribute('data-detail'));
+      if (deal) openModal(deal, false);
+    });
+
+    $('watch-list').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('[data-watch-detail]') : null;
+      if (!btn) return;
+      var w = findWatch(btn.getAttribute('data-watch-detail'));
+      if (w) openModal(w, true);
+    });
+
+    var modal = $('modal');
+    modal.addEventListener('click', function (e) {
+      if (e.target.hasAttribute && e.target.hasAttribute('data-close')) closeModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeModal();
+    });
   }
 
   function init() {
@@ -287,6 +650,8 @@
     bind();
     renderDeals();
     renderWatch();
+    setupAddForm();
+    setupAddToggle();
   }
 
   if (document.readyState === 'loading') {

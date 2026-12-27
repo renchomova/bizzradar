@@ -39,7 +39,7 @@
     <section class="hero">
       <p class="eyebrow">Business trieda · VIE · BUD · PRG · KSC</p>
       <h1>Letenky, ktoré <span>stojia za to.</span></h1>
-      <p>Deals radar sleduje Google Flights z Viedne, Budapešti, Prahy a Košíc a watchlist trás stráži ceny, ktoré si nechceš nechať ujsť. Keď sa objaví niečo nad prahom, príde ti email.</p>
+      <p>Deals radar kontroluje Google Flights 3× denne a watchlist trás stráži ceny, ktoré si nechceš nechať ujsť. Pri každej ponuke vidíš aj typ lietadla a celý priebeh letu v business triede.</p>
 
       <div class="stats" id="stats" aria-live="polite">
         <div class="stat accent"><div class="stat-label">Aktívne ponuky</div><div class="stat-value" id="stat-deals">–</div></div>
@@ -53,7 +53,7 @@
       <div class="section-head">
         <div>
           <h2>Najlepšie ponuky</h2>
-          <p>Zoradené podľa skóre: zľava vs. bežná cena, kvalita letu a vývoj ceny.</p>
+          <p>Zoradené podľa skóre: zľava vs. bežná cena, kvalita letu a vývoj ceny. Klikni na detaily a uvidíš lietadlo aj úseky letu.</p>
         </div>
         <span class="count-pill" id="deals-count">–</span>
       </div>
@@ -96,10 +96,47 @@
       <div class="section-head">
         <div>
           <h2>Watchlist trás</h2>
-          <p>Ceny, ktoré aktívne strážime. Zelená = aktuálna cena je pod tvojím prahom.</p>
+          <p>Ceny, ktoré aktívne strážime. Zelená = aktuálna cena je pod tvojím prahom. Klikni na „Detail letu“ a uvidíš lietadlo.</p>
         </div>
-        <span class="count-pill" id="watch-count">–</span>
+        <div class="head-actions">
+          <span class="count-pill" id="watch-count">–</span>
+          <button type="button" class="btn-ghost" id="toggle-add" aria-expanded="false" aria-controls="add-panel">+ Pridať mesto</button>
+        </div>
       </div>
+
+      <form class="add-panel" id="add-panel" hidden novalidate>
+        <div class="add-head">
+          <strong>Nová trasa na watchlist</strong>
+          <span>Vyber odlet a mesto alebo letisko. Po odoslaní formulár otvorí GitHub issue, kde klikneš <em>Submit new issue</em> – bot trasu do minúty pridá k watchlistu.</span>
+        </div>
+        <div class="add-grid">
+          <label class="field">Odkiaľ
+            <select id="add-origin"></select>
+          </label>
+          <label class="field field-grow">Kam (mesto alebo letisko)
+            <span class="combo">
+              <input type="text" id="add-destination" placeholder="napr. Bali, Tokio, DPS…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="add-suggestions">
+              <div class="combo-list" id="add-suggestions" hidden role="listbox"></div>
+            </span>
+            <span class="field-hint" id="add-resolve"></span>
+          </label>
+          <label class="field">Cieľová cena (€)
+            <input type="number" id="add-price" value="1500" min="100" step="50" inputmode="numeric">
+          </label>
+          <label class="field">Nocí (min – max)
+            <span class="two-inputs">
+              <input type="number" id="add-nights-min" value="10" min="1" max="60" inputmode="numeric" aria-label="Minimálne noci">
+              <span>–</span>
+              <input type="number" id="add-nights-max" value="14" min="1" max="60" inputmode="numeric" aria-label="Maximálne noci">
+            </span>
+          </label>
+        </div>
+        <div class="add-actions">
+          <button type="submit" class="btn-primary" id="add-submit">Pridať na watchlist ↗</button>
+          <span class="add-note" id="add-note">Trasa sa ukáže po najbližšom behu; prvú cenu watchlist skontroluje v Po/Št ráno.</span>
+        </div>
+      </form>
+
       <div class="watch-list" id="watch-list"></div>
     </section>
 
@@ -112,8 +149,12 @@
       </div>
       <div class="how">
         <div class="how-card">
-          <h3>Deals radar</h3>
-          <p>Raz denne stiahne Google Flights Deals pre letiská <code>VIE, BUD, PRG, KSC</code>. Filtruje business lety 5–16 nocí, max 1 prestup, zľava aspoň 25 % a cena do 4 000 €.</p>
+          <h3>Deals radar 3× denne</h3>
+          <p>Ráno, na obed a večer stiahne Google Flights Deals pre letiská <code>VIE, BUD, PRG, KSC</code>. Filtruje business lety 5–16 nocí, max 1 prestup, zľava aspoň 25 % a cena do 4 000 €.</p>
+        </div>
+        <div class="how-card">
+          <h3>Typ lietadla a úseky</h3>
+          <p>K novej ponuke scraper doplní detail letu – lietadlo na každom úseku, časy, prestupy a trvanie. V modále „Detaily letu“ vidíš celú cestu v business triede.</p>
         </div>
         <div class="how-card">
           <h3>Skóre 0–100</h3>
@@ -124,7 +165,7 @@
           <p>Keď sa nájde nová ponuka nad prahom, príde jeden digest. Rovnaká ponuka sa neposiela dvakrát a trasa má 7-dňový cooldown, pokiaľ cena neklesne aspoň o 15 %.</p>
         </div>
       </div>
-      <p class="note">Ceny sú orientačné snapshoty z Google Flights v čase behu, nie rezervácia. Pred kúpou skontroluj podmienky business triedy (batožina, zmeny, prestupy) priamo u leteckej spoločnosti. Watchlist prahy sú nastaviteľné v <code>config/settings.yml</code>.</p>
+      <p class="note">Ceny sú orientačné snapshoty z Google Flights v čase behu, nie rezervácia. Typ lietadla je z itinerára Google Flights a môže sa zmeniť pri zmene letového poriadku. Pred kúpou skontroluj podmienky business triedy (batožina, zmeny, prestupy) priamo u leteckej spoločnosti.</p>
     </section>
 
     <footer class="site-footer">
@@ -132,6 +173,14 @@
       <span>Dáta: Google Flights cez SerpApi · <a href="https://github.com/renchomova/letenky" target="_blank" rel="noopener">GitHub</a></span>
     </footer>
   </main>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button type="button" class="modal-close" data-close aria-label="Zavrieť">✕</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
 
   <script src="./data.js"></script>
   <script src="./app.js" defer></script>

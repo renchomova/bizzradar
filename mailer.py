@@ -39,7 +39,8 @@ def _row(item: dict, currency: str) -> str:
     stops_txt = "priamy let" if stops == 0 else ("1 prestup" if stops == 1 else f"{stops} prestupy")
     nights = item.get("nights")
     nights_txt = f"{nights} nocí" if nights else ""
-    meta = " · ".join(x for x in [item.get("airline") or "", stops_txt, nights_txt] if x)
+    meta = " · ".join(x for x in [item.get("airline") or "", item.get("aircraft_summary") or "",
+                                  stops_txt, nights_txt] if x)
     dates = f"{_fmt_date(item.get('out_date'))} – {_fmt_date(item.get('ret_date'))}"
     avg = item.get("avg_price")
     avg_html = (
@@ -123,7 +124,9 @@ def build_digest(items: list, payload: dict, cfg: dict) -> tuple:
         )
         lines.append(
             f"  {i.get('origin')} → {i.get('destination')}, {_fmt_date(i.get('out_date'))} – {_fmt_date(i.get('ret_date'))}, "
-            f"{i.get('airline') or ''}, {'priamy let' if int(i.get('stops') or 0) == 0 else str(i.get('stops')) + ' prestup(y)'}"
+            f"{i.get('airline') or ''}, "
+            + (f"{i.get('aircraft_summary')}, " if i.get("aircraft_summary") else "")
+            + f"{'priamy let' if int(i.get('stops') or 0) == 0 else str(i.get('stops')) + ' prestup(y)'}"
         )
         lines.append(f"  {i.get('link')}")
         lines.append("")

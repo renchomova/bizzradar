@@ -1,0 +1,59 @@
+name: Letenky – watchlist z issue
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: letenky-watchlist
+  cancel-in-progress: false
+
+jobs:
+  process:
+    # iba otvorené issue od vlastníka repa s prefixom [watchlist]
+    if: >-
+      startsWith(github.event.issue.title, '[watchlist]') &&
+      github.event.issue.state == 'open' &&
+      github.event.issue.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Závislosti
+        run: pip install -r requirements.txt
+
+      - name: Spracuj issue
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: python scripts/watchlist_from_issue.py > comment.md
+
+      - name: Commit watchlist
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add config/watchlist.json
+          if git diff --cached --quiet; then
+            echo "Bez zmien."
+          else
+            git commit -m "feat: watchlist + z issue #${{ github.event.issue.number }}"
+            git pull --rebase -q origin main || true
+            git push
+          fi
+
+      - name: Komentár a zatvorenie issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue comment "${{ github.event.issue.number }}" --repo "${{ github.repository }}" --body-file comment.md
+          gh issue close "${{ github.event.issue.number }}" --repo "${{ github.repository }}"
