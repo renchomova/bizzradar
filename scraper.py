@@ -347,6 +347,51 @@ def filter_deals(raw_deals: list, cfg: dict, history: dict, discovered: dict,
 # --------------------------------------------------------------------------- #
 # Deals radar
 # --------------------------------------------------------------------------- #
+def probe_deals(cfg: dict, state: dict, today: date) -> None:
+    """Dočasná diagnostika: overí, ako SerpApi vracia deals pre business."""
+    variants = [
+        ("A business VIE single, defaults", {"departure_id": "VIE", "travel_class": 3}),
+        ("B business VIE single, range+trip", {
+            "departure_id": "VIE", "travel_class": 3,
+            "outbound_date": f"{today.isoformat()},{(today + timedelta(days=180)).isoformat()}",
+            "trip_length": "5,16", "stops": 2, "max_price": 4000,
+        }),
+        ("C business VIE single, gl=us", {
+            "departure_id": "VIE", "travel_class": 3, "gl": "us",
+            "outbound_date": f"{today.isoformat()},{(today + timedelta(days=180)).isoformat()}",
+            "trip_length": "5,16", "stops": 2, "max_price": 4000,
+        }),
+        ("D economy VIE single, range+trip", {
+            "departure_id": "VIE", "travel_class": 1,
+            "outbound_date": f"{today.isoformat()},{(today + timedelta(days=180)).isoformat()}",
+            "trip_length": "5,16", "stops": 2, "max_price": 4000,
+        }),
+    ]
+    for name, extra in variants:
+        params = {"engine": "google_flights_deals", "currency": "EUR", "hl": "en",
+                  "gl": "sk", "type": 1}
+        params.update(extra)
+        try:
+            data = serpapi_search(params, state, cfg, today)
+        except SerpApiError as exc:
+            print("PROBE", name, "ERROR", exc)
+            continue
+        deals = data.get("deals") or []
+        prices = [d.get("price") for d in deals if isinstance(d.get("price"), (int, float))]
+        print(f"PROBE {name}: count={len(deals)} min={min(prices) if prices else None} "
+              f"max={max(prices) if prices else None} "
+              f"with_avg={sum(1 for d in deals if d.get('average_price') is not None)}")
+        print("  search_parameters:", json.dumps(data.get("search_parameters"), ensure_ascii=False))
+        if deals:
+            print("  first:", json.dumps(deals[0], ensure_ascii=False)[:700])
+            long_haul = [d for d in deals if (d.get("flight_duration") or 0) >= 300]
+            print("  long-haul (>=300min):", len(long_haul))
+            for d in long_haul[:3]:
+                print("    lh:", d.get("departure_airport_code"), "→", d.get("arrival_airport_code"),
+                      d.get("name"), d.get("price"), "avg", d.get("average_price"),
+                      "dur", d.get("flight_duration"), "stops", d.get("stops"))
+
+
 def fetch_deals(cfg: dict, state: dict, history: dict, today: date) -> list:
     dcfg = cfg.get("deals", {})
     if not dcfg.get("enabled", True):
@@ -663,7 +708,7 @@ def write_outputs(payload: dict) -> None:
 # --------------------------------------------------------------------------- #
 def main(argv: list | None = None) -> int:
     parser = argparse.ArgumentParser(description="Letenky – business deal radar")
-    parser.add_argument("--mode", choices=["auto", "deals", "watch", "both"], default="auto")
+    parser.add_argument("--mode", choices=["auto", "deals", "watch", "both", "probe"], default="auto")
     parser.add_argument("--no-email", action="store_true", help="neposlať email digest")
     parser.add_argument("--route", help="skontrolovať len jednu watchlist trasu (id)")
     parser.add_argument("--test-email", action="store_true",
@@ -694,6 +739,11 @@ def main(argv: list | None = None) -> int:
     history = load_json(DATA_DIR / "history.json", {})
     prev_payload = load_json(DATA_DIR / "deals.json", {})
     usage = _usage(state, today)
+
+    if args.mode == "probe":
+        probe_deals(cfg, state, today)
+        save_json(DATA_DIR / "state.json", state)
+        return 0
 
     do_deals = args.mode in ("auto", "deals", "both") and cfg.get("deals", {}).get("enabled", True)
     do_watch = args.mode in ("watch", "both") or (

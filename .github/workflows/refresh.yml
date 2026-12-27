@@ -9,7 +9,7 @@ on:
       mode:
         description: "Režim behu"
         type: choice
-        options: [auto, deals, watch, both]
+        options: [auto, deals, watch, both, probe]
         default: auto
 
 permissions:
