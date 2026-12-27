@@ -985,16 +985,20 @@ def main(argv: list | None = None) -> int:
               "Pridaj ho ako GitHub secret (Settings → Secrets and variables → Actions).")
         return 0
 
-    deals, watch_hits = [], []
+    prev_deals = [dict(d) for d in (prev_payload.get("deals") or []) if isinstance(d, dict)]
+    deals = [] if do_deals else prev_deals
+    watch_hits = []
     if do_deals:
         origins_plan = plan_deal_origins(cfg, state, today)
         all_origins = [str(o).upper() for o in cfg.get("deals", {}).get("origins", [])]
         if not origins_plan:
             print("deals: rozpočet na tento mesiac je vyčerpaný – preskakujem")
+            deals = prev_deals
         elif len(origins_plan) < len(all_origins):
             print(f"deals: rozpočet je tesný → rotácia letísk, tento beh: {','.join(origins_plan)}")
         try:
-            deals = fetch_deals(cfg, state, history, today, origins=origins_plan)
+            if origins_plan:
+                deals = fetch_deals(cfg, state, history, today, origins=origins_plan)
             print(f"deals: {len(deals)} ponúk (requesty celkovo: {usage.get('requests')})")
             if deals:
                 enriched = enrich_deals(deals, cfg, state, today)
@@ -1002,8 +1006,10 @@ def main(argv: list | None = None) -> int:
             prune_enrichment(state, deals)
         except BudgetExceeded as exc:
             print(f"! deals: {exc}", file=sys.stderr)
+            deals = prev_deals
         except SerpApiError as exc:
             print(f"CHYBA deals: {exc}", file=sys.stderr)
+            deals = prev_deals
             if "SERPAPI_API_KEY" in str(exc):
                 return 1
 
