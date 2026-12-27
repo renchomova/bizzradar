@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-27T20:47:57Z",
+ "updated_at": "2026-12-27T20:49:07Z",
  "currency": "EUR",
  "demo": false,
  "cabin": "business",
@@ -496,6 +496,6 @@
  },
  "usage": {
   "month": "2026-12",
-  "requests": 9
+  "requests": 10
  }
 }

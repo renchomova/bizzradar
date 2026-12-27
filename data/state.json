@@ -1,7 +1,7 @@
 {
  "usage": {
   "month": "2026-12",
-  "requests": 9
+  "requests": 10
  },
  "watch": {
   "vie-bkk": {
@@ -73,9 +73,16 @@
    "hit": false
   }
  },
- "last_run_at": "2026-12-27T20:47:57Z",
+ "last_run_at": "2026-12-27T20:49:07Z",
  "last_modes": {
   "deals": true,
-  "watch": true
+  "watch": false
+ },
+ "last_debug": {
+  "deals_raw": 30,
+  "deal_filter": {
+   "too_short": 23,
+   "low_discount": 7
+  }
  }
 }
