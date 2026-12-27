@@ -382,5 +382,233 @@
     1490
    ]
   ]
+ },
+ "BUD>DOH|business": {
+  "origin": "BUD",
+  "destination": "DOH",
+  "cabin": "business",
+  "label": "Doha",
+  "points": [
+   [
+    "2026-12-27",
+    1104
+   ]
+  ]
+ },
+ "PRG>NQZ|business": {
+  "origin": "PRG",
+  "destination": "NQZ",
+  "cabin": "business",
+  "label": "Astana",
+  "points": [
+   [
+    "2026-12-27",
+    668
+   ]
+  ]
+ },
+ "PRG>CFU|business": {
+  "origin": "PRG",
+  "destination": "CFU",
+  "cabin": "business",
+  "label": "Corfu",
+  "points": [
+   [
+    "2026-12-27",
+    460
+   ]
+  ]
+ },
+ "PRG>ALA|business": {
+  "origin": "PRG",
+  "destination": "ALA",
+  "cabin": "business",
+  "label": "Almaty",
+  "points": [
+   [
+    "2026-12-27",
+    825
+   ]
+  ]
+ },
+ "BUD>AYT|business": {
+  "origin": "BUD",
+  "destination": "AYT",
+  "cabin": "business",
+  "label": "Antalya",
+  "points": [
+   [
+    "2026-12-27",
+    512
+   ]
+  ]
+ },
+ "VIE>AGA|business": {
+  "origin": "VIE",
+  "destination": "AGA",
+  "cabin": "business",
+  "label": "Agadir",
+  "points": [
+   [
+    "2026-12-27",
+    537
+   ]
+  ]
+ },
+ "PRG>AYT|business": {
+  "origin": "PRG",
+  "destination": "AYT",
+  "cabin": "business",
+  "label": "Antalya",
+  "points": [
+   [
+    "2026-12-27",
+    481
+   ]
+  ]
+ },
+ "VIE>EBL|business": {
+  "origin": "VIE",
+  "destination": "EBL",
+  "cabin": "business",
+  "label": "Erbil",
+  "points": [
+   [
+    "2026-12-27",
+    1267
+   ]
+  ]
+ },
+ "VIE>YUL|business": {
+  "origin": "VIE",
+  "destination": "YUL",
+  "cabin": "business",
+  "label": "Montreal",
+  "points": [
+   [
+    "2026-12-27",
+    2150
+   ]
+  ]
+ },
+ "KSC>DUB|business": {
+  "origin": "KSC",
+  "destination": "DUB",
+  "cabin": "business",
+  "label": "Dublin",
+  "points": [
+   [
+    "2026-12-27",
+    471
+   ]
+  ]
+ },
+ "BUD>KWI|business": {
+  "origin": "BUD",
+  "destination": "KWI",
+  "cabin": "business",
+  "label": "Kuwait City",
+  "points": [
+   [
+    "2026-12-27",
+    1329
+   ]
+  ]
+ },
+ "VIE>ADB|business": {
+  "origin": "VIE",
+  "destination": "ADB",
+  "cabin": "business",
+  "label": "İzmir",
+  "points": [
+   [
+    "2026-12-27",
+    530
+   ]
+  ]
+ },
+ "BUD>FNC|business": {
+  "origin": "BUD",
+  "destination": "FNC",
+  "cabin": "business",
+  "label": "Madeira",
+  "points": [
+   [
+    "2026-12-27",
+    610
+   ]
+  ]
+ },
+ "BUD>SHJ|business": {
+  "origin": "BUD",
+  "destination": "SHJ",
+  "cabin": "business",
+  "label": "Dubai",
+  "points": [
+   [
+    "2026-12-27",
+    1100
+   ]
+  ]
+ },
+ "PRG>JFK|business": {
+  "origin": "PRG",
+  "destination": "JFK",
+  "cabin": "business",
+  "label": "New York",
+  "points": [
+   [
+    "2026-12-27",
+    1850
+   ]
+  ]
+ },
+ "BUD>KEF|business": {
+  "origin": "BUD",
+  "destination": "KEF",
+  "cabin": "business",
+  "label": "Reykjavík",
+  "points": [
+   [
+    "2026-12-27",
+    538
+   ]
+  ]
+ },
+ "PRG>IBZ|business": {
+  "origin": "PRG",
+  "destination": "IBZ",
+  "cabin": "business",
+  "label": "Eivissa",
+  "points": [
+   [
+    "2026-12-27",
+    473
+   ]
+  ]
+ },
+ "PRG>FUE|business": {
+  "origin": "PRG",
+  "destination": "FUE",
+  "cabin": "business",
+  "label": "Fuerteventura",
+  "points": [
+   [
+    "2026-12-27",
+    505
+   ]
+  ]
+ },
+ "BUD>CKG|business": {
+  "origin": "BUD",
+  "destination": "CKG",
+  "cabin": "business",
+  "label": "Chongqing",
+  "points": [
+   [
+    "2026-12-27",
+    1757
+   ]
+  ]
  }
 }
