@@ -1,7 +1,7 @@
 {
  "usage": {
   "month": "2026-12",
-  "requests": 27
+  "requests": 32
  },
  "watch": {
   "vie-bkk": {
@@ -73,7 +73,7 @@
    "hit": false
   }
  },
- "last_run_at": "2026-12-27T21:07:07Z",
+ "last_run_at": "2026-12-27T21:08:22Z",
  "last_modes": {
   "deals": true,
   "watch": false
@@ -281,10 +281,107 @@
     "aircraft_summary": "Airbus A320neo",
     "fetched_at": "2026-12-27T21:07:07Z"
    }
+  },
+  "deal:PRG:CFU:2027-04-03:2027-04-10:business": {
+   "detail": {
+    "segments": [
+     {
+      "airline": "SWISS",
+      "flight_number": "LX 1487",
+      "airplane": "Embraer 195 E2",
+      "from": "PRG",
+      "from_name": "Letiště Václava Havla Praha",
+      "to": "ZRH",
+      "to_name": "Zurich Airport",
+      "departure": "2027-04-03 14:55",
+      "arrival": "2027-04-03 16:15",
+      "duration": 80,
+      "travel_class": "Business Class"
+     },
+     {
+      "airline": "Edelweiss Air",
+      "flight_number": "WK 332",
+      "airplane": "Airbus A320",
+      "from": "ZRH",
+      "from_name": "Zurich Airport",
+      "to": "CFU",
+      "to_name": "Corfu International Airport \"Ioannis Kapodistrias\"",
+      "departure": "2027-04-03 17:50",
+      "arrival": "2027-04-03 20:55",
+      "duration": 125,
+      "travel_class": "Business Class"
+     }
+    ],
+    "layovers": [
+     {
+      "id": "ZRH",
+      "name": "Zurich Airport",
+      "duration": 95,
+      "overnight": false
+     }
+    ],
+    "total_duration": 300,
+    "price": 460,
+    "carbon_kg": 369,
+    "aircraft": [
+     "Embraer 195 E2",
+     "Airbus A320"
+    ],
+    "aircraft_summary": "Embraer 195 E2 · Airbus A320",
+    "fetched_at": "2026-12-27T21:08:11Z"
+   }
+  },
+  "deal:PRG:ALA:2027-01-22:2027-01-29:business": {
+   "detail": {
+    "segments": [
+     {
+      "airline": "Azerbaijan Airlines",
+      "flight_number": "J2 110",
+      "airplane": "Airbus A320neo",
+      "from": "PRG",
+      "from_name": "Letiště Václava Havla Praha",
+      "to": "GYD",
+      "to_name": "Heydar Aliyev International Airport",
+      "departure": "2027-01-22 12:15",
+      "arrival": "2027-01-22 19:40",
+      "duration": 265,
+      "travel_class": "Business Class"
+     },
+     {
+      "airline": "Azerbaijan Airlines",
+      "flight_number": "J2 53",
+      "airplane": "Airbus A320neo",
+      "from": "GYD",
+      "from_name": "Heydar Aliyev International Airport",
+      "to": "ALA",
+      "to_name": "Almaty International Airport",
+      "departure": "2027-01-22 21:20",
+      "arrival": "2027-01-23 01:35",
+      "duration": 195,
+      "travel_class": "Business Class"
+     }
+    ],
+    "layovers": [
+     {
+      "id": "GYD",
+      "name": "Heydar Aliyev International Airport",
+      "duration": 100,
+      "overnight": false
+     }
+    ],
+    "total_duration": 560,
+    "price": 1021,
+    "carbon_kg": 668,
+    "aircraft": [
+     "Airbus A320neo"
+    ],
+    "aircraft_summary": "Airbus A320neo",
+    "fetched_at": "2026-12-27T21:08:22Z"
+   }
   }
  },
  "enrich_usage": {
   "month": "2026-12",
-  "requests": 2
+  "requests": 4
  }
 }
