@@ -471,7 +471,7 @@
         '<div class="watch-price-block">' + priceHtml +
           '<div class="watch-target">cieľ <b>≤ ' + fmtPrice(w.max_price) + '</b>' + (w.hit ? ' · <span style="color:var(--good);font-weight:700;">pod prahom</span>' : '') + '</div>' +
           (w.picked_preferred && w.cheapest_airline
-            ? '<div class="watch-picked">★ preferovaná aerolinka · najlacnejšie celkovo ' + esc(w.cheapest_airline) + ' ' + fmtPrice(w.cheapest_price) + '</div>'
+            ? '<div class="watch-picked" title="Vybraná preferovaná aerolinka; najlacnejšie celkovo ' + esc(w.cheapest_airline) + ' ' + fmtPrice(w.cheapest_price) + '">★ preferovaná · najlacnejšie: ' + esc(w.cheapest_airline) + ' ' + fmtPrice(w.cheapest_price) + '</div>'
             : '') +
         '</div>' +
         '<div class="watch-trend">' + sparkline(points, w.max_price) + '</div>' +
