@@ -101,9 +101,13 @@
     return s.slice(0, 2).toUpperCase();
   }
 
+  function cabinKey(cabin) {
+    return String(cabin || '').toLowerCase().replace(/\s+/g, '_').replace(/_class$/, '');
+  }
+
   function cabinLabel(cabin) {
     var map = { business: 'Business', economy: 'Economy', premium_economy: 'Premium economy', first: 'First' };
-    return map[cabin] || (cabin ? String(cabin) : 'Business');
+    return map[cabinKey(cabin)] || (cabin ? String(cabin) : 'Business');
   }
 
   // ---------- stats ----------
@@ -318,7 +322,7 @@
           '<div class="seg-track" aria-hidden="true"><span></span></div>' +
           '<div class="seg-airline">' + esc(seg.airline || '') + (seg.flight_number ? ' · ' + esc(seg.flight_number) : '') + '</div>' +
           (seg.airplane ? '<div class="seg-plane">' + PLANE_SVG + esc(seg.airplane) + '</div>' : '') +
-          (cls ? '<div class="seg-class">' + esc(cabinLabel(cls.toLowerCase().replace(' ', '_'))) + '</div>' : '') +
+          (cls ? '<div class="seg-class">' + esc(cabinLabel(cls)) + '</div>' : '') +
         '</div>' +
         '<div class="seg-col right">' +
           '<div class="seg-time">' + esc(fmtClock(seg.arrival)) + '</div>' +
@@ -353,14 +357,25 @@
       '</div>';
 
     var body = '';
-    if (segs.length) {
-      body = '<div class="segs">' + segs.map(segmentHtml).join('') + '</div>';
-      if (layovers.length) {
-        body += layovers.map(function (l) {
-          return '<div class="layover">' + (l.overnight ? 'Nocľah v ' : 'Prestup v ') + esc(l.id || '') +
-            (l.name ? ' · ' + esc(l.name) : '') + (l.duration ? ' · ' + esc(fmtDuration(l.duration)) : '') + '</div>';
-        }).join('');
+    var lowerCabin = [];
+    segs.forEach(function (s) {
+      var key = cabinKey(s.travel_class);
+      if (key && item.cabin === 'business' && key !== 'business') {
+        var lbl = cabinLabel(key);
+        if (lowerCabin.indexOf(lbl) === -1) lowerCabin.push(lbl);
       }
+    });
+    if (segs.length) {
+      var timeline = [];
+      for (var i = 0; i < segs.length; i++) {
+        timeline.push(segmentHtml(segs[i]));
+        if (i < layovers.length) {
+          var l = layovers[i];
+          timeline.push('<div class="layover">' + (l.overnight ? 'Nocľah v ' : 'Prestup v ') + esc(l.id || '') +
+            (l.name ? ' · ' + esc(l.name) : '') + (l.duration ? ' · ' + esc(fmtDuration(l.duration)) : '') + '</div>');
+        }
+      }
+      body = '<div class="segs">' + timeline.join('') + '</div>';
     } else {
       body = '<div class="modal-pending">Detaily letu (typ lietadla, časy, prestupy) sa doplnia pri najbližšom behu scrapera.</div>';
     }
@@ -374,10 +389,14 @@
     var cabinNote = '<div class="cabin-note">' +
       '<strong>Business trieda</strong> – pohodlné sedadlo, prioritný nástup a batožina podľa tarify. ' +
       'Podmienky (batožina, zmena, refundácia) skontroluj pri rezervácii.</div>';
+    var cabinWarn = lowerCabin.length
+      ? '<div class="cabin-warn">⚠ Pozor: časť letu je v nižšej kabíne (' + esc(lowerCabin.join(', ')) +
+        ') – over podmienky, kým zaplatíš.</div>'
+      : '';
 
     return header + priceBlock +
       '<div class="modal-meta">' + meta.join('') + '</div>' +
-      cabinNote +
+      cabinNote + cabinWarn +
       body +
       '<div class="modal-actions">' +
         '<a class="deal-btn" href="' + esc(item.link || '#') + '" target="_blank" rel="noopener">Otvoriť na Google Flights ↗</a>' +
