@@ -952,6 +952,25 @@ def probe_booking_options(cfg: dict, state: dict, today: date) -> None:
     print("PROBE option:", json.dumps({"price": opt.get("price"), "extensions": opt.get("extensions"),
                                        "has_booking_token": bool(opt.get("booking_token"))}, ensure_ascii=False))
     token = opt.get("booking_token")
+    dep_token = opt.get("departure_token")
+    if not token and dep_token:
+        print("PROBE: round-trip → skúšam departure_token krok")
+        data2 = serpapi_search({"engine": "google_flights", "departure_token": dep_token,
+                                "currency": cfg.get("currency", "EUR"), "hl": cfg.get("hl", "en"),
+                                "gl": cfg.get("gl", "sk")}, state, cfg, today)
+        opts2 = list(data2.get("best_flights") or []) + list(data2.get("other_flights") or [])
+        print("PROBE step2 keys:", sorted(data2.keys()), "| options:", len(opts2))
+        if opts2:
+            o2 = opts2[0]
+            print("PROBE step2 option keys:", sorted(o2.keys()))
+            print("PROBE step2 option:", json.dumps({"price": o2.get("price"), "flights": len(o2.get("flights") or []),
+                                                     "extensions": o2.get("extensions"),
+                                                     "has_booking_token": bool(o2.get("booking_token"))}, ensure_ascii=False))
+            for o2 in opts2:
+                if o2.get("booking_token"):
+                    opt = o2
+                    token = o2["booking_token"]
+                    break
     if not token:
         for o in opts:
             if o.get("booking_token"):
