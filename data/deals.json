@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-28T09:02:15Z",
+ "updated_at": "2026-12-28T09:15:23Z",
  "currency": "EUR",
  "demo": false,
  "cabin": "business",
@@ -1417,7 +1417,7 @@
    "preferred": true,
    "error_fare": false,
    "first_seen": "2026-12-28T09:02:11Z",
-   "prev_price": null
+   "prev_price": 543
   },
   {
    "id": "deal:BUD:ALG:2027-02-02:2027-02-07:business",
@@ -2220,7 +2220,7 @@
    "preferred": false,
    "error_fare": false,
    "first_seen": "2026-12-28T09:02:11Z",
-   "prev_price": null
+   "prev_price": 2152
   },
   {
    "id": "deal:PRG:AUH:2026-12-31:2027-01-06:business",
@@ -3286,7 +3286,181 @@
      "self_transfer": false,
      "fare_conditions_vary": false
     },
-    "fetched_at": "2026-12-28T09:00:32Z"
+    "fetched_at": "2026-12-28T09:14:52Z",
+    "return_segments": [
+     {
+      "airline": "Turkish Airlines",
+      "flight_number": "TK 59",
+      "airplane": "Boeing 777",
+      "from": "BKK",
+      "from_name": "Suvarnabhumi Airport",
+      "to": "IST",
+      "to_name": "Istanbul Airport",
+      "departure": "2027-02-20 05:55",
+      "arrival": "2027-02-20 12:35",
+      "duration": 640,
+      "travel_class": "Business Class",
+      "extensions": [
+       "Lie flat seat",
+       "Free Wi-Fi",
+       "In-seat power & USB outlets",
+       "On-demand video",
+       "Carbon emissions estimate: 3071 kg"
+      ],
+      "bags": {
+       "personal": {
+        "state": "unknown",
+        "count": null
+       },
+       "carry_on": {
+        "state": "unknown",
+        "count": null
+       },
+       "checked": {
+        "state": "unknown",
+        "count": null
+       }
+      }
+     },
+     {
+      "airline": "Turkish Airlines",
+      "flight_number": "TK 1769",
+      "airplane": "Airbus A321neo",
+      "from": "IST",
+      "from_name": "Istanbul Airport",
+      "to": "PRG",
+      "to_name": "Letiště Václava Havla Praha",
+      "departure": "2027-02-20 17:45",
+      "arrival": "2027-02-20 18:25",
+      "duration": 160,
+      "travel_class": "Business Class",
+      "extensions": [
+       "Extra reclining seat",
+       "In-seat power & USB outlets",
+       "On-demand video",
+       "Carbon emissions estimate: 212 kg"
+      ],
+      "bags": {
+       "personal": {
+        "state": "unknown",
+        "count": null
+       },
+       "carry_on": {
+        "state": "unknown",
+        "count": null
+       },
+       "checked": {
+        "state": "unknown",
+        "count": null
+       }
+      }
+     }
+    ],
+    "return_layovers": [
+     {
+      "id": "IST",
+      "name": "Istanbul Airport",
+      "duration": 310,
+      "overnight": false,
+      "separate_ticket": false
+     }
+    ],
+    "return_duration": 1110,
+    "fare_options": [
+     {
+      "seller": "Turkish Airlines",
+      "airline": true,
+      "price": 2203,
+      "title": "Business Fly",
+      "extensions": [
+       "Ticket changes for a fee",
+       "Partial refund",
+       "Priority boarding"
+      ],
+      "baggage_prices": [
+       "1 free carry-on",
+       "1st checked bag free"
+      ],
+      "separate_tickets": false
+     },
+     {
+      "seller": "Turkish Airlines",
+      "airline": true,
+      "price": 2509,
+      "title": "Business Prime",
+      "extensions": [
+       "Free change, possible fare difference",
+       "Full refunds",
+       "Priority boarding",
+       "Mileage counted"
+      ],
+      "baggage_prices": [
+       "1 free carry-on",
+       "1st checked bag free"
+      ],
+      "separate_tickets": false
+     },
+     {
+      "seller": "THAI",
+      "airline": true,
+      "price": 5430,
+      "title": "",
+      "extensions": [],
+      "baggage_prices": [
+       "1 free carry-on",
+       "2 free checked bags"
+      ],
+      "separate_tickets": false
+     },
+     {
+      "seller": "Mytrip",
+      "airline": false,
+      "price": 5425,
+      "title": "",
+      "extensions": [],
+      "baggage_prices": [
+       "1 free carry-on",
+       "2 free checked bags"
+      ],
+      "separate_tickets": false
+     },
+     {
+      "seller": "Gotogate",
+      "airline": false,
+      "price": 5425,
+      "title": "",
+      "extensions": [],
+      "baggage_prices": [
+       "1 free carry-on",
+       "2 free checked bags"
+      ],
+      "separate_tickets": false
+     }
+    ],
+    "baggage_prices": {
+     "together": [
+      "1 free carry-on",
+      "1st checked bag free"
+     ]
+    },
+    "baggage": {
+     "together": {
+      "personal": {
+       "state": "unknown",
+       "count": null
+      },
+      "carry_on": {
+       "state": "included",
+       "count": 1
+      },
+      "checked": {
+       "state": "unknown",
+       "count": null
+      },
+      "checked_fee_text": ""
+     }
+    },
+    "fare_brand": "Business Fly"
    },
    "typical_low": null,
    "typical_high": null,
@@ -3295,7 +3469,7 @@
    "google_lowest": null,
    "price_history": [],
    "error_fare": false,
-   "checked_at": "2026-12-28T09:00:32Z",
+   "checked_at": "2026-12-28T09:14:52Z",
    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDUFJHcgUSA0JLSxoaEgoyMDI3LTAyLTIwagUSA0JLS3IFEgNQUkdCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": false,
    "verdict": {
@@ -3314,7 +3488,7 @@
      "out_date": "2027-02-10",
      "ret_date": "2027-02-20",
      "price": 2203,
-     "at": "2026-12-28T09:00:32Z"
+     "at": "2026-12-28T09:14:52Z"
     }
    ]
   },
@@ -3519,7 +3693,146 @@
      "self_transfer": false,
      "fare_conditions_vary": false
     },
-    "fetched_at": "2026-12-28T09:00:36Z"
+    "fetched_at": "2026-12-28T09:14:56Z",
+    "return_segments": [
+     {
+      "airline": "Tap Air Portugal",
+      "flight_number": "TP 210",
+      "airplane": "Airbus A321neo",
+      "from": "JFK",
+      "from_name": "John F. Kennedy International Airport",
+      "to": "LIS",
+      "to_name": "Lisbon Airport",
+      "departure": "2027-02-16 22:00",
+      "arrival": "2027-02-17 10:05",
+      "duration": 425,
+      "travel_class": "Business Class",
+      "extensions": [
+       "Lie flat seat",
+       "Wi-Fi for a fee",
+       "In-seat power & USB outlets",
+       "On-demand video",
+       "Carbon emissions estimate: 718 kg"
+      ],
+      "bags": {
+       "personal": {
+        "state": "unknown",
+        "count": null
+       },
+       "carry_on": {
+        "state": "unknown",
+        "count": null
+       },
+       "checked": {
+        "state": "unknown",
+        "count": null
+       }
+      }
+     },
+     {
+      "airline": "Tap Air Portugal",
+      "flight_number": "TP 1242",
+      "airplane": "Airbus A320",
+      "from": "LIS",
+      "from_name": "Lisbon Airport",
+      "to": "PRG",
+      "to_name": "Letiště Václava Havla Praha",
+      "departure": "2027-02-18 13:55",
+      "arrival": "2027-02-18 18:25",
+      "duration": 210,
+      "travel_class": "Business Class",
+      "extensions": [
+       "Average legroom (33 in)",
+       "In-seat power & USB outlets",
+       "Carbon emissions estimate: 336 kg"
+      ],
+      "bags": {
+       "personal": {
+        "state": "unknown",
+        "count": null
+       },
+       "carry_on": {
+        "state": "unknown",
+        "count": null
+       },
+       "checked": {
+        "state": "unknown",
+        "count": null
+       }
+      }
+     }
+    ],
+    "return_layovers": [
+     {
+      "id": "LIS",
+      "name": "Lisbon Airport",
+      "duration": 1670,
+      "overnight": false,
+      "separate_ticket": false
+     }
+    ],
+    "return_duration": 2305,
+    "fare_options": [
+     {
+      "seller": "Tap Air Portugal",
+      "airline": true,
+      "price": 2260,
+      "title": "",
+      "extensions": [],
+      "baggage_prices": [
+       "1 free carry-on",
+       "2 free checked bags"
+      ],
+      "separate_tickets": false
+     },
+     {
+      "seller": "Student Agency",
+      "airline": false,
+      "price": 2265,
+      "title": "",
+      "extensions": [],
+      "baggage_prices": [
+       "1 free carry-on",
+       "2 free checked bags"
+      ],
+      "separate_tickets": false
+     },
+     {
+      "seller": "Gotogate",
+      "airline": false,
+      "price": 2280,
+      "title": "",
+      "extensions": [],
+      "baggage_prices": [
+       "1 free carry-on",
+       "2 free checked bags"
+      ],
+      "separate_tickets": false
+     }
+    ],
+    "baggage_prices": {
+     "together": [
+      "1 free carry-on",
+      "2 free checked bags"
+     ]
+    },
+    "baggage": {
+     "together": {
+      "personal": {
+       "state": "unknown",
+       "count": null
+      },
+      "carry_on": {
+       "state": "included",
+       "count": 1
+      },
+      "checked": {
+       "state": "included",
+       "count": 2
+      },
+      "checked_fee_text": ""
+     }
+    }
    },
    "typical_low": null,
    "typical_high": null,
@@ -3528,7 +3841,7 @@
    "google_lowest": null,
    "price_history": [],
    "error_fare": false,
-   "checked_at": "2026-12-28T09:00:36Z",
+   "checked_at": "2026-12-28T09:14:56Z",
    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDUFJHcgUSA0pGSxoaEgoyMDI3LTAyLTE2agUSA0pGS3IFEgNQUkdCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": false,
    "verdict": {
@@ -3547,7 +3860,7 @@
      "out_date": "2027-02-10",
      "ret_date": "2027-02-16",
      "price": 2260,
-     "at": "2026-12-28T09:00:36Z"
+     "at": "2026-12-28T09:14:56Z"
     }
    ]
   },
@@ -3735,7 +4048,191 @@
      "self_transfer": false,
      "fare_conditions_vary": false
     },
-    "fetched_at": "2026-12-28T09:00:51Z"
+    "fetched_at": "2026-12-28T09:15:03Z",
+    "return_segments": [
+     {
+      "airline": "Etihad",
+      "flight_number": "EY 477",
+      "airplane": "Boeing 777",
+      "from": "DPS",
+      "from_name": "I Gusti Ngurah Rai International Airport",
+      "to": "AUH",
+      "to_name": "Zayed International Airport",
+      "departure": "2027-03-21 18:45",
+      "arrival": "2027-03-21 23:55",
+      "duration": 550,
+      "travel_class": "Business Class",
+      "extensions": [
+       "Lie flat seat",
+       "Free Wi-Fi",
+       "In-seat power & USB outlets",
+       "On-demand video",
+       "Carbon emissions estimate: 2547 kg"
+      ],
+      "bags": {
+       "personal": {
+        "state": "unknown",
+        "count": null
+       },
+       "carry_on": {
+        "state": "unknown",
+        "count": null
+       },
+       "checked": {
+        "state": "unknown",
+        "count": null
+       }
+      }
+     },
+     {
+      "airline": "Etihad",
+      "flight_number": "EY 153",
+      "airplane": "Airbus A321neo",
+      "from": "AUH",
+      "from_name": "Zayed International Airport",
+      "to": "VIE",
+      "to_name": "Vienna International Airport",
+      "departure": "2027-03-22 02:50",
+      "arrival": "2027-03-22 06:00",
+      "duration": 370,
+      "travel_class": "Business Class",
+      "extensions": [
+       "Lie flat seat",
+       "Free Wi-Fi",
+       "In-seat power & USB outlets",
+       "On-demand video",
+       "Carbon emissions estimate: 666 kg"
+      ],
+      "bags": {
+       "personal": {
+        "state": "unknown",
+        "count": null
+       },
+       "carry_on": {
+        "state": "unknown",
+        "count": null
+       },
+       "checked": {
+        "state": "unknown",
+        "count": null
+       }
+      }
+     }
+    ],
+    "return_layovers": [
+     {
+      "id": "AUH",
+      "name": "Zayed International Airport",
+      "duration": 175,
+      "overnight": false,
+      "separate_ticket": false
+     }
+    ],
+    "return_duration": 1095,
+    "fare_options": [
+     {
+      "seller": "Etihad",
+      "airline": true,
+      "price": 3375,
+      "title": "",
+      "extensions": [],
+      "baggage_prices": [
+       "1 free carry-on",
+       "2 free checked bags"
+      ],
+      "separate_tickets": false
+     },
+     {
+      "seller": "Mytrip",
+      "airline": false,
+      "price": 3246,
+      "title": "",
+      "extensions": [],
+      "baggage_prices": [
+       "1 free carry-on"
+      ],
+      "separate_tickets": false
+     },
+     {
+      "seller": "Expedia",
+      "airline": false,
+      "price": 3375,
+      "title": "",
+      "extensions": [],
+      "baggage_prices": [
+       "1 free carry-on"
+      ],
+      "separate_tickets": false
+     },
+     {
+      "seller": "Gotogate",
+      "airline": false,
+      "price": 3246,
+      "title": "",
+      "extensions": [],
+      "baggage_prices": [
+       "1 free carry-on"
+      ],
+      "separate_tickets": false
+     },
+     {
+      "seller": "lastminute.com",
+      "airline": false,
+      "price": 3298,
+      "title": "",
+      "extensions": [],
+      "baggage_prices": [
+       "1 free carry-on"
+      ],
+      "separate_tickets": false
+     },
+     {
+      "seller": "Tripado",
+      "airline": false,
+      "price": 3409,
+      "title": "",
+      "extensions": [],
+      "baggage_prices": [
+       "1 free carry-on",
+       "2 free checked bags"
+      ],
+      "separate_tickets": false
+     },
+     {
+      "seller": "Flightnetwork",
+      "airline": false,
+      "price": 3375,
+      "title": "",
+      "extensions": [],
+      "baggage_prices": [
+       "1 free carry-on",
+       "2 free checked bags"
+      ],
+      "separate_tickets": false
+     }
+    ],
+    "baggage_prices": {
+     "together": [
+      "1 free carry-on"
+     ]
+    },
+    "baggage": {
+     "together": {
+      "personal": {
+       "state": "unknown",
+       "count": null
+      },
+      "carry_on": {
+       "state": "included",
+       "count": 1
+      },
+      "checked": {
+       "state": "unknown",
+       "count": null
+      },
+      "checked_fee_text": ""
+     }
+    }
    },
    "typical_low": null,
    "typical_high": null,
@@ -3744,7 +4241,7 @@
    "google_lowest": null,
    "price_history": [],
    "error_fare": false,
-   "checked_at": "2026-12-28T09:00:51Z",
+   "checked_at": "2026-12-28T09:15:03Z",
    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDMtMTFqBRIDVklFcgUSA0RQUxoaEgoyMDI3LTAzLTIxagUSA0RQU3IFEgNWSUVCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": false,
    "verdict": {
@@ -3757,7 +4254,7 @@
      "out_date": "2027-03-11",
      "ret_date": "2027-03-21",
      "price": 3375,
-     "at": "2026-12-28T09:00:51Z"
+     "at": "2026-12-28T09:15:03Z"
     },
     {
      "out_date": "2027-06-10",
@@ -4410,7 +4907,173 @@
      "self_transfer": false,
      "fare_conditions_vary": false
     },
-    "fetched_at": "2026-12-28T09:01:12Z"
+    "fetched_at": "2026-12-28T09:15:18Z",
+    "return_segments": [
+     {
+      "airline": "Turkish Airlines",
+      "flight_number": "TK 199",
+      "airplane": "Boeing 777",
+      "from": "HND",
+      "from_name": "Haneda Airport",
+      "to": "IST",
+      "to_name": "Istanbul Airport",
+      "departure": "2027-02-18 22:05",
+      "arrival": "2027-02-19 05:45",
+      "duration": 820,
+      "travel_class": "Business Class",
+      "extensions": [
+       "Lie flat seat",
+       "Free Wi-Fi",
+       "In-seat power & USB outlets",
+       "On-demand video",
+       "Carbon emissions estimate: 3826 kg"
+      ],
+      "bags": {
+       "personal": {
+        "state": "unknown",
+        "count": null
+       },
+       "carry_on": {
+        "state": "unknown",
+        "count": null
+       },
+       "checked": {
+        "state": "unknown",
+        "count": null
+       }
+      }
+     },
+     {
+      "airline": "Turkish Airlines",
+      "flight_number": "TK 1767",
+      "airplane": "Airbus A321neo",
+      "from": "IST",
+      "from_name": "Istanbul Airport",
+      "to": "PRG",
+      "to_name": "Letiště Václava Havla Praha",
+      "departure": "2027-02-19 08:00",
+      "arrival": "2027-02-19 08:35",
+      "duration": 155,
+      "travel_class": "Business Class",
+      "extensions": [
+       "Extra reclining seat",
+       "Free Wi-Fi",
+       "In-seat power & USB outlets",
+       "On-demand video",
+       "Carbon emissions estimate: 219 kg"
+      ],
+      "bags": {
+       "personal": {
+        "state": "unknown",
+        "count": null
+       },
+       "carry_on": {
+        "state": "unknown",
+        "count": null
+       },
+       "checked": {
+        "state": "unknown",
+        "count": null
+       }
+      }
+     }
+    ],
+    "return_layovers": [
+     {
+      "id": "IST",
+      "name": "Istanbul Airport",
+      "duration": 135,
+      "overnight": false,
+      "separate_ticket": false
+     }
+    ],
+    "return_duration": 1110,
+    "fare_options": [
+     {
+      "seller": "Turkish Airlines",
+      "airline": true,
+      "price": 1689,
+      "title": "Primefly",
+      "extensions": [
+       "Free change, possible fare difference",
+       "Full refunds",
+       "Standard seat",
+       "Mileage counted"
+      ],
+      "baggage_prices": [
+       "1 free carry-on",
+       "2 free checked bags"
+      ],
+      "separate_tickets": false
+     },
+     {
+      "seller": "Turkish Airlines",
+      "airline": true,
+      "price": 2970,
+      "title": "Business Fly",
+      "extensions": [
+       "Ticket changes for a fee",
+       "Partial refund",
+       "Priority boarding"
+      ],
+      "baggage_prices": [
+       "1 free carry-on",
+       "2 free checked bags"
+      ],
+      "separate_tickets": false
+     },
+     {
+      "seller": "Turkish Airlines",
+      "airline": true,
+      "price": 3277,
+      "title": "Business Prime",
+      "extensions": [
+       "Free change, possible fare difference",
+       "Full refunds",
+       "Priority boarding",
+       "Mileage counted"
+      ],
+      "baggage_prices": [
+       "1 free carry-on",
+       "2 free checked bags"
+      ],
+      "separate_tickets": false
+     },
+     {
+      "seller": "lastminute.com",
+      "airline": false,
+      "price": 2806,
+      "title": "",
+      "extensions": [],
+      "baggage_prices": [
+       "1 free carry-on"
+      ],
+      "separate_tickets": false
+     }
+    ],
+    "baggage_prices": {
+     "together": [
+      "1 free carry-on"
+     ]
+    },
+    "baggage": {
+     "together": {
+      "personal": {
+       "state": "unknown",
+       "count": null
+      },
+      "carry_on": {
+       "state": "included",
+       "count": 1
+      },
+      "checked": {
+       "state": "unknown",
+       "count": null
+      },
+      "checked_fee_text": ""
+     }
+    },
+    "fare_brand": "Primefly"
    },
    "typical_low": null,
    "typical_high": null,
@@ -4419,7 +5082,7 @@
    "google_lowest": null,
    "price_history": [],
    "error_fare": false,
-   "checked_at": "2026-12-28T09:01:12Z",
+   "checked_at": "2026-12-28T09:15:18Z",
    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDUFJHcgUSA0hORBoaEgoyMDI3LTAyLTE4agUSA0hORHIFEgNQUkdCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": false,
    "verdict": {
@@ -4432,7 +5095,7 @@
      "out_date": "2027-02-10",
      "ret_date": "2027-02-18",
      "price": 2970,
-     "at": "2026-12-28T09:01:12Z"
+     "at": "2026-12-28T09:15:18Z"
     },
     {
      "out_date": "2027-05-12",
@@ -5299,8 +5962,7 @@
  },
  "settings": {
   "watchlist_days": [
-   0,
-   3
+   0
   ],
   "origins": [
    "VIE",
@@ -5362,10 +6024,10 @@
  },
  "usage": {
   "month": "2026-12",
-  "requests": 203,
+  "requests": 219,
   "daily": {
    "2026-12-27": 21,
-   "2026-12-28": 21
+   "2026-12-28": 37
   }
  },
  "last_digest_at": "2026-12-28T07:58:20Z"
