@@ -15,6 +15,10 @@ on:
         type: choice
         options: [auto, deals, watch, both, probe, probe_baggage]
         default: auto
+      route:
+        description: "Len vybrané trasy watchlistu (id, napr. vie-bkk,vie-jfk) – len pri mode=watch"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -48,7 +52,12 @@ jobs:
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python scraper.py --mode "${{ github.event.inputs.mode || 'auto' }}"
+        run: |
+          if [ -n "${{ github.event.inputs.route }}" ]; then
+            python scraper.py --mode watch --route "${{ github.event.inputs.route }}"
+          else
+            python scraper.py --mode "${{ github.event.inputs.mode || 'auto' }}"
+          fi
 
       - name: Deal feed radar (RSS akcie)
         env:

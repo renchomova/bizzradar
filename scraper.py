@@ -743,6 +743,127 @@ def _public_bags(states: dict) -> dict:
             for k in ("personal", "carry_on", "checked")}
 
 
+def parse_baggage_policy(lines) -> dict:
+    """Z textov Google „1 free carry-on“, „2 free checked bags“, „1st checked bag: 99-187“ → stavy."""
+    low = " | ".join(str(x) for x in (lines or [])).lower()
+    carry = {"state": "unknown", "count": None}
+    checked = {"state": "unknown", "count": None}
+    fee_text = ""
+    m = re.search(r"(\d+)\s+free\s+carry[-\s]?on", low)
+    if m:
+        carry = {"state": "included", "count": int(m.group(1))}
+    elif re.search(r"no\s+free\s+carry[-\s]?on|carry[-\s]?on\s+(?:bag\s+)?(?:is\s+)?for\s+a\s+fee", low):
+        carry = {"state": "fee", "count": None}
+    m = re.search(r"(\d+)\s+free\s+checked\s+bag", low)
+    if m:
+        checked = {"state": "included", "count": int(m.group(1))}
+    elif re.search(r"no\s+free\s+checked\s+bag|checked\s+bag\w*\s+(?:is\s+)?(?:available\s+)?for\s+a\s+fee", low):
+        checked = {"state": "fee", "count": None}
+    m = re.search(r"(\d+(?:st|nd|rd|th)?)\s+checked\s+bag:\s*([0-9a-z€$£.,\s\-–]+)", low)
+    if m and checked["state"] == "unknown":
+        checked = {"state": "fee", "count": None}
+        fee_text = m.group(2).strip()
+    if checked["state"] == "fee" and fee_text:
+        checked["fee_text"] = fee_text
+    return {"personal": {"state": "unknown", "count": None}, "carry_on": carry,
+            "checked": checked, "checked_fee_text": fee_text}
+
+
+def parse_baggage_summary(bp: dict | None) -> dict:
+    if not isinstance(bp, dict) or not bp:
+        return {}
+    out = {}
+    for key in ("together", "departing", "returning"):
+        if bp.get(key):
+            out[key] = parse_baggage_policy(bp[key])
+    return out
+
+
+def _apply_booking_options(detail: dict, bo: dict) -> None:
+    """Uloží booking_options (predajcovia, ceny, batožina, tarifné podmienky) do detailu."""
+    bps = bo.get("baggage_prices") or {}
+    options = []
+    for b in (bo.get("booking_options") or [])[:10]:
+        together = b.get("together") or {}
+        departing = b.get("departing") or {}
+        primary = together or departing
+        if not primary:
+            continue
+        options.append({
+            "seller": primary.get("book_with") or "",
+            "airline": bool(primary.get("airline")),
+            "price": _int(primary.get("price")),
+            "title": primary.get("option_title") or "",
+            "extensions": _clean_extensions(primary.get("extensions")),
+            "baggage_prices": [str(x) for x in (primary.get("baggage_prices") or []) if str(x).strip()],
+            "separate_tickets": bool(b.get("separate_tickets")),
+        })
+    if options:
+        detail["fare_options"] = options
+    if isinstance(bps, dict) and bps:
+        detail["baggage_prices"] = {k: [str(x) for x in (v or []) if str(x).strip()]
+                                    for k, v in bps.items() if v}
+        detail["baggage"] = parse_baggage_summary(detail["baggage_prices"])
+    if any(o.get("separate_tickets") for o in options):
+        detail.setdefault("flags", {})["self_transfer"] = True
+    titles = [o["title"] for o in options if o.get("title")]
+    if titles and not detail.get("fare_brand"):
+        detail["fare_brand"] = titles[0]
+
+
+def attach_booking_details(option: dict, base_params: dict, cfg: dict, state: dict,
+                           today: date, detail: dict) -> int:
+    """Doplní spiatočnú cestu + booking options (batožina, tarify) pre selected let.
+
+    Google Flights ich vracia až na ďalších krokoch:
+      departure_token → spiatočné lety (round-trip) → booking_token → booking_options.
+    Vráti počet spotrebovaných SerpApi requestov (0–2); chyby zhltne (detail zostane bez nich).
+    """
+    used = 0
+    return_option = None
+    token = option.get("booking_token")
+    dep_token = option.get("departure_token")
+    if not token and dep_token:
+        p2 = dict(base_params)
+        p2["departure_token"] = dep_token
+        data2 = None
+        try:
+            data2 = serpapi_search(p2, state, cfg, today)
+            used += 1
+        except (BudgetExceeded, SerpApiError) as exc:
+            print(f"! booking step2: {exc}", file=sys.stderr)
+        if data2:
+            opts2 = list(data2.get("best_flights") or []) + list(data2.get("other_flights") or [])
+            if opts2:
+                with_token = [o for o in opts2 if o.get("booking_token")]
+                return_option = min(with_token or opts2, key=lambda o: _int(o.get("price")) or 10 ** 9)
+                if return_option.get("booking_token"):
+                    token = return_option["booking_token"]
+                elif with_token:
+                    token = with_token[0]["booking_token"]
+    if return_option:
+        rd = parse_option_detail(return_option)
+        if rd.get("segments"):
+            detail["return_segments"] = rd["segments"]
+            detail["return_layovers"] = rd.get("layovers") or []
+            detail["return_duration"] = rd.get("total_duration") or None
+            if not detail.get("aircraft"):
+                detail["aircraft"] = rd.get("aircraft") or []
+    if not token:
+        return used
+    p3 = dict(base_params)
+    p3["booking_token"] = token
+    bo = None
+    try:
+        bo = serpapi_search(p3, state, cfg, today)
+        used += 1
+    except (BudgetExceeded, SerpApiError) as exc:
+        print(f"! booking options: {exc}", file=sys.stderr)
+    if bo:
+        _apply_booking_options(detail, bo)
+    return used
+
+
 def parse_option_detail(option: dict | None) -> dict:
     """Prepíše ponuku google_flights na detail letu pre modal na webe (úseky, lietadlá, prestupy)."""
     if not option:
@@ -913,12 +1034,13 @@ def enrich_deals(deals: list, cfg: dict, state: dict, today: date,
         ins = extract_price_insights(data.get("price_insights"))
         if ins:
             detail["price_insights"] = ins
+        extra = attach_booking_details(option, params, cfg, state, today, detail)
         cache[deal["id"]] = {"detail": detail}
         deal["detail"] = detail
         deal["aircraft_summary"] = detail.get("aircraft_summary", "")
         _apply_itinerary_airlines(deal, detail.get("airlines") or [])
         _apply_price_insights(deal, ins)
-        eusage["requests"] = int(eusage.get("requests", 0)) + 1
+        eusage["requests"] = int(eusage.get("requests", 0)) + 1 + extra
         done += 1
         print(f"enrich {deal['origin']}→{deal['destination']}: "
               f"{detail.get('aircraft_summary') or 'typ lietadla neznámy'}")
@@ -1022,11 +1144,16 @@ def watch_reserve_requests(cfg: dict, today: date) -> int:
     days = cfg.get("watchlist_days", [0])
     if not routes:
         return 0
-    if len(days) > 1:
+    samples_cfg = int(cfg.get("watch_samples_per_run", 0) or 0)
+    if samples_cfg > 0:
+        per_watch_run = len(routes) * samples_cfg
+    elif len(days) > 1:
         # viac watch dní v týždni = vzorky sa delia medzi ne (1 vzorka na trasu a deň)
         per_watch_run = len(routes)
     else:
         per_watch_run = sum(max(1, len(r.get("months_ahead", [2, 4]))) for r in routes)
+    # plný itinerár (spiatočná cesta + booking options) = viac requestov na vzorku
+    per_watch_run *= max(1, int(cfg.get("watch_requests_per_itinerary", 1) or 1))
     total = 0
     d = today
     end = date(today.year, today.month, days_in_month(today))
@@ -1076,8 +1203,10 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
     watch_dates = state.setdefault("watch_dates", {})
     hits = []
     for route in cfg.get("watchlist", []):
-        if only_route and route.get("id") != only_route:
-            continue
+        if only_route:
+            wanted = {x.strip() for x in only_route.split(",") if x.strip()}
+            if route.get("id") not in wanted:
+                continue
         origin_cfg = str(route.get("origin") or "ANY").upper()
         any_origin = origin_cfg in ("ANY", "*", "ALL", "AKOKOLVEK", "AKÝKOĽVEK", "")
         pool = [str(o).upper() for o in cfg.get("watchlist_origins", ["VIE", "BUD", "PRG", "KSC"])]
@@ -1116,11 +1245,16 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
 
         picks = sample_dates(route, today)
         watch_days = [int(d) for d in cfg.get("watchlist_days", [0])]
-        if len(watch_days) > 1 and today.weekday() in watch_days and len(picks) > 1:
-            # 2× týždenne (Po + Št): každý beh 1 vzorka, spolu rovnaké 2 vzorky/trasa/týždeň
-            picks = [picks[watch_days.index(today.weekday()) % len(picks)]]
-        for dep, ret in picks:
-            params = {
+        if today.weekday() in watch_days:
+            samples_cfg = int(cfg.get("watch_samples_per_run", 0) or 0)
+            if samples_cfg > 0 and len(picks) > samples_cfg:
+                picks = picks[:samples_cfg]
+            elif len(watch_days) > 1 and len(picks) > 1:
+                # 2× týždenne (Po + Št): každý beh 1 vzorka, spolu rovnaké 2 vzorky/trasa/týždeň
+                picks = [picks[watch_days.index(today.weekday()) % len(picks)]]
+
+        def make_params(dep: str, ret: str) -> dict:
+            return {
                 "engine": "google_flights",
                 "departure_id": ",".join(departures),
                 "arrival_id": destination,
@@ -1133,6 +1267,9 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
                 "gl": cfg.get("gl", "sk"),
                 "stops": STOPS_PARAM.get(int(cfg.get("deals", {}).get("max_stops", 1)), 2),
             }
+
+        for dep, ret in picks:
+            params = make_params(dep, ret)
             try:
                 data = serpapi_search(params, state, cfg, today)
             except BudgetExceeded:
@@ -1183,6 +1320,7 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
             minutes = _int((option or {}).get("total_duration")) or 0
             detail = parse_option_detail(option)
             detail["fetched_at"] = checked_at
+            attach_booking_details(option, make_params(dep, ret), cfg, state, today, detail)
             typical = insights.get("typical_price_range") or [None, None]
             low = _int(typical[0]) if typical else None
             high = _int(typical[1]) if len(typical) > 1 else None

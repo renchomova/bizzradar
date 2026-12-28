@@ -1,4 +1,4 @@
-const CACHE = 'bizzradar-v5';
+const CACHE = 'bizzradar-v6';
 const ASSETS = [
   './',
   './index.html',

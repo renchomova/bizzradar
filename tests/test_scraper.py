@@ -832,6 +832,7 @@ class WatchSplitDaysTests(unittest.TestCase):
         from unittest import mock
         cfg = test_cfg()
         cfg["watchlist_days"] = [0, 3]
+        cfg["watch_samples_per_run"] = 0
         cfg["watchlist"] = [{"id": "any-bkk", "label": "Bangkok", "origin": "ANY", "destination": "BKK",
                              "cabin": "business", "max_price": 2000, "trip_nights": [10, 14],
                              "months_ahead": [2, 4], "weekday": 2}]
@@ -980,6 +981,84 @@ class BaggageParsingTests(unittest.TestCase):
         self.assertEqual(seg["bags"]["checked"]["state"], "unknown")
         self.assertEqual(detail["extensions"], [])
         self.assertFalse(detail["flags"]["self_transfer"])
+
+
+class BookingOptionsTests(unittest.TestCase):
+    def _base(self):
+        return {"engine": "google_flights", "departure_id": "VIE", "arrival_id": "BKK",
+                "outbound_date": "2027-03-10", "return_date": "2027-03-21", "type": 1,
+                "travel_class": 3}
+
+    def _step2(self):
+        return {"best_flights": [{
+            "price": 2727, "booking_token": "bt1", "total_duration": 700,
+            "flights": [{"airline": "Qatar Airways", "flight_number": "QR 1", "airplane": "Boeing 777-300ER",
+                         "departure_airport": {"id": "BKK", "name": "Bangkok", "time": "2027-03-21 12:00"},
+                         "arrival_airport": {"id": "VIE", "name": "Vienna", "time": "2027-03-21 19:00"},
+                         "duration": 700, "travel_class": "Business Class"}],
+            "layovers": [],
+        }]}
+
+    def _booking(self):
+        return {
+            "baggage_prices": {"together": ["1 free carry-on"]},
+            "booking_options": [
+                {"together": {"book_with": "Qatar Airways", "airline": True, "price": 2727,
+                              "baggage_prices": ["1 free carry-on", "2 free checked bags"]}},
+                {"together": {"book_with": "Mytrip", "airline": False, "price": 2692,
+                              "baggage_prices": ["1 free carry-on"]}},
+            ],
+        }
+
+    def test_parse_baggage_policy_strings(self):
+        st = scraper.parse_baggage_policy(["1 free carry-on", "2 free checked bags"])
+        self.assertEqual(st["carry_on"], {"state": "included", "count": 1})
+        self.assertEqual(st["checked"], {"state": "included", "count": 2})
+        self.assertEqual(st["personal"]["state"], "unknown")
+        st2 = scraper.parse_baggage_policy(["1 free carry-on", "1st checked bag: 99-187"])
+        self.assertEqual(st2["checked"]["state"], "fee")
+        self.assertEqual(st2["checked"]["count"], None)
+        self.assertEqual(st2["checked"]["fee_text"], "99-187")
+        st3 = scraper.parse_baggage_policy([])
+        self.assertEqual(st3["checked"]["state"], "unknown")
+
+    def test_attach_booking_details_follows_tokens(self):
+        from unittest import mock
+        cfg = test_cfg()
+        state = {}
+        option = {"price": 2727, "departure_token": "dep1",
+                  "flights": [{"airline": "Qatar Airways", "airplane": "Boeing 777-300ER",
+                               "departure_airport": {"id": "VIE", "name": "Vienna", "time": "2027-03-10 10:00"},
+                               "arrival_airport": {"id": "BKK", "name": "Bangkok", "time": "2027-03-11 08:00"},
+                               "duration": 900, "travel_class": "Business Class"}]}
+        detail = scraper.parse_option_detail(option)
+        with mock.patch.object(scraper, "serpapi_search", side_effect=[self._step2(), self._booking()]) as m:
+            used = scraper.attach_booking_details(option, self._base(), cfg, state, date(2026, 12, 28), detail)
+        self.assertEqual(used, 2)
+        self.assertEqual(m.call_count, 2)
+        self.assertEqual(len(detail["return_segments"]), 1)
+        self.assertEqual(detail["return_segments"][0]["from"], "BKK")
+        self.assertEqual(detail["fare_options"][0]["seller"], "Qatar Airways")
+        self.assertTrue(detail["fare_options"][0]["airline"])
+        self.assertEqual(detail["fare_options"][1]["seller"], "Mytrip")
+        self.assertEqual(detail["baggage"]["together"]["carry_on"], {"state": "included", "count": 1})
+        self.assertEqual(detail["baggage"]["together"]["checked"]["state"], "unknown")
+        self.assertFalse(detail["flags"]["self_transfer"])
+
+    def test_booking_options_separate_tickets_sets_flag(self):
+        detail = {}
+        bo = {"baggage_prices": {}, "booking_options": [
+            {"separate_tickets": True, "together": {"book_with": "OTA", "price": 900, "baggage_prices": []}}
+        ]}
+        scraper._apply_booking_options(detail, bo)
+        self.assertTrue(detail["flags"]["self_transfer"])
+        self.assertTrue(detail["fare_options"][0]["separate_tickets"])
+
+    def test_watch_reserve_counts_full_itinerary(self):
+        cfg = test_cfg()
+        # 6 trás × 1 vzorka × 3 requesty × 4 pondelky v januári 2027 = 72
+        reserve = scraper.watch_reserve_requests(cfg, date(2027, 1, 4))
+        self.assertEqual(reserve, 72)
 
 
 class RollingBudgetTests(unittest.TestCase):
