@@ -22,6 +22,9 @@
     alliance: 'any'
   };
 
+  var PAGE_SIZE = 12;
+  var shownDeals = PAGE_SIZE;
+
   var ALL_ORIGINS = [];
   (SETTINGS.origins && SETTINGS.origins.length ? SETTINGS.origins : []).forEach(function (o) {
     if (ALL_ORIGINS.indexOf(o) === -1) ALL_ORIGINS.push(o);
@@ -498,15 +501,28 @@
       '</article>';
   }
 
-  function renderDeals() {
+  function renderDeals(reset) {
+    if (reset !== false) shownDeals = PAGE_SIZE;
     var list = visibleDeals();
+    var part = list.slice(0, shownDeals);
     var grid = $('deals-grid');
     var empty = $('empty-deals');
-    grid.innerHTML = list.map(dealCard).join('');
+    grid.innerHTML = part.map(dealCard).join('');
     grid.style.display = list.length ? '' : 'none';
     empty.hidden = list.length > 0;
     $('deals-count').textContent = list.length + ' z ' + DEALS.length + ' ponúk';
     $('price-value').textContent = 'do ' + fmtPrice(state.maxPrice);
+    var wrap = $('load-more-wrap');
+    if (wrap) {
+      var rest = list.length - part.length;
+      wrap.hidden = rest <= 0;
+      if (rest > 0) {
+        $('load-more').textContent = 'Zobraziť ďalších ' + Math.min(PAGE_SIZE, rest);
+        $('load-more-count').textContent = 'zobrazených ' + part.length + ' z ' + list.length;
+      }
+    }
+    var nd = $('nav-deals-count');
+    if (nd) nd.textContent = DEALS.length;
     updateFiltersCount();
   }
 
@@ -669,7 +685,7 @@
         '<div class="watch-action">' +
           '<button type="button" class="watch-link watch-detail" data-watch-detail="' + esc(w.id) + '">Detail letu</button>' +
           '<a class="watch-link" href="' + esc(w.link || '#') + '" target="_blank" rel="noopener">Google Flights ↗</a>' +
-          '<button type="button" class="watch-remove" data-remove="' + esc(w.id) + '" title="Odstrániť destináciu z watchlistu" aria-label="Odstrániť destináciu z watchlistu">✕ Odstrániť</button>' +
+          '<button type="button" class="watch-remove" data-remove="' + esc(w.id) + '" title="Odstrániť destináciu z watchlistu" aria-label="Odstrániť destináciu z watchlistu">✕<span class="rm-label"> Odstrániť</span></button>' +
           (checked ? '<span class="watch-checked">' + esc(checked) + '</span>' : '') +
         '</div>' +
       '</div>';
@@ -684,6 +700,8 @@
     }
     var hits = WATCH.filter(function (w) { return w.hit; }).length;
     $('watch-count').textContent = WATCH.length + ' trás · ' + hits + ' pod prahom';
+    var nw = $('nav-watch-count');
+    if (nw) nw.textContent = WATCH.length;
   }
 
   // ---------- detail modal ----------
@@ -1408,6 +1426,34 @@
       '<option value="none">bez aliancie</option>';
   }
 
+  function setupMobileNav() {
+    var nav = $('mobile-nav');
+    if (!nav) return;
+    var views = ['watch', 'deals', 'info'];
+    var btns = Array.prototype.slice.call(nav.querySelectorAll('[data-view]'));
+    function setView(view, scrollTop) {
+      if (views.indexOf(view) === -1) view = WATCH.length ? 'watch' : 'deals';
+      document.body.setAttribute('data-view', view);
+      btns.forEach(function (b) {
+        var on = b.getAttribute('data-view') === view;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if (scrollTop) window.scrollTo(0, 0);
+    }
+    var initial = WATCH.length ? 'watch' : 'deals';
+    var hash = String(location.hash || '').replace('#', '');
+    if (views.indexOf(hash) !== -1) initial = hash;
+    setView(initial, false);
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = b.getAttribute('data-view');
+        setView(v, true);
+        if (window.history && history.replaceState) history.replaceState(null, '', '#' + v);
+      });
+    });
+  }
+
   function bind() {
     var search = $('search');
     search.addEventListener('input', function () { state.q = search.value; renderDeals(); });
@@ -1436,6 +1482,12 @@
     });
     var resetBtn = $('reset-filters');
     if (resetBtn) resetBtn.addEventListener('click', resetFilters);
+
+    var moreBtn = $('load-more');
+    if (moreBtn) moreBtn.addEventListener('click', function () {
+      shownDeals += PAGE_SIZE;
+      renderDeals(false);
+    });
 
     $('watch-list').addEventListener('click', function (e) {
       var rm = e.target.closest ? e.target.closest('[data-remove]') : null;
@@ -1511,13 +1563,14 @@
     populateAirlineFilters();
     bind();
     setupFiltersToggle();
+    setupMobileNav();
     renderDeals();
     renderWatch();
     setupAddForm();
     setupAddToggle();
     var usage = DATA.usage || {};
     if (usage.month) {
-      var cap = SETTINGS.monthly_requests || 220;
+      var cap = SETTINGS.monthly_requests || 245;
       $('usage-line').textContent = 'SerpApi ' + usage.month + ': ' + (usage.requests || 0) + ' / ' + cap + ' vyhľadávaní';
     }
   }

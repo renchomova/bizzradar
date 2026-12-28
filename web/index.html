@@ -48,7 +48,7 @@
     <section class="hero">
       <div class="eyebrow">Business trieda · VIE · BUD · PRG · KSC</div>
       <h1>Business letenky, ktoré <span>stojia za to.</span></h1>
-      <p>BizzRadar 3× denne prejde Google Flights deals (letiská VIE, BUD a PRG sa striedajú podľa rozpočtu) a watchlist destinácií stráži ceny, ktoré si nechceš nechať ujsť. Pri každej ponuke vidíš aj typ lietadla, layout kabíny a celý priebeh letu v business triede.</p>
+      <p>BizzRadar 2× denne prejde Google Flights deals (VIE, BUD a PRG sa striedajú) a watchlist destinácií kontroluje cenu každé ráno. Pri každej ponuke vidíš typ lietadla, layout kabíny a v detaile aj batožinu a tarify.</p>
 
       <div class="stats" id="stats" aria-live="polite">
         <div class="stat accent"><div class="stat-label">Aktívne ponuky</div><div class="stat-value" id="stat-deals">–</div></div>
@@ -67,6 +67,12 @@
         <span class="count-pill" id="deals-count">–</span>
       </div>
 
+      <button type="button" class="filters-toggle" id="filters-toggle" aria-expanded="true" aria-controls="filters-panel">
+        <span>Filtre</span><span class="filters-count" id="filters-count" hidden></span>
+        <span class="filters-caret" aria-hidden="true">⌄</span>
+      </button>
+
+      <div class="filters-panel" id="filters-panel">
       <div class="chips-row">
         <span class="chips-label">Kontinent</span>
         <div class="chips" id="continent-chips" role="group" aria-label="Filtrovať podľa kontinentu"></div>
@@ -75,13 +81,6 @@
         <span class="chips-label">Odlet</span>
         <div class="chips" id="origin-chips" role="group" aria-label="Filtrovať podľa letiska"></div>
       </div>
-
-      <button type="button" class="filters-toggle" id="filters-toggle" aria-expanded="true" aria-controls="filters-panel">
-        <span>Filtre</span><span class="filters-count" id="filters-count" hidden></span>
-        <span class="filters-caret" aria-hidden="true">⌄</span>
-      </button>
-
-      <div class="filters-panel" id="filters-panel">
       <div class="controls">
         <label class="control search">Hľadať
           <input type="search" id="search" placeholder="mesto, krajina…" autocomplete="off">
@@ -131,6 +130,10 @@
       </div>
 
       <div class="deals-grid" id="deals-grid"></div>
+      <div class="load-more-wrap" id="load-more-wrap" hidden>
+        <button type="button" class="btn-more" id="load-more">Zobraziť ďalšie ponuky</button>
+        <span class="load-more-count" id="load-more-count"></span>
+      </div>
       <div class="empty" id="empty-deals" hidden>
         <span>Žiadne ponuky pre zvolené filtre. Skús uvoľniť cenu alebo prestupy.</span>
         <button type="button" class="btn-reset" id="reset-filters">Zrušiť filtre</button>
@@ -178,7 +181,7 @@
         </div>
         <div class="add-actions">
           <button type="submit" class="btn-primary" id="add-submit">Pridať na watchlist ↗</button>
-          <span class="add-note" id="add-note">Trasa sa ukáže po najbližšom behu; prvú cenu watchlist skontroluje v pondelok ráno.</span>
+          <span class="add-note" id="add-note">Trasa sa ukáže po najbližšom behu; prvú cenu watchlist skontroluje najbližšie ráno (06:30).</span>
         </div>
       </form>
 
@@ -194,23 +197,23 @@
       </div>
       <div class="how">
         <div class="how-card">
-          <h3>Deals radar 3× denne</h3>
-          <p>Ráno <code>VIE</code>, na obed <code>BUD</code>, večer <code>PRG</code> – pri tesnom rozpočte sa letiská striedajú v slotoch, pri väčšom rozpočte bežia všetky každý beh. Filtruje business lety 5–16 nocí, max 1 prestup, zľava ≥ 15 %, cena do 4 000 €.</p>
+          <h3>Deals radar 2× denne</h3>
+          <p>Ráno a večer (06:30 a 18:30 UTC) prejde 1 letisko na beh – rotácia <code>VIE</code> → <code>BUD</code> → <code>PRG</code>. Filtruje business lety 5–16 nocí, max 1 prestup, zľava ≥ 15 %, cena do 4 000 €.</p>
         </div>
         <div class="how-card">
           <h3>Detaily letu + verdikt</h3>
           <p>Ku každej ponuke scraper doplní lietadlo na úsekoch, časy a prestupy. Verdikt <b>kúpiť teraz / sledovať / počkať</b> porovnáva cenu s bežnou cenou (Google), spodnou hranicou bežného rozpätia a vlastným mediánom trasy. Obľúbené aerolinky (Qatar, Emirates, Singapore, Turkish, ANA, JAL…) majú <span class="pref-star">★</span> a +8 bodov, aby sa nestratili medzi diskontmi.</p>
         </div>
         <div class="how-card">
-          <h3>Flexibilné dátumy a trvanie</h3>
-          <p>Deals hľadajú v okne 180 dní s pobytom 5–16 nocí. Watchlist (pondelok + štvrtok ráno) posúva mesiac aj dĺžku pobytu (min–max) a ukladá ceny do cenovej mriežky – vidíš najlacnejšie dátumy, aké sme zatiaľ našli.</p>
+          <h3>Watchlist denne + flexibilné dátumy</h3>
+          <p>Každé ráno (06:30 UTC) kontrola ceny všetkých sledovaných trás – 1 request na trasu. Posúva mesiac aj dĺžku pobytu (min–max) a ukladá ceny do cenovej mriežky. Batožina a tarify sú z poslednej plnej kontroly (ručne cez <code>mode=watch</code>).</p>
         </div>
         <div class="how-card">
           <h3>Email / Telegram bez spamu</h3>
           <p>Nová ponuka nad prahom = jeden digest (prípadne aj Telegram push). Rovnaká ponuka sa neposiela dvakrát a trasa má 7-dňový cooldown, pokiaľ cena neklesne aspoň o 15 %.</p>
         </div>
       </div>
-      <p class="note">Ceny sú orientačné snapshoty z Google Flights v čase behu, nie rezervácia. Typ lietadla je z itinerára Google Flights a môže sa zmeniť pri zmene letového poriadku. Rozpočet SerpApi je tvrdý strop <code>monthly_requests: 220</code> z 250 free vyhľadávaní – scraper nikdy nepošle viac.</p>
+      <p class="note">Ceny sú orientačné snapshoty z Google Flights v čase behu, nie rezervácia. Typ lietadla je z itinerára Google Flights a môže sa zmeniť pri zmene letového poriadku. Rozpočet SerpApi je tvrdý strop <code>monthly_requests: 245</code> z 250 free vyhľadávaní – scraper nikdy nepošle viac.</p>
     </section>
 
     <footer class="site-footer">
@@ -219,6 +222,21 @@
       <span>Dáta: Google Flights cez SerpApi · <a href="https://github.com/renchomova/bizzradar" target="_blank" rel="noopener">GitHub</a></span>
     </footer>
   </main>
+
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Sekcie">
+    <button type="button" class="mnav-btn" data-view="watch" aria-pressed="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 14.9 9l6.1.9-4.4 4.3 1 6.1-5.6-2.9-5.6 2.9 1-6.1L3 9.9 9.1 9z"/></svg>
+      <span>Watchlist</span><em id="nav-watch-count">–</em>
+    </button>
+    <button type="button" class="mnav-btn" data-view="deals" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13.5 21 4l-5.5 17-3.2-6.7z"/></svg>
+      <span>Ponuky</span><em id="nav-deals-count">–</em>
+    </button>
+    <button type="button" class="mnav-btn" data-view="info" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg>
+      <span>Info</span>
+    </button>
+  </nav>
 
   <div class="modal" id="modal" hidden>
     <div class="modal-backdrop" data-close></div>

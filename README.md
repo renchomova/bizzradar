@@ -24,6 +24,7 @@ Osobný nástroj na sledovanie **business triedy** z letísk **VIE, BUD, PRG, KS
   - Staršie detaily bez Booking options ukážu „neznáme“ s hláškou, kým sa detail obnoví (dealy postupne, watchlist každý pondelok).
 - **Seat mapy**: orientačný layout business kabíny podľa typu lietadla a aerolinky (Emirates/Turkish 777 2-3-2, Qatar 777 2-2-2, Condor A330neo 1-2-1, 787/A350/A380 1-2-1, A330 2-2-2, narrowbody 2-2) a priamy odkaz **Business seat mapa ↗** pre každý úsek. Odkaz vedie na SeatMaps.com **priamo na verziu lietadla s business kabínou** (hash verzie v `web/seatmaps_links.json` → `business_hashes`, 328 aircraft párov); kde SeatMaps business verziu nemá (napr. európske narrowbody), odkaz ide na stránku lietadla a layout ukážeme orientačne u nás. Presné mapy ostávajú na SeatMaps.com – my ich nekopfrujeme (ich ToS zakazuje scraping), len na ne odkazujeme.
 - **Deal feed radar**: RSS zdroje (TravelFree, Fly4free business) – keď sa objaví business akcia s odletom z VIE/BUD/PRG/BTS, príde email (0 SerpApi requestov; `scripts/deal_feeds.py`).
+- **Mobilný kompaktný režim (≤740 px)**: spodná fixná navigácia **Watchlist / Ponuky / Info** (predvolene Watchlist, 6 trás hneď po otvorení), kompaktný hero so štatistikami v horizontálnom páse, zbalené filtre s vodorovne posúvateľnými chipmi, nízke deal karty (bez veľkého obrázka, 2 tlačidlá vedľa seba) a stránkovanie po 12 ponukách (**Zobraziť ďalších**), kompaktné watchlist riadky (cena vpravo hore, akcie v jednom rade, alternatívy vodorovne). Výška stránky na 390×844 klesla z ~24 200 px na ~1 600 px (Watchlist) / ~3 360 px (Ponuky, 12 kariet). Desktop ostáva nezmenený.
 - **Dostupnosť a mobil**: modál má focus trap a ARIA (`role="dialog"`, `aria-modal`), tap targety ≥ 44 px, kontrast textov ≥ AA; na mobile sú filtre zbalené za tlačidlom **Filtre** s počtom aktívnych filtrov, prázdny výsledok ponúka **Zrušiť filtre**. Hľadanie je bez ohľadu na diakritiku („izmir“ nájde İzmir) a pozná slovenské názvy krajín („turecko“ → Türkiye).
 - **Filtre na webe**: kontinent (Európa / Ázia / Afrika / Severná Amerika / Južná Amerika / Oceánia, s počtami), letisko, verdikt, aerolinka, aliancia (Star Alliance / SkyTeam / Oneworld / bez), prestupy, max cena, hľadanie, radenie.
 - **Web**: statická PWA na GitHub Pages – karty dealov (s badge „odlet o N dní“ pri odletoch do 7 dní), detaily letu, sparkline vývoja ceny, cenová mriežka, watchlist, využitie SerpApi v pätičke. Offline cache + `offline.html`, maskable ikona, badge „⚠ staré dáta“ keď je posledný beh starší ako 14 h.
@@ -141,6 +142,7 @@ scripts/                   watchlist_from_issue.py, build_airports.py, demo_data
                            notify_failure.py (email pri zlyhaní workflow), deal_feeds.py (RSS deal radar)
 tests/                     92 unit testov (unittest, bez siete)
 .github/workflows/refresh.yml    cron scrape → commit → deploy Pages
+.github/workflows/deploy.yml     deploy webu bez scrapera (push do web/** alebo manuálne, 0 SerpApi requestov)
 .github/workflows/watchlist.yml  issue "[watchlist" → add/remove trasy → komentár + close
 publish.sh                 prvé vytvorenie GitHub repa + zapnutie Pages
 ```
