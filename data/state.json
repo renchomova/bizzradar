@@ -1,10 +1,10 @@
 {
  "usage": {
   "month": "2026-12",
-  "requests": 202,
+  "requests": 203,
   "daily": {
    "2026-12-27": 21,
-   "2026-12-28": 20
+   "2026-12-28": 21
   }
  },
  "watch": {
@@ -1543,10 +1543,10 @@
    }
   }
  },
- "last_run_at": "2026-12-28T09:01:12Z",
+ "last_run_at": "2026-12-28T09:02:15Z",
  "last_modes": {
-  "deals": false,
-  "watch": true
+  "deals": true,
+  "watch": false
  },
  "last_debug": {
   "deals_raw": 30,
@@ -3336,196 +3336,6 @@
     "aircraft_summary": "Airbus A220-300 Passenger · Airbus A320",
     "fetched_at": "2026-12-28T07:57:43Z"
    }
-  },
-  "deal:VIE:YUL:2027-06-24:2027-07-03:business": {
-   "detail": {
-    "segments": [
-     {
-      "airline": "Tunisair",
-      "flight_number": "TU 643",
-      "airplane": "Airbus A320neo",
-      "from": "VIE",
-      "from_name": "Vienna International Airport",
-      "to": "TUN",
-      "to_name": "Tunis-Carthage International Airport",
-      "departure": "2027-06-24 19:15",
-      "arrival": "2027-06-24 20:20",
-      "duration": 125,
-      "travel_class": "Economy"
-     },
-     {
-      "airline": "Tunisair",
-      "flight_number": "TU 202",
-      "airplane": "Airbus A330",
-      "from": "TUN",
-      "from_name": "Tunis-Carthage International Airport",
-      "to": "YUL",
-      "to_name": "Montréal-Pierre Elliott Trudeau International Airport",
-      "departure": "2027-06-25 09:00",
-      "arrival": "2027-06-25 12:55",
-      "duration": 535,
-      "travel_class": "Business Class"
-     }
-    ],
-    "layovers": [
-     {
-      "id": "TUN",
-      "name": "Tunis-Carthage International Airport",
-      "duration": 760,
-      "overnight": false
-     }
-    ],
-    "airlines": [
-     "Tunisair"
-    ],
-    "airline_label": "Tunisair",
-    "total_duration": 1420,
-    "price": 2158,
-    "carbon_kg": 3057,
-    "aircraft": [
-     "Airbus A320neo",
-     "Airbus A330"
-    ],
-    "aircraft_summary": "Airbus A320neo · Airbus A330",
-    "fetched_at": "2026-12-28T08:18:14Z",
-    "price_insights": {
-     "typical_low": 3600,
-     "typical_high": 4800,
-     "google_lowest": 2158,
-     "price_level": "low",
-     "price_history": [
-      [
-       1796857200,
-       2148
-      ],
-      [
-       1796943600,
-       2148
-      ],
-      [
-       1797030000,
-       2148
-      ],
-      [
-       1797116400,
-       2148
-      ],
-      [
-       1797202800,
-       2148
-      ],
-      [
-       1797289200,
-       2148
-      ],
-      [
-       1797375600,
-       2148
-      ],
-      [
-       1797462000,
-       2148
-      ],
-      [
-       1797548400,
-       2148
-      ],
-      [
-       1797634800,
-       2148
-      ],
-      [
-       1797721200,
-       2148
-      ],
-      [
-       1797807600,
-       2148
-      ],
-      [
-       1797894000,
-       2148
-      ],
-      [
-       1797980400,
-       2148
-      ],
-      [
-       1798066800,
-       2152
-      ],
-      [
-       1798153200,
-       2152
-      ],
-      [
-       1798239600,
-       2152
-      ],
-      [
-       1798326000,
-       2152
-      ],
-      [
-       1798412400,
-       2158
-      ]
-     ]
-    }
-   }
-  },
-  "deal:VIE:BRS:2027-02-12:2027-02-20:business": {
-   "detail": {
-    "segments": [
-     {
-      "airline": "Austrian",
-      "flight_number": "OS 141",
-      "airplane": "Airbus A320",
-      "from": "VIE",
-      "from_name": "Vienna International Airport",
-      "to": "ZRH",
-      "to_name": "Zurich Airport",
-      "departure": "2027-02-12 15:00",
-      "arrival": "2027-02-12 16:20",
-      "duration": 80,
-      "travel_class": "Business Class"
-     },
-     {
-      "airline": "Edelweiss Air",
-      "flight_number": "WK 284",
-      "airplane": "Airbus A320",
-      "from": "ZRH",
-      "from_name": "Zurich Airport",
-      "to": "BRS",
-      "to_name": "Bristol Airport",
-      "departure": "2027-02-12 18:55",
-      "arrival": "2027-02-12 19:50",
-      "duration": 115,
-      "travel_class": "Business Class"
-     }
-    ],
-    "layovers": [
-     {
-      "id": "ZRH",
-      "name": "Zurich Airport",
-      "duration": 155,
-      "overnight": false
-     }
-    ],
-    "airlines": [
-     "Austrian",
-     "Edelweiss Air"
-    ],
-    "airline_label": "Austrian + Edelweiss Air",
-    "total_duration": 350,
-    "price": 548,
-    "carbon_kg": 328,
-    "aircraft": [
-     "Airbus A320"
-    ],
-    "aircraft_summary": "Airbus A320",
-    "fetched_at": "2026-12-28T08:18:24Z"
-   }
   }
  },
  "enrich_usage": {
@@ -3534,7 +3344,7 @@
  },
  "deals_by_origin": {
   "VIE": {
-   "fetched_at": "2026-12-28T08:51:03Z",
+   "fetched_at": "2026-12-28T09:02:15Z",
    "deals": [
     {
      "id": "deal:VIE:AGA:2027-02-05:2027-02-10:business",
@@ -3553,10 +3363,10 @@
      "out_date": "2027-02-05",
      "ret_date": "2027-02-10",
      "nights": 5,
-     "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTAyLTA1KAFqBwgBEgNWSUVyDQgCEgkvbS8wMXAxOXIaJhIKMjAyNy0wMi0xMCgBag0IAhIJL20vMDFwMTlycgcIARIDVklFQAFIA1IDRVVSYKAfenxDalJJYXpVMVJEVnVkbEk1YmtsQldGTkdlV2RDUnkwdExTMHRMUzB0TFhaM1ltaG9Na0ZCUVVGQlIzTjVSbTFSUzFVNVl5MUJFaEpFWldGc1EyOXVjM1J5WVdsdWRITXdMVEFhQ3dqRW93TVFBaG9EUlZWU09EaHcrYjhE&curr=EUR&hl=en-US&gl=SK&gsas=1",
+     "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTAyLTA1KAFqBwgBEgNWSUVyDQgCEgkvbS8wMXAxOXIaJhIKMjAyNy0wMi0xMCgBag0IAhIJL20vMDFwMTlycgcIARIDVklFQAFIA1IDRVVSYKAfenxDalJJYzJkdVJtNVZOeko0UkZGQlRqVnRPVkZDUnkwdExTMHRMUzB0TFdObGRtZ3lNVUZCUVVGQlIzTjVTbHBWU0hwblgyOUJFaEpFWldGc1EyOXVjM1J5WVdsdWRITXdMVEFhQ3dqRW93TVFBaG9EUlZWU09EaHdqTUFE&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcTlQx3XTWFy0EoPLEMp_H_35lduAbKdX7_Bc8RYxWO70B653yIXUNE73AifyfJcPKJFrZH3Zg",
      "description": "Moroccan coastal city with a wide crescent beach, golf courses & vibrant Souk El Had market.",
-     "found_at": "2026-12-28T08:51:03Z",
+     "found_at": "2026-12-28T09:02:11Z",
      "score": 71,
      "verdict": {
       "code": "buy",
@@ -3641,10 +3451,10 @@
      "out_date": "2026-12-31",
      "ret_date": "2027-01-07",
      "nights": 7,
-     "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI2LTEyLTMxKAFqBwgBEgNWSUVyDQgCEgkvbS8wNXltanAaJhIKMjAyNy0wMS0wNygBag0IAhIJL20vMDV5bWpwcgcIARIDVklFQAFIA1IDRVVSYKAfenxDalJJYXpVMVJEVnVkbEk1YmtsQldGTkdlV2RDUnkwdExTMHRMUzB0TFhaM1ltaG9Na0ZCUVVGQlIzTjVSbTFSUzFVNVl5MUJFaEpFWldGc1EyOXVjM1J5WVdsdWRITXdMVGNhQ3dpVnN3UVFBaG9EUlZWU09EaHdxTmtF&curr=EUR&hl=en-US&gl=SK&gsas=1",
+     "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI2LTEyLTMxKAFqBwgBEgNWSUVyDQgCEgkvbS8wNXltanAaJhIKMjAyNy0wMS0wNygBag0IAhIJL20vMDV5bWpwcgcIARIDVklFQAFIA1IDRVVSYKAfenxDalJJYzJkdVJtNVZOeko0UkZGQlRqVnRPVkZDUnkwdExTMHRMUzB0TFdObGRtZ3lNVUZCUVVGQlIzTjVTbHBWU0hwblgyOUJFaEpFWldGc1EyOXVjM1J5WVdsdWRITXdMVGNhQ3dpVnN3UVFBaG9EUlZWU09EaHd3ZGtF&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn0.gstatic.com/licensed-image?q=tbn:ANd9GcQPsyE6g4vd598NrwguYW5NS4kN93kfsrF8crLllATC-TaV1jG_EBrJJgA0Ys3oaUxcnePtVfehKiqIDEJdHQp769_mfnV0NSI",
      "description": "Finnish Lapland village known for Northern Lights sightings & as the folkloric home of Santa Claus.",
-     "found_at": "2026-12-28T08:51:03Z",
+     "found_at": "2026-12-28T09:02:11Z",
      "score": 63,
      "verdict": {
       "code": "watch",
@@ -3727,10 +3537,10 @@
      "out_date": "2027-01-16",
      "ret_date": "2027-01-23",
      "nights": 7,
-     "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAxLTE2KAFqBwgBEgNWSUVyDAgCEggvbS8wMzFobRolEgoyMDI3LTAxLTIzKAFqDAgCEggvbS8wMzFobXIHCAESA1ZJRUABSANSA0VVUmCgH3qAAUNqUklhelUxUkRWdWRsSTVia2xCV0ZOR2VXZENSeTB0TFMwdExTMHRMWFozWW1ob01rRkJRVUZCUjNONVJtMVJTMVU1WXkxQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xUSXhHZ3NJKy9RQ0VBSWFBMFZWVWpnNGNKMk9Bdz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
+     "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAxLTE2KAFqBwgBEgNWSUVyDAgCEggvbS8wMzFobRolEgoyMDI3LTAxLTIzKAFqDAgCEggvbS8wMzFobXIHCAESA1ZJRUABSANSA0VVUmCgH3qAAUNqUkljMmR1Um01Vk56SjRSRkZCVGpWdE9WRkNSeTB0TFMwdExTMHRMV05sZG1neU1VRkJRVUZCUjNONVNscFZTSHBuWDI5QkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xUSXhHZ3NJKy9RQ0VBSWFBMFZWVWpnNGNLMk9Bdz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR9zf3XWvSIGs46_EqsQ5uVYkimn1p_oKd-YIyarxCoH8_U2GwKI1QX_Dqzq9-88FmlaQoNSg",
      "description": "Canary Island whose beaches & constant winds draw surfers, sailors & divers year-round.",
-     "found_at": "2026-12-28T08:51:03Z",
+     "found_at": "2026-12-28T09:02:11Z",
      "score": 60,
      "verdict": {
       "code": "watch",
@@ -3792,10 +3602,10 @@
      "out_date": "2027-03-09",
      "ret_date": "2027-03-16",
      "nights": 7,
-     "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTAzLTA5KAFqBwgBEgNWSUVyDQgCEgkvbS8wMThiNnEaJhIKMjAyNy0wMy0xNigBag0IAhIJL20vMDE4YjZxcgcIARIDVklFQAFIA1IDRVVSYKAfeoABQ2pSSWF6VTFSRFZ1ZGxJNWJrbEJXRk5HZVdkQ1J5MHRMUzB0TFMwdExYWjNZbWhvTWtGQlFVRkJSM041Um0xUlMxVTVZeTFCRWhORVpXRnNRMjl1YzNSeVlXbHVkSE13TFRFekdnc0k3dGdGRUFJYUEwVlZVamc0Y0oyS0JnPT0&curr=EUR&hl=en-US&gl=SK&gsas=1",
+     "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTAzLTA5KAFqBwgBEgNWSUVyDQgCEgkvbS8wMThiNnEaJhIKMjAyNy0wMy0xNigBag0IAhIJL20vMDE4YjZxcgcIARIDVklFQAFIA1IDRVVSYKAfeoABQ2pSSWMyZHVSbTVWTnpKNFJGRkJUalZ0T1ZGQ1J5MHRMUzB0TFMwdExXTmxkbWd5TVVGQlFVRkJSM041U2xwVlNIcG5YMjlCRWhORVpXRnNRMjl1YzNSeVlXbHVkSE13TFRFekdnc0k3dGdGRUFJYUEwVlZVamc0Y0wyS0JnPT0&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcRnDU4bOAUqYiqp_HabPlE_V8ychtaCaEHpZHPZY2MNfPIreqyC_U8QtjTlwJ-ZCQ3Q7yUpmA",
      "description": "",
-     "found_at": "2026-12-28T08:51:03Z",
+     "found_at": "2026-12-28T09:02:11Z",
      "score": 60,
      "verdict": {
       "code": "watch",
@@ -3864,259 +3674,7 @@
      "error_fare": false
     },
     {
-     "id": "deal:VIE:YUL:2027-06-24:2027-07-03:business",
-     "kind": "deal",
-     "cabin": "business",
-     "origin": "VIE",
-     "destination": "YUL",
-     "city": "Montreal",
-     "country": "Canada",
-     "price": 2152,
-     "avg_price": 3964,
-     "discount": 46,
-     "airline": "Tunisair",
-     "stops": 1,
-     "flight_minutes": 1420,
-     "out_date": "2027-06-24",
-     "ret_date": "2027-07-03",
-     "nights": 9,
-     "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTA2LTI0KAFqBwgBEgNWSUVyDAgCEggvbS8wNTJwNxolEgoyMDI3LTA3LTAzKAFqDAgCEggvbS8wNTJwN3IHCAESA1ZJRUABSANSA0VVUmCgH3p8Q2pSSWF6VTFSRFZ1ZGxJNWJrbEJXRk5HZVdkQ1J5MHRMUzB0TFMwdExYWjNZbWhvTWtGQlFVRkJSM041Um0xUlMxVTVZeTFCRWhKRVpXRnNRMjl1YzNSeVlXbHVkSE13TFRRYUN3ak5rQTBRQWhvRFJWVlNPRGh3dUlJTw&curr=EUR&hl=en-US&gl=SK&gsas=1",
-     "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTLcktxBnR4V_Msujpe4_PbveJbSJ7DgeMomdvzM6LNzl2zgNUXBNe5gSS_E45U3CGPCe4-tg",
-     "description": "Canadian city known for Vieux-Montréal (old city), Notre-Dame Basilica & Montreal Botanical Garden.",
-     "found_at": "2026-12-28T08:51:03Z",
-     "score": 60,
-     "verdict": {
-      "code": "buy",
-      "label": "kúpiť teraz",
-      "reason": "46 % pod bežnou cenou · pod spodnou hranicou bežného rozpätia"
-     },
-     "preferred": false,
-     "detail": {
-      "segments": [
-       {
-        "airline": "Tunisair",
-        "flight_number": "TU 643",
-        "airplane": "Airbus A320neo",
-        "from": "VIE",
-        "from_name": "Vienna International Airport",
-        "to": "TUN",
-        "to_name": "Tunis-Carthage International Airport",
-        "departure": "2027-06-24 19:15",
-        "arrival": "2027-06-24 20:20",
-        "duration": 125,
-        "travel_class": "Economy"
-       },
-       {
-        "airline": "Tunisair",
-        "flight_number": "TU 202",
-        "airplane": "Airbus A330",
-        "from": "TUN",
-        "from_name": "Tunis-Carthage International Airport",
-        "to": "YUL",
-        "to_name": "Montréal-Pierre Elliott Trudeau International Airport",
-        "departure": "2027-06-25 09:00",
-        "arrival": "2027-06-25 12:55",
-        "duration": 535,
-        "travel_class": "Business Class"
-       }
-      ],
-      "layovers": [
-       {
-        "id": "TUN",
-        "name": "Tunis-Carthage International Airport",
-        "duration": 760,
-        "overnight": false
-       }
-      ],
-      "airlines": [
-       "Tunisair"
-      ],
-      "airline_label": "Tunisair",
-      "total_duration": 1420,
-      "price": 2158,
-      "carbon_kg": 3057,
-      "aircraft": [
-       "Airbus A320neo",
-       "Airbus A330"
-      ],
-      "aircraft_summary": "Airbus A320neo · Airbus A330",
-      "fetched_at": "2026-12-28T08:18:14Z",
-      "price_insights": {
-       "typical_low": 3600,
-       "typical_high": 4800,
-       "google_lowest": 2158,
-       "price_level": "low",
-       "price_history": [
-        [
-         1796857200,
-         2148
-        ],
-        [
-         1796943600,
-         2148
-        ],
-        [
-         1797030000,
-         2148
-        ],
-        [
-         1797116400,
-         2148
-        ],
-        [
-         1797202800,
-         2148
-        ],
-        [
-         1797289200,
-         2148
-        ],
-        [
-         1797375600,
-         2148
-        ],
-        [
-         1797462000,
-         2148
-        ],
-        [
-         1797548400,
-         2148
-        ],
-        [
-         1797634800,
-         2148
-        ],
-        [
-         1797721200,
-         2148
-        ],
-        [
-         1797807600,
-         2148
-        ],
-        [
-         1797894000,
-         2148
-        ],
-        [
-         1797980400,
-         2148
-        ],
-        [
-         1798066800,
-         2152
-        ],
-        [
-         1798153200,
-         2152
-        ],
-        [
-         1798239600,
-         2152
-        ],
-        [
-         1798326000,
-         2152
-        ],
-        [
-         1798412400,
-         2158
-        ]
-       ]
-      }
-     },
-     "aircraft_summary": "Airbus A320neo · Airbus A330",
-     "airlines": [
-      "Tunisair"
-     ],
-     "airline_main": "Tunisair",
-     "typical_low": 3600,
-     "typical_high": 4800,
-     "google_lowest": 2158,
-     "price_level": "low",
-     "price_history": [
-      [
-       1796857200,
-       2148
-      ],
-      [
-       1796943600,
-       2148
-      ],
-      [
-       1797030000,
-       2148
-      ],
-      [
-       1797116400,
-       2148
-      ],
-      [
-       1797202800,
-       2148
-      ],
-      [
-       1797289200,
-       2148
-      ],
-      [
-       1797375600,
-       2148
-      ],
-      [
-       1797462000,
-       2148
-      ],
-      [
-       1797548400,
-       2148
-      ],
-      [
-       1797634800,
-       2148
-      ],
-      [
-       1797721200,
-       2148
-      ],
-      [
-       1797807600,
-       2148
-      ],
-      [
-       1797894000,
-       2148
-      ],
-      [
-       1797980400,
-       2148
-      ],
-      [
-       1798066800,
-       2152
-      ],
-      [
-       1798153200,
-       2152
-      ],
-      [
-       1798239600,
-       2152
-      ],
-      [
-       1798326000,
-       2152
-      ],
-      [
-       1798412400,
-       2158
-      ]
-     ],
-     "error_fare": false
-    },
-    {
-     "id": "deal:VIE:BRS:2027-02-12:2027-02-20:business",
+     "id": "deal:VIE:BRS:2027-02-13:2027-02-20:business",
      "kind": "deal",
      "cabin": "business",
      "origin": "VIE",
@@ -4126,16 +3684,16 @@
      "price": 543,
      "avg_price": 756,
      "discount": 28,
-     "airline": "Austrian + Edelweiss Air",
+     "airline": "SWISS",
      "stops": 1,
-     "flight_minutes": 350,
-     "out_date": "2027-02-12",
+     "flight_minutes": 335,
+     "out_date": "2027-02-13",
      "ret_date": "2027-02-20",
-     "nights": 8,
-     "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAyLTEyKAFqBwgBEgNWSUVyDAgCEggvbS8wOTVsMBolEgoyMDI3LTAyLTIwKAFqDAgCEggvbS8wOTVsMHIHCAESA1ZJRUABSANSA0VVUmCgH3qAAUNqUklhelUxUkRWdWRsSTVia2xCV0ZOR2VXZENSeTB0TFMwdExTMHRMWFozWW1ob01rRkJRVUZCUjNONVJtMVJTMVU1WXkxQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURTFHZ3NJbWFnREVBSWFBMFZWVWpnNGNQZkVBdz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
+     "nights": 7,
+     "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAyLTEzKAFqBwgBEgNWSUVyDAgCEggvbS8wOTVsMBolEgoyMDI3LTAyLTIwKAFqDAgCEggvbS8wOTVsMHIHCAESA1ZJRUABSANSA0VVUmCgH3qAAUNqUkljMmR1Um01Vk56SjRSRkZCVGpWdE9WRkNSeTB0TFMwdExTMHRMV05sZG1neU1VRkJRVUZCUjNONVNscFZTSHBuWDI5QkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURTFHZ3NJbWFnREVBSWFBMFZWVWpnNGNJckZBdz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcRGLGdzyzJdk_GVcyM2Ia4SOBSQsW_BUZyjhiV5Ix3ZnlxPzGkheEyAho7mBMutUc0aLjMV2A",
      "description": "City with a harbourside cultural hub, SS Great Britain, Clifton Suspension Bridge and Banksy art.",
-     "found_at": "2026-12-28T08:51:03Z",
+     "found_at": "2026-12-28T09:02:11Z",
      "score": 58,
      "verdict": {
       "code": "watch",
@@ -4143,64 +3701,6 @@
       "reason": "28 % pod bežnou cenou"
      },
      "preferred": true,
-     "detail": {
-      "segments": [
-       {
-        "airline": "Austrian",
-        "flight_number": "OS 141",
-        "airplane": "Airbus A320",
-        "from": "VIE",
-        "from_name": "Vienna International Airport",
-        "to": "ZRH",
-        "to_name": "Zurich Airport",
-        "departure": "2027-02-12 15:00",
-        "arrival": "2027-02-12 16:20",
-        "duration": 80,
-        "travel_class": "Business Class"
-       },
-       {
-        "airline": "Edelweiss Air",
-        "flight_number": "WK 284",
-        "airplane": "Airbus A320",
-        "from": "ZRH",
-        "from_name": "Zurich Airport",
-        "to": "BRS",
-        "to_name": "Bristol Airport",
-        "departure": "2027-02-12 18:55",
-        "arrival": "2027-02-12 19:50",
-        "duration": 115,
-        "travel_class": "Business Class"
-       }
-      ],
-      "layovers": [
-       {
-        "id": "ZRH",
-        "name": "Zurich Airport",
-        "duration": 155,
-        "overnight": false
-       }
-      ],
-      "airlines": [
-       "Austrian",
-       "Edelweiss Air"
-      ],
-      "airline_label": "Austrian + Edelweiss Air",
-      "total_duration": 350,
-      "price": 548,
-      "carbon_kg": 328,
-      "aircraft": [
-       "Airbus A320"
-      ],
-      "aircraft_summary": "Airbus A320",
-      "fetched_at": "2026-12-28T08:18:24Z"
-     },
-     "aircraft_summary": "Airbus A320",
-     "airlines": [
-      "Austrian",
-      "Edelweiss Air"
-     ],
-     "airline_main": "Austrian",
-     "mixed_airlines": true,
      "error_fare": false
     },
     {
@@ -4220,10 +3720,10 @@
      "out_date": "2027-06-02",
      "ret_date": "2027-06-08",
      "nights": 6,
-     "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTA2LTAyKAFqBwgBEgNWSUVyDQgCEgkvbS8wMnMyeHkaJhIKMjAyNy0wNi0wOCgBag0IAhIJL20vMDJzMnh5cgcIARIDVklFQAFIA1IDRVVSYKAfeoABQ2pSSWF6VTFSRFZ1ZGxJNWJrbEJXRk5HZVdkQ1J5MHRMUzB0TFMwdExYWjNZbWhvTWtGQlFVRkJSM041Um0xUlMxVTVZeTFCRWhORVpXRnNRMjl1YzNSeVlXbHVkSE13TFRFMkdnc0lxcDBERUFJYUEwVlZVamc0Y0txNUF3PT0&curr=EUR&hl=en-US&gl=SK&gsas=1",
+     "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTA2LTAyKAFqBwgBEgNWSUVyDQgCEgkvbS8wMnMyeHkaJhIKMjAyNy0wNi0wOCgBag0IAhIJL20vMDJzMnh5cgcIARIDVklFQAFIA1IDRVVSYKAfeoABQ2pSSWMyZHVSbTVWTnpKNFJGRkJUalZ0T1ZGQ1J5MHRMUzB0TFMwdExXTmxkbWd5TVVGQlFVRkJSM041U2xwVlNIcG5YMjlCRWhORVpXRnNRMjl1YzNSeVlXbHVkSE13TFRFMkdnc0lxcDBERUFJYUEwVlZVamc0Y0x5NUF3PT0&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcSBu427hS4tlb45yq8J_rqgF82CO_HcIpzoyjsgAQ2u-GKe_3XWT4kTQBNs_YjUcAVxpRJS2g",
      "description": "Turkish city (ancient Smyrna) has Roman ruins & Kadifekale Castle, dating to Alexander the Great.",
-     "found_at": "2026-12-28T08:51:03Z",
+     "found_at": "2026-12-28T09:02:11Z",
      "score": 57,
      "verdict": {
       "code": "watch",
@@ -4231,6 +3731,36 @@
       "reason": "27 % pod bežnou cenou"
      },
      "preferred": true,
+     "error_fare": false
+    },
+    {
+     "id": "deal:VIE:YUL:2027-04-11:2027-04-24:business",
+     "kind": "deal",
+     "cabin": "business",
+     "origin": "VIE",
+     "destination": "YUL",
+     "city": "Montreal",
+     "country": "Canada",
+     "price": 2152,
+     "avg_price": 3570,
+     "discount": 40,
+     "airline": "Tunisair",
+     "stops": 1,
+     "flight_minutes": 1925,
+     "out_date": "2027-04-11",
+     "ret_date": "2027-04-24",
+     "nights": 13,
+     "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTA0LTExKAFqBwgBEgNWSUVyDAgCEggvbS8wNTJwNxolEgoyMDI3LTA0LTI0KAFqDAgCEggvbS8wNTJwN3IHCAESA1ZJRUABSANSA0VVUmCgH3p8Q2pSSWMyZHVSbTVWTnpKNFJGRkJUalZ0T1ZGQ1J5MHRMUzB0TFMwdExXTmxkbWd5TVVGQlFVRkJSM041U2xwVlNIcG5YMjlCRWhKRVpXRnNRMjl1YzNSeVlXbHVkSE13TFRVYUN3ajhrQTBRQWhvRFJWVlNPRGh3dElNTw&curr=EUR&hl=en-US&gl=SK&gsas=1",
+     "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTLcktxBnR4V_Msujpe4_PbveJbSJ7DgeMomdvzM6LNzl2zgNUXBNe5gSS_E45U3CGPCe4-tg",
+     "description": "Canadian city known for Vieux-Montréal (old city), Notre-Dame Basilica & Montreal Botanical Garden.",
+     "found_at": "2026-12-28T09:02:11Z",
+     "score": 55,
+     "verdict": {
+      "code": "watch",
+      "label": "sledovať",
+      "reason": "40 % pod bežnou cenou"
+     },
+     "preferred": false,
      "error_fare": false
     },
     {
@@ -4250,10 +3780,10 @@
      "out_date": "2027-02-17",
      "ret_date": "2027-02-23",
      "nights": 6,
-     "link": "https://www.google.com/travel/flights?tfs=CCoQAhopEgoyMDI3LTAyLTE3KAFqBwgBEgNWSUVyEAgCEgwvZy8xMTl4NzZqMXAaKRIKMjAyNy0wMi0yMygBahAIAhIML2cvMTE5eDc2ajFwcgcIARIDVklFQAFIA1IDRVVSYKAfenxDalJJYXpVMVJEVnVkbEk1YmtsQldGTkdlV2RDUnkwdExTMHRMUzB0TFhaM1ltaG9Na0ZCUVVGQlIzTjVSbTFSUzFVNVl5MUJFaEpFWldGc1EyOXVjM1J5WVdsdWRITXdMVGdhQ3dpY3JnUVFBaG9EUlZWU09EaHdoTlFF&curr=EUR&hl=en-US&gl=SK&gsas=1",
+     "link": "https://www.google.com/travel/flights?tfs=CCoQAhopEgoyMDI3LTAyLTE3KAFqBwgBEgNWSUVyEAgCEgwvZy8xMTl4NzZqMXAaKRIKMjAyNy0wMi0yMygBahAIAhIML2cvMTE5eDc2ajFwcgcIARIDVklFQAFIA1IDRVVSYKAfenxDalJJYzJkdVJtNVZOeko0UkZGQlRqVnRPVkZDUnkwdExTMHRMUzB0TFdObGRtZ3lNVUZCUVVGQlIzTjVTbHBWU0hwblgyOUJFaEpFWldGc1EyOXVjM1J5WVdsdWRITXdMVGdhQ3dpY3JnUVFBaG9EUlZWU09EaHduTlFF&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn1.gstatic.com/licensed-image?q=tbn:ANd9GcR9pjEt7avnJ29A1lZqfEWJvAKH9EtYcATds7hwENCVKzImgKujhVm8kMqVT1TTwlTtO63CWNRAtzS9BTjyZEXcWF_hgLV4F0w",
      "description": "",
-     "found_at": "2026-12-28T08:51:03Z",
+     "found_at": "2026-12-28T09:02:11Z",
      "score": 53,
      "verdict": {
       "code": "watch",
@@ -4280,10 +3810,10 @@
      "out_date": "2027-05-13",
      "ret_date": "2027-05-24",
      "nights": 11,
-     "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTA1LTEzKAFqBwgBEgNWSUVyDAgCEggvbS8wMWN4XxolEgoyMDI3LTA1LTI0KAFqDAgCEggvbS8wMWN4X3IHCAESA1ZJRUABSANSA0VVUmCgH3p8Q2pSSWF6VTFSRFZ1ZGxJNWJrbEJXRk5HZVdkQ1J5MHRMUzB0TFMwdExYWjNZbWhvTWtGQlFVRkJSM041Um0xUlMxVTVZeTFCRWhKRVpXRnNRMjl1YzNSeVlXbHVkSE13TFRrYUN3amVzQThRQWhvRFJWVlNPRGh3aTdZUQ&curr=EUR&hl=en-US&gl=SK&gsas=1",
+     "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTA1LTEzKAFqBwgBEgNWSUVyDAgCEggvbS8wMWN4XxolEgoyMDI3LTA1LTI0KAFqDAgCEggvbS8wMWN4X3IHCAESA1ZJRUABSANSA0VVUmCgH3p8Q2pSSWMyZHVSbTVWTnpKNFJGRkJUalZ0T1ZGQ1J5MHRMUzB0TFMwdExXTmxkbWd5TVVGQlFVRkJSM041U2xwVlNIcG5YMjlCRWhKRVpXRnNRMjl1YzNSeVlXbHVkSE13TFRrYUN3amVzQThRQWhvRFJWVlNPRGh3NHJZUQ&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcTAJgdBFtHbYDoMmLoSFnvHTeNX45_-ixwuINtTQcw5wEbrVl5kKbZqlLqWMVRYWkNp4P_Gug",
      "description": "Massachusetts capital known for Revolutionary War history, Red Sox baseball & clam chowder.",
-     "found_at": "2026-12-28T08:51:03Z",
+     "found_at": "2026-12-28T09:02:11Z",
      "score": 52,
      "verdict": {
       "code": "watch",
@@ -4310,10 +3840,10 @@
      "out_date": "2027-01-29",
      "ret_date": "2027-02-09",
      "nights": 11,
-     "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAxLTI5KAFqBwgBEgNWSUVyDAgCEggvbS8waDdoNholEgoyMDI3LTAyLTA5KAFqDAgCEggvbS8waDdoNnIHCAESA1ZJRUABSANSA0VVUmCgH3qAAUNqUklhelUxUkRWdWRsSTVia2xCV0ZOR2VXZENSeTB0TFMwdExTMHRMWFozWW1ob01rRkJRVUZCUjNONVJtMVJTMVU1WXkxQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURXdHZ3NJanFvTUVBSWFBMFZWVWpnNGNJQ1ZEUT09&curr=EUR&hl=en-US&gl=SK&gsas=1",
+     "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAxLTI5KAFqBwgBEgNWSUVyDAgCEggvbS8waDdoNholEgoyMDI3LTAyLTA5KAFqDAgCEggvbS8waDdoNnIHCAESA1ZJRUABSANSA0VVUmCgH3qAAUNqUkljMmR1Um01Vk56SjRSRkZCVGpWdE9WRkNSeTB0TFMwdExTMHRMV05sZG1neU1VRkJRVUZCUjNONVNscFZTSHBuWDI5QkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURXdHZ3NJanFvTUVBSWFBMFZWVWpnNGNNYVZEUT09&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcShuF7ATlX0sKNVnHeTLoHMm5OHkrYL9fK_ioWEA1I4F99HjDg1BJUxMtkKfp2DVUMl1hxhUQ",
      "description": "Big Canadian city with the soaring CN Tower, many parks, a large Chinatown & Royal Ontario Museum.",
-     "found_at": "2026-12-28T08:51:03Z",
+     "found_at": "2026-12-28T09:02:11Z",
      "score": 51,
      "verdict": {
       "code": "watch",
@@ -4340,10 +3870,10 @@
      "out_date": "2027-05-21",
      "ret_date": "2027-05-31",
      "nights": 10,
-     "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTA1LTIxKAFqBwgBEgNWSUVyDAgCEggvbS8waHNxZholEgoyMDI3LTA1LTMxKAFqDAgCEggvbS8waHNxZnIHCAESA1ZJRUABSANSA0VVUmCgH3qAAUNqUklhelUxUkRWdWRsSTVia2xCV0ZOR2VXZENSeTB0TFMwdExTMHRMWFozWW1ob01rRkJRVUZCUjNONVJtMVJTMVU1WXkxQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xUSTNHZ3NJN29vT0VBSWFBMFZWVWpnNGNQMkVEdz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
+     "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTA1LTIxKAFqBwgBEgNWSUVyDAgCEggvbS8waHNxZholEgoyMDI3LTA1LTMxKAFqDAgCEggvbS8waHNxZnIHCAESA1ZJRUABSANSA0VVUmCgH3qAAUNqUkljMmR1Um01Vk56SjRSRkZCVGpWdE9WRkNSeTB0TFMwdExTMHRMV05sZG1neU1VRkJRVUZCUjNONVNscFZTSHBuWDI5QkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xUSTNHZ3NJN29vT0VBSWFBMFZWVWpnNGNNMkZEdz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTo3p9tkecWJiNCgcKGJilWgqXRWTyTNcrRj7x_JfexN1iM5semWRM5NfDuE8XSZ9Fb5YoC8Q",
      "description": "South Korean capital with modern skyscrapers, ancient temples, Gyeongbokgung Palace & N Seoul Tower.",
-     "found_at": "2026-12-28T08:51:03Z",
+     "found_at": "2026-12-28T09:02:11Z",
      "score": 50,
      "verdict": {
       "code": "watch",
@@ -4370,10 +3900,10 @@
      "out_date": "2027-06-10",
      "ret_date": "2027-06-21",
      "nights": 11,
-     "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTA2LTEwKAFqBwgBEgNWSUVyDAgCEggvbS8wMXcydholEgoyMDI3LTA2LTIxKAFqDAgCEggvbS8wMXcydnIHCAESA1ZJRUABSANSA0VVUmCgH3qAAUNqUklhelUxUkRWdWRsSTVia2xCV0ZOR2VXZENSeTB0TFMwdExTMHRMWFozWW1ob01rRkJRVUZCUjNONVJtMVJTMVU1WXkxQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURTBHZ3NJak44RUVBSWFBMFZWVWpnNGNKeUlCUT09&curr=EUR&hl=en-US&gl=SK&gsas=1",
+     "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTA2LTEwKAFqBwgBEgNWSUVyDAgCEggvbS8wMXcydholEgoyMDI3LTA2LTIxKAFqDAgCEggvbS8wMXcydnIHCAESA1ZJRUABSANSA0VVUmCgH3qAAUNqUkljMmR1Um01Vk56SjRSRkZCVGpWdE9WRkNSeTB0TFMwdExTMHRMV05sZG1neU1VRkJRVUZCUjNONVNscFZTSHBuWDI5QkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURTBHZ3NJak44RUVBSWFBMFZWVWpnNGNMYUlCUT09&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcSL38djCFDAHsWx11s9I7iR5CbeJ-x-l-SUH5SeifEGojQ8oHmV3byEy70aTP-3HkEMEP6GfQ",
      "description": "Egypt's capital with Egyptian Museum artifacts, plus the Pyramids of Giza & Great Sphinx monument.",
-     "found_at": "2026-12-28T08:51:03Z",
+     "found_at": "2026-12-28T09:02:11Z",
      "score": 49,
      "verdict": {
       "code": "watch",
@@ -4400,10 +3930,10 @@
      "out_date": "2027-03-02",
      "ret_date": "2027-03-14",
      "nights": 12,
-     "link": "https://www.google.com/travel/flights?tfs=CCoQAhokEgoyMDI3LTAzLTAyKAFqBwgBEgNWSUVyCwgCEgcvbS8wZ3hqGiQSCjIwMjctMDMtMTQoAWoLCAISBy9tLzBneGpyBwgBEgNWSUVAAUgDUgNFVVJgoB96gAFDalJJYXpVMVJEVnVkbEk1YmtsQldGTkdlV2RDUnkwdExTMHRMUzB0TFhaM1ltaG9Na0ZCUVVGQlIzTjVSbTFSUzFVNVl5MUJFaE5FWldGc1EyOXVjM1J5WVdsdWRITXdMVEV4R2dzSXg1c0hFQUlhQTBWVlVqZzRjSTdhQnc9PQ&curr=EUR&hl=en-US&gl=SK&gsas=1",
+     "link": "https://www.google.com/travel/flights?tfs=CCoQAhokEgoyMDI3LTAzLTAyKAFqBwgBEgNWSUVyCwgCEgcvbS8wZ3hqGiQSCjIwMjctMDMtMTQoAWoLCAISBy9tLzBneGpyBwgBEgNWSUVAAUgDUgNFVVJgoB96gAFDalJJYzJkdVJtNVZOeko0UkZGQlRqVnRPVkZDUnkwdExTMHRMUzB0TFdObGRtZ3lNVUZCUVVGQlIzTjVTbHBWU0hwblgyOUJFaE5FWldGc1EyOXVjM1J5WVdsdWRITXdMVEV4R2dzSXg1c0hFQUlhQTBWVlVqZzRjTGZhQnc9PQ&curr=EUR&hl=en-US&gl=SK&gsas=1",
      "image": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcSfqKVIj-WaUF8UGRDgz7xtAWUXw2pl884mrNgDCTtk89IwhHr5FcpPpwrjLfE4TNMA-MVFew",
      "description": "UAE capital with skyscrapers, beachside Corniche, Sheikh Zayed Grand Mosque, giant malls & souks.",
-     "found_at": "2026-12-28T08:51:03Z",
+     "found_at": "2026-12-28T09:02:11Z",
      "score": 49,
      "verdict": {
       "code": "watch",
