@@ -953,6 +953,11 @@
       html += '<div class="fare-alert red"><b>Samostatné letenky (self-transfer) — batožina sa neprepája automaticky</b>' +
         'Vyzdvihni batožinu a odbav sa znova. Over čas na prestup: ak prvý let mešká, druhý prepadá. Batožinové podmienky platia pre každú letenku zvlášť.</div>';
     }
+    if (detail.booking_stale) {
+      var bdate = detail.booking_fetched_at ? fmtDate(String(detail.booking_fetched_at).slice(0, 10)) : '';
+      html += '<div class="fare-alert info">Watchlist denne kontroluje len cenu — batožina a tarify sú z poslednej plnej kontroly' +
+        (bdate ? ' (' + esc(bdate) + ')' : '') + '. Pred rezerváciou ich over u predajcu.</div>';
+    }
     html += baggageSummaryHtml(detail);
     var brand = detail.fare_brand || '';
     html += '<div class="fare-row">' +

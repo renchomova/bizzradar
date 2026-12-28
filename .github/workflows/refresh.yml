@@ -2,9 +2,11 @@ name: BizzRadar – obnova dealov
 
 on:
   schedule:
-    # 06:30 UTC = 07:30 SK (zima) / 08:30 (leto) – 1 beh denne (minimalistický režim, šetrí SerpApi tokeny)
-    # Deals: každý deň 1 letisko (rotácia VIE → BUD → PRG). Watchlist: každý druhý pondelok 06:30 UTC.
+    # 06:30 a 18:30 UTC (07:30 a 19:30 SK zima) – 2 behy denne:
+    # - 06:30: deals 1 letisko + watchlist (denná kontrola ceny všetkých 6 trás, len 1 request/trasa)
+    # - 18:30: deals 1 letisko
     - cron: "30 6 * * *"
+    - cron: "30 18 * * *"
   workflow_dispatch:
     inputs:
       mode:

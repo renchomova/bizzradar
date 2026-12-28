@@ -72,7 +72,11 @@ RAW_DEALS = [
 
 
 def test_cfg():
-    return scraper.load_config()
+    cfg = scraper.load_config()
+    # produkčný minimalistický režim má enrich vypnutý (rozpočet na denný watch); testy enrichu ho potrebujú
+    cfg["budget"]["enrich_monthly"] = 45
+    cfg["deals"]["enrich_per_run"] = 2
+    return cfg
 
 
 class NormalizeTests(unittest.TestCase):
@@ -419,6 +423,7 @@ class PlannerTests(unittest.TestCase):
         cfg["budget"]["monthly_requests"] = 150  # tesný rozpočet → 1 letisko na beh
         cfg["deals"]["runs_per_day"] = 3
         cfg["deals"].pop("max_origins_per_run", None)
+        cfg["watchlist_days"] = []  # izolovane testujeme len slotovú rotáciu deals
         today = date(2027, 1, 4)
         state = {}
         got = {}
@@ -430,7 +435,8 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(got[18], ["PRG"])
 
     def test_single_daily_run_rotates_by_day_and_caps(self):
-        cfg = test_cfg()  # runs_per_day: 1, max_origins_per_run: 1
+        cfg = test_cfg()
+        cfg["deals"]["runs_per_day"] = 1
         state = {}
         picks = [scraper.plan_deal_origins(cfg, state, date(2027, 1, 1 + i))[0]
                  for i in range(3)]
@@ -441,12 +447,30 @@ class PlannerTests(unittest.TestCase):
         cfg2["budget"]["monthly_requests"] = 950
         self.assertEqual(len(scraper.plan_deal_origins(cfg2, {}, date(2027, 1, 1))), 1)
 
+    def test_two_daily_runs_rotate_across_origins(self):
+        cfg = test_cfg()  # runs_per_day: 2, max_origins_per_run: 1
+        state = {}
+        picks = []
+        for day in (1, 2, 3):
+            for hour in (6, 18):
+                now = datetime(2027, 1, day, hour, 30, tzinfo=timezone.utc)
+                p = scraper.plan_deal_origins(cfg, state, date(2027, 1, day), now=now)
+                self.assertEqual(len(p), 1)
+                picks.append(p[0])
+        self.assertEqual(sorted(set(picks[:3])), ["BUD", "PRG", "VIE"])
+        self.assertEqual(sorted(picks), ["BUD", "BUD", "PRG", "PRG", "VIE", "VIE"])
+
     def test_watch_day_ok_every_two_weeks(self):
-        cfg = test_cfg()  # pondelok, každý druhý týždeň, parity 1
-        self.assertTrue(scraper.watch_day_ok(date(2027, 1, 4), cfg))    # ISO week 1
-        self.assertFalse(scraper.watch_day_ok(date(2027, 1, 11), cfg))  # ISO week 2
-        self.assertTrue(scraper.watch_day_ok(date(2027, 1, 18), cfg))   # ISO week 3
-        self.assertFalse(scraper.watch_day_ok(date(2027, 1, 5), cfg))   # utorok
+        cfg = test_cfg()  # produkčne: watch každý deň (watch_every_n_weeks: 1)
+        self.assertTrue(scraper.watch_day_ok(date(2027, 1, 4), cfg))
+        self.assertTrue(scraper.watch_day_ok(date(2027, 1, 5), cfg))
+        self.assertTrue(scraper.watch_day_ok(date(2027, 1, 11), cfg))
+        cfg2 = test_cfg()
+        cfg2.update({"watchlist_days": [0], "watch_every_n_weeks": 2, "watch_week_parity": 1})
+        self.assertTrue(scraper.watch_day_ok(date(2027, 1, 4), cfg2))    # ISO week 1
+        self.assertFalse(scraper.watch_day_ok(date(2027, 1, 11), cfg2))  # ISO week 2
+        self.assertTrue(scraper.watch_day_ok(date(2027, 1, 18), cfg2))   # ISO week 3
+        self.assertFalse(scraper.watch_day_ok(date(2027, 1, 5), cfg2))   # utorok
 
     def test_budget_never_exceeds_cap(self):
         cfg = test_cfg()
@@ -469,8 +493,9 @@ class PlannerTests(unittest.TestCase):
         cfg = test_cfg()
         reserve_start = scraper.watch_reserve_requests(cfg, date(2027, 1, 1))
         reserve_end = scraper.watch_reserve_requests(cfg, date(2027, 1, 29))
+        self.assertEqual(reserve_start, 186)  # 6 trás × 1 req × 31 dní (denná kontrola ceny)
         self.assertGreater(reserve_start, reserve_end)
-        self.assertEqual(reserve_end, 0)
+        self.assertEqual(reserve_end, 18)     # 29.–31. 1. = 3 dni × 6 trás
 
 
 class WatchIssueTests(unittest.TestCase):
@@ -675,10 +700,36 @@ WATCH_RESPONSE = {
 
 
 class WatchDatesStateTests(unittest.TestCase):
+    def test_price_only_watch_costs_one_request_and_keeps_booking(self):
+        from unittest import mock
+        cfg = test_cfg()
+        cfg["watchlist"] = [{"id": "vie-bkk", "label": "Bangkok", "origin": "VIE",
+                             "destination": "BKK", "cabin": "business", "max_price": 1450,
+                             "trip_nights": [10, 14], "months_ahead": [2, 4], "weekday": 2}]
+        resp = {"best_flights": [dict(DETAIL_DATA["best_flights"][0], departure_token="dep1")],
+                "other_flights": [], "price_insights": {}}
+        state = {"watch": {"vie-bkk": {"detail": {
+            "segments": [], "baggage_prices": {"together": ["1 free carry-on"]},
+            "baggage": {"together": {"personal": {"state": "unknown"},
+                                     "carry_on": {"state": "included", "count": 1},
+                                     "checked": {"state": "unknown"}}},
+            "fare_options": [{"seller": "Turkish Airlines", "airline": True, "price": 1290}],
+            "fare_brand": "Business Fly", "fetched_at": "2026-12-28T06:30:00Z"}}}}
+        with mock.patch.object(scraper, "serpapi_search", return_value=resp) as m:
+            scraper.fetch_watchlist(cfg, state, {}, date(2026, 12, 28), price_only=True)
+            self.assertEqual(m.call_count, 1)  # žiadne departure_token/booking_token requesty
+        row = state["watch"]["vie-bkk"]
+        self.assertEqual(row["price"], 1290)
+        self.assertTrue(row["detail"].get("booking_stale"))
+        self.assertEqual(row["detail"]["fare_brand"], "Business Fly")
+        self.assertEqual(row["detail"]["fare_options"][0]["seller"], "Turkish Airlines")
+        self.assertIn("baggage", row["detail"])
+
     def test_fetch_watchlist_records_dates_and_verdict(self):
         from unittest import mock
         cfg = test_cfg()
         cfg["watch_samples_per_run"] = 0
+        cfg["watchlist_days"] = [0]
         cfg["watchlist"] = [{"id": "vie-bkk", "label": "Bangkok", "origin": "VIE",
                              "destination": "BKK", "cabin": "business", "max_price": 1450,
                              "trip_nights": [10, 14], "months_ahead": [2, 4], "weekday": 2}]
@@ -1082,9 +1133,9 @@ class BookingOptionsTests(unittest.TestCase):
 
     def test_watch_reserve_counts_full_itinerary(self):
         cfg = test_cfg()
-        # 6 trás × 1 vzorka × 3 requesty × 2 watch pondelky (ISO týždne 1 a 3) v januári 2027 = 36
-        reserve = scraper.watch_reserve_requests(cfg, date(2027, 1, 4))
-        self.assertEqual(reserve, 36)
+        # 6 trás × 1 vzorka × 1 request (denná kontrola ceny) × 31 dní v januári 2027 = 186
+        reserve = scraper.watch_reserve_requests(cfg, date(2027, 1, 1))
+        self.assertEqual(reserve, 186)
 
     def test_booking_cache_hit_costs_zero_requests(self):
         from unittest import mock
@@ -1123,6 +1174,7 @@ class RollingBudgetTests(unittest.TestCase):
         from datetime import timedelta
         from unittest import mock
         cfg = test_cfg()
+        cfg["budget"]["rolling_30d_requests"] = 220
         today = date(2027, 1, 2)
         daily = {(today - timedelta(days=i)).isoformat(): 15 for i in range(15)}  # 225 za 30 dní
         state = {"usage": {"month": "2027-01", "requests": 0, "daily": daily}}

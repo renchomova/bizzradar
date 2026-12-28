@@ -1267,6 +1267,11 @@ def plan_deal_origins(cfg: dict, state: dict, today: date,
     if runs_per_day == 1:
         # 1 beh denne → letiská sa rotujú po dňoch (VIE → BUD → PRG → …)
         slot = today.toordinal() % len(origins)
+    elif runs_per_day == 2:
+        # 2 behy denne (06:30 + 18:30 UTC) → 2 requesty denne, rotácia pokračuje cez všetky letiská
+        now = now or now_utc()
+        run_idx = 0 if now.hour < 12 else 1
+        slot = (today.toordinal() * 2 + run_idx) % len(origins)
     else:
         now = now or now_utc()
         # 3 behy denne: 06:30 → slot 0 (VIE), 12:30 → slot 1 (BUD), 18:30 → slot 2 (PRG)
@@ -1277,7 +1282,7 @@ def plan_deal_origins(cfg: dict, state: dict, today: date,
 
 
 def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
-                    only_route: str | None = None) -> list:
+                    only_route: str | None = None, price_only: bool = False) -> list:
     """Skontroluje watchlist; vráti zoznam 'watch' kandidátov (aj neúspešných kvôli UI)."""
     watch_state = state.setdefault("watch", {})
     watch_dates = state.setdefault("watch_dates", {})
@@ -1399,7 +1404,21 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
             minutes = _int((option or {}).get("total_duration")) or 0
             detail = parse_option_detail(option)
             detail["fetched_at"] = checked_at
-            attach_booking_details(option, make_params(dep, ret), cfg, state, today, detail)
+            if price_only:
+                # Denná kontrola sumy: žiadne booking options (0 extra requestov).
+                # Batožinu a tarify necháme z poslednej plnej kontroly, označíme ich ako staršie.
+                prev_detail = ((watch_state.get(route.get("id")) or {}).get("detail") or {})
+                for field in _BOOKING_CACHE_FIELDS:
+                    if detail.get(field) is None and prev_detail.get(field) is not None:
+                        detail[field] = prev_detail[field]
+                if (prev_detail.get("flags") or {}).get("self_transfer"):
+                    detail.setdefault("flags", {})["self_transfer"] = True
+                if any(detail.get(f) for f in _BOOKING_CACHE_FIELDS):
+                    detail["booking_stale"] = True
+                    detail["booking_fetched_at"] = (prev_detail.get("booking_fetched_at")
+                                                    or prev_detail.get("fetched_at") or "")
+            else:
+                attach_booking_details(option, make_params(dep, ret), cfg, state, today, detail)
             typical = insights.get("typical_price_range") or [None, None]
             low = _int(typical[0]) if typical else None
             high = _int(typical[1]) if len(typical) > 1 else None
@@ -1793,7 +1812,10 @@ def main(argv: list | None = None) -> int:
 
     if do_watch:
         try:
-            watch_hits = fetch_watchlist(cfg, state, history, today, only_route=args.route)
+            watch_hits = fetch_watchlist(
+                cfg, state, history, today, only_route=args.route,
+                price_only=bool(cfg.get("watch_price_only", False)) and args.mode == "auto" and not args.route,
+            )
             print(f"watchlist: {len(watch_hits)} hitov (requesty celkovo: {usage.get('requests')})")
         except BudgetExceeded as exc:
             print(f"! watchlist: {exc}", file=sys.stderr)
