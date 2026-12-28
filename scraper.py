@@ -925,6 +925,59 @@ def enrich_deals(deals: list, cfg: dict, state: dict, today: date,
     return done
 
 
+def probe_booking_options(cfg: dict, state: dict, today: date) -> None:
+    """Manuálna sonda: overí, čo Google Flights vracia v booking options (batožina, tarifa).
+
+    Použitie: python scraper.py --mode probe_baggage  (2 SerpApi requesty)
+    """
+    params = {
+        "engine": "google_flights",
+        "departure_id": "VIE",
+        "arrival_id": "BKK",
+        "outbound_date": (today + timedelta(days=45)).isoformat(),
+        "return_date": (today + timedelta(days=57)).isoformat(),
+        "type": 1,
+        "travel_class": 3,
+        "currency": cfg.get("currency", "EUR"),
+        "hl": cfg.get("hl", "en"),
+        "gl": cfg.get("gl", "sk"),
+    }
+    data = serpapi_search(params, state, cfg, today)
+    opts = list(data.get("best_flights") or []) + list(data.get("other_flights") or [])
+    print("PROBE flights:", len(opts), "| top-level keys:", sorted(data.keys()))
+    if not opts:
+        return
+    opt = opts[0]
+    print("PROBE option keys:", sorted(opt.keys()))
+    print("PROBE option:", json.dumps({"price": opt.get("price"), "extensions": opt.get("extensions"),
+                                       "has_booking_token": bool(opt.get("booking_token"))}, ensure_ascii=False))
+    token = opt.get("booking_token")
+    if not token:
+        for o in opts:
+            if o.get("booking_token"):
+                opt = o
+                token = o["booking_token"]
+                print("PROBE: token found on another option, price", o.get("price"))
+                break
+    if not token:
+        print("PROBE: žiadny booking_token v odpovedi")
+        return
+    bo = serpapi_search({"engine": "google_flights", "booking_token": token,
+                         "currency": cfg.get("currency", "EUR"), "hl": cfg.get("hl", "en"),
+                         "gl": cfg.get("gl", "sk")}, state, cfg, today)
+    print("PROBE booking keys:", sorted(bo.keys()))
+    print("PROBE baggage_prices:", json.dumps(bo.get("baggage_prices"), ensure_ascii=False))
+    bos = bo.get("booking_options") or []
+    print("PROBE booking_options count:", len(bos))
+    for b in bos[:4]:
+        t = b.get("together") or {}
+        print("PROBE opt:", json.dumps({
+            "separate_tickets": b.get("separate_tickets"), "book_with": t.get("book_with"),
+            "price": t.get("price"), "option_title": t.get("option_title"),
+            "extensions": t.get("extensions"), "baggage_prices": t.get("baggage_prices"),
+        }, ensure_ascii=False))
+
+
 def prune_enrichment(state: dict, deals: list) -> None:
     cache = state.get("enrichment") or {}
     keep = {d["id"] for d in deals}
@@ -1396,7 +1449,7 @@ def write_outputs(payload: dict) -> None:
 # --------------------------------------------------------------------------- #
 def main(argv: list | None = None) -> int:
     parser = argparse.ArgumentParser(description="BizzRadar – business deal radar")
-    parser.add_argument("--mode", choices=["auto", "deals", "watch", "both", "probe"], default="auto")
+    parser.add_argument("--mode", choices=["auto", "deals", "watch", "both", "probe", "probe_baggage"], default="auto")
     parser.add_argument("--no-email", action="store_true", help="neposlať email digest")
     parser.add_argument("--route", help="skontrolovať len jednu watchlist trasu (id)")
     parser.add_argument("--test-email", action="store_true",
@@ -1434,6 +1487,11 @@ def main(argv: list | None = None) -> int:
 
     if args.mode == "probe":
         probe_deals(cfg, state, today)
+        save_json(DATA_DIR / "state.json", state)
+        return 0
+
+    if args.mode == "probe_baggage":
+        probe_booking_options(cfg, state, today)
         save_json(DATA_DIR / "state.json", state)
         return 0
 
