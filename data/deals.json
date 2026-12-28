@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-28T09:25:14Z",
+ "updated_at": "2026-12-28T09:33:31Z",
  "currency": "EUR",
  "demo": false,
  "cabin": "business",
@@ -21,10 +21,10 @@
    "out_date": "2027-04-03",
    "ret_date": "2027-04-10",
    "nights": 7,
-   "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTA0LTAzKAFqBwgBEgNQUkdyDQgCEgkvbS8wOWxna3oaJhIKMjAyNy0wNC0xMCgBag0IAhIJL20vMDlsZ2t6cgcIARIDUFJHQAFIA1IDRVVSYKAfenxDalJJVm5KNWNuZDFlVXRpWVc5QlVHOVhVMEZDUnkwdExTMHRMUzB0Y0dwaWJISXhORUZCUVVGQlIzTjRiSE00U1RCcVpVVkJFaEpFWldGc1EyOXVjM1J5WVdsdWRITXdMVEVhQ3dpUDV3SVFBaG9EUlZWU09EaHd6NEFE&curr=EUR&hl=en-US&gl=SK&gsas=1",
+   "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTA0LTAzKAFqBwgBEgNQUkdyDQgCEgkvbS8wOWxna3oaJhIKMjAyNy0wNC0xMCgBag0IAhIJL20vMDlsZ2t6cgcIARIDUFJHQAFIA1IDRVVSYKAfenxDalJJV1RGRlltWlZXVXROYzFWQlYxUlhlV2RDUnkwdExTMHRMUzB0TFMxdmEzZGxNa0ZCUVVGQlIzTjVURTl2UW1abmVYZEJFaEpFWldGc1EyOXVjM1J5WVdsdWRITXdMVEVhQ3dpRTV3SVFBaG9EUlZWU09EaHd2UDhD&curr=EUR&hl=en-US&gl=SK&gsas=1",
    "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcRXFmaLOGoswYN64_qnvq6UnPJO1oRf_otPw9n9x-6XKlJM0tfn34zlSwuGREReGc5-VU39WA",
    "description": "Capital of Corfu island, with Venetian architecture, 15th-century Old Fortress & Esplanade park.",
-   "found_at": "2026-12-27T23:07:39Z",
+   "found_at": "2026-12-28T09:33:28Z",
    "score": 81,
    "verdict": {
     "code": "buy",
@@ -91,12 +91,12 @@
    ],
    "airline_main": "SWISS",
    "mixed_airlines": true,
+   "error_fare": false,
    "first_seen": "2026-12-27T21:12:02Z",
-   "prev_price": 460,
-   "error_fare": false
+   "prev_price": 460
   },
   {
-   "id": "deal:PRG:AYT:2027-05-26:2027-06-04:business",
+   "id": "deal:PRG:AYT:2027-05-26:2027-06-05:business",
    "kind": "deal",
    "cabin": "business",
    "origin": "PRG",
@@ -105,86 +105,27 @@
    "country": "Türkiye",
    "price": 481,
    "avg_price": 1080,
-   "discount": 56,
-   "airline": "SWISS + Edelweiss Air",
+   "discount": 55,
+   "airline": "SWISS",
    "stops": 1,
    "flight_minutes": 460,
    "out_date": "2027-05-26",
-   "ret_date": "2027-06-04",
-   "nights": 9,
-   "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTA1LTI2KAFqBwgBEgNQUkdyDQgCEgkvbS8wMV9oaHAaJhIKMjAyNy0wNi0wNCgBag0IAhIJL20vMDFfaGhwcgcIARIDUFJHQAFIA1IDRVVSYKAfenxDalJJVm5KNWNuZDFlVXRpWVc5QlVHOVhVMEZDUnkwdExTMHRMUzB0Y0dwaWJISXhORUZCUVVGQlIzTjRiSE00U1RCcVpVVkJFaEpFWldGc1EyOXVjM1J5WVdsdWRITXdMVE1hQ3dpdzl3SVFBaG9EUlZWU09EaHdoSklE&curr=EUR&hl=en-US&gl=SK&gsas=1",
+   "ret_date": "2027-06-05",
+   "nights": 10,
+   "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTA1LTI2KAFqBwgBEgNQUkdyDQgCEgkvbS8wMV9oaHAaJhIKMjAyNy0wNi0wNSgBag0IAhIJL20vMDFfaGhwcgcIARIDUFJHQAFIA1IDRVVSYKAfenxDalJJV1RGRlltWlZXVXROYzFWQlYxUlhlV2RDUnkwdExTMHRMUzB0TFMxdmEzZGxNa0ZCUVVGQlIzTjVURTl2UW1abmVYZEJFaEpFWldGc1EyOXVjM1J5WVdsdWRITXdMVFFhQ3dpazl3SVFBaG9EUlZWU09EaHc2cEFE&curr=EUR&hl=en-US&gl=SK&gsas=1",
    "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcRQluzl3AaE3sVY13eq9lKVMsfVcbma9YgmdCS_kgrQXfCHfpftZq_Aw57gNCBgzSKouO-vNA",
    "description": "Resort city on the Turkish coast, known for its Kaleiçi historic quarter, Roman ruins & beaches.",
-   "found_at": "2026-12-27T23:07:39Z",
-   "score": 80,
+   "found_at": "2026-12-28T09:33:28Z",
+   "score": 79,
    "verdict": {
     "code": "buy",
     "label": "kúpiť teraz",
     "reason": "55 % pod bežnou cenou"
    },
    "preferred": true,
-   "detail": {
-    "segments": [
-     {
-      "airline": "SWISS",
-      "flight_number": "LX 1481",
-      "airplane": "Airbus A320neo",
-      "from": "PRG",
-      "from_name": "Letiště Václava Havla Praha",
-      "to": "ZRH",
-      "to_name": "Zurich Airport",
-      "departure": "2027-05-26 10:45",
-      "arrival": "2027-05-26 12:05",
-      "duration": 80,
-      "travel_class": "Business Class"
-     },
-     {
-      "airline": "Edelweiss Air",
-      "flight_number": "WK 186",
-      "airplane": "Airbus A320",
-      "from": "ZRH",
-      "from_name": "Zurich Airport",
-      "to": "AYT",
-      "to_name": "Antalya Airport",
-      "departure": "2027-05-26 15:10",
-      "arrival": "2027-05-26 19:25",
-      "duration": 195,
-      "travel_class": "Business Class"
-     }
-    ],
-    "layovers": [
-     {
-      "id": "ZRH",
-      "name": "Zurich Airport",
-      "duration": 185,
-      "overnight": false
-     }
-    ],
-    "airlines": [
-     "SWISS",
-     "Edelweiss Air"
-    ],
-    "airline_label": "SWISS + Edelweiss Air",
-    "total_duration": 460,
-    "price": 483,
-    "carbon_kg": 461,
-    "aircraft": [
-     "Airbus A320neo",
-     "Airbus A320"
-    ],
-    "aircraft_summary": "Airbus A320neo · Airbus A320",
-    "fetched_at": "2026-12-27T22:53:14Z"
-   },
-   "aircraft_summary": "Airbus A320neo · Airbus A320",
-   "airlines": [
-    "SWISS",
-    "Edelweiss Air"
-   ],
-   "airline_main": "SWISS",
-   "mixed_airlines": true,
-   "first_seen": "2026-12-27T22:53:02Z",
-   "prev_price": 481,
-   "error_fare": false
+   "error_fare": false,
+   "first_seen": "2026-12-28T09:33:28Z",
+   "prev_price": null
   },
   {
    "id": "deal:BUD:DOH:2026-12-29:2027-01-09:business",
@@ -275,94 +216,39 @@
    "error_fare": true
   },
   {
-   "id": "deal:PRG:NQZ:2027-01-22:2027-02-05:business",
+   "id": "deal:PRG:NQZ:2027-01-23:2027-01-29:business",
    "kind": "deal",
    "cabin": "business",
    "origin": "PRG",
    "destination": "NQZ",
    "city": "Astana",
    "country": "Kazakhstan",
-   "price": 668,
-   "avg_price": 1781,
+   "price": 667,
+   "avg_price": 1782,
    "discount": 63,
    "airline": "Azerbaijan Airlines",
    "stops": 1,
    "flight_minutes": 545,
-   "out_date": "2027-01-22",
-   "ret_date": "2027-02-05",
-   "nights": 14,
-   "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAxLTIyKAFqBwgBEgNQUkdyDAgCEggvbS8wZm4wOBolEgoyMDI3LTAyLTA1KAFqDAgCEggvbS8wZm4wOHIHCAESA1BSR0ABSANSA0VVUmCgH3p8Q2pSSVZuSjVjbmQxZVV0aVlXOUJVRzlYVTBGQ1J5MHRMUzB0TFMwdGNHcGliSEl4TkVGQlFVRkJSM040YkhNNFNUQnFaVVZCRWhKRVpXRnNRMjl1YzNSeVlXbHVkSE13TFRBYUN3aVlpUVFRQWhvRFJWVlNPRGh3bWE0RQ&curr=EUR&hl=en-US&gl=SK&gsas=1",
+   "out_date": "2027-01-23",
+   "ret_date": "2027-01-29",
+   "nights": 6,
+   "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAxLTIzKAFqBwgBEgNQUkdyDAgCEggvbS8wZm4wOBolEgoyMDI3LTAxLTI5KAFqDAgCEggvbS8wZm4wOHIHCAESA1BSR0ABSANSA0VVUmCgH3p8Q2pSSVdURkZZbVpWV1V0TmMxVkJWMVJYZVdkQ1J5MHRMUzB0TFMwdExTMXZhM2RsTWtGQlFVRkJSM041VEU5dlFtWm5lWGRCRWhKRVpXRnNRMjl1YzNSeVlXbHVkSE13TFRBYUN3aUlpUVFRQWhvRFJWVlNPRGh3eEt3RQ&curr=EUR&hl=en-US&gl=SK&gsas=1",
    "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcQtEgF04SXEFczYk_1OTQFi1KXmOVshIeHdlrIv5UrqC-x9QQewkhF3ve-PUmlMMjzwZrD6cg",
    "description": "Kazakh capital with Bayterek tower views, Ak Orda Palace & Khan Shatyr Entertainment Center.",
-   "found_at": "2026-12-27T23:07:39Z",
+   "found_at": "2026-12-28T09:33:28Z",
    "score": 77,
    "verdict": {
     "code": "buy",
     "label": "kúpiť teraz",
-    "reason": "62 % pod bežnou cenou"
+    "reason": "63 % pod bežnou cenou"
    },
    "preferred": false,
-   "detail": {
-    "segments": [
-     {
-      "airline": "Azerbaijan Airlines",
-      "flight_number": "J2 110",
-      "airplane": "Airbus A320neo",
-      "from": "PRG",
-      "from_name": "Letiště Václava Havla Praha",
-      "to": "GYD",
-      "to_name": "Heydar Aliyev International Airport",
-      "departure": "2027-01-22 12:15",
-      "arrival": "2027-01-22 19:40",
-      "duration": 265,
-      "travel_class": "Business Class"
-     },
-     {
-      "airline": "Azerbaijan Airlines",
-      "flight_number": "J2 8049",
-      "airplane": "Airbus A320neo",
-      "from": "GYD",
-      "from_name": "Heydar Aliyev International Airport",
-      "to": "NQZ",
-      "to_name": "Astana International Airport",
-      "departure": "2027-01-22 21:15",
-      "arrival": "2027-01-23 01:20",
-      "duration": 185,
-      "travel_class": "Business Class"
-     }
-    ],
-    "layovers": [
-     {
-      "id": "GYD",
-      "name": "Heydar Aliyev International Airport",
-      "duration": 95,
-      "overnight": false
-     }
-    ],
-    "airlines": [
-     "Azerbaijan Airlines"
-    ],
-    "airline_label": "Azerbaijan Airlines",
-    "total_duration": 545,
-    "price": 817,
-    "carbon_kg": 669,
-    "aircraft": [
-     "Airbus A320neo"
-    ],
-    "aircraft_summary": "Airbus A320neo",
-    "fetched_at": "2026-12-27T22:53:17Z"
-   },
-   "aircraft_summary": "Airbus A320neo",
-   "airlines": [
-    "Azerbaijan Airlines"
-   ],
-   "airline_main": "Azerbaijan Airlines",
-   "first_seen": "2026-12-27T22:53:02Z",
-   "prev_price": 668,
-   "error_fare": false
+   "error_fare": false,
+   "first_seen": "2026-12-28T09:33:28Z",
+   "prev_price": null
   },
   {
-   "id": "deal:PRG:ALA:2027-01-22:2027-01-29:business",
+   "id": "deal:PRG:ALA:2027-01-23:2027-01-29:business",
    "kind": "deal",
    "cabin": "business",
    "origin": "PRG",
@@ -375,13 +261,13 @@
    "airline": "Azerbaijan Airlines",
    "stops": 1,
    "flight_minutes": 560,
-   "out_date": "2027-01-22",
+   "out_date": "2027-01-23",
    "ret_date": "2027-01-29",
-   "nights": 7,
-   "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTAxLTIyKAFqBwgBEgNQUkdyDQgCEgkvbS8wMTUxczEaJhIKMjAyNy0wMS0yOSgBag0IAhIJL20vMDE1MXMxcgcIARIDUFJHQAFIA1IDRVVSYKAfenxDalJJVm5KNWNuZDFlVXRpWVc5QlVHOVhVMEZDUnkwdExTMHRMUzB0Y0dwaWJISXhORUZCUVVGQlIzTjRiSE00U1RCcVpVVkJFaEpFWldGc1EyOXVjM1J5WVdsdWRITXdMVFFhQ3dpQ2hBVVFBaG9EUlZWU09EaHc0TEVG&curr=EUR&hl=en-US&gl=SK&gsas=1",
+   "nights": 6,
+   "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTAxLTIzKAFqBwgBEgNQUkdyDQgCEgkvbS8wMTUxczEaJhIKMjAyNy0wMS0yOSgBag0IAhIJL20vMDE1MXMxcgcIARIDUFJHQAFIA1IDRVVSYKAfenxDalJJV1RGRlltWlZXVXROYzFWQlYxUlhlV2RDUnkwdExTMHRMUzB0TFMxdmEzZGxNa0ZCUVVGQlIzTjVURTl2UW1abmVYZEJFaEpFWldGc1EyOXVjM1J5WVdsdWRITXdMVE1hQ3dqdGd3VVFBaG9EUlZWU09EaHcxNjhG&curr=EUR&hl=en-US&gl=SK&gsas=1",
    "image": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcSZrfvayQoBfo8g62Td6AuEM__Q33TjC38ceLtCCsVyt13No4xGiqC6WKwIXMTRzjCHVfe8UA",
    "description": "Kazakhstan's ex-capital, known for ornate Orthodox cathedrals, Panfilov Park & nearby mountains.",
-   "found_at": "2026-12-27T23:07:39Z",
+   "found_at": "2026-12-28T09:33:28Z",
    "score": 72,
    "verdict": {
     "code": "buy",
@@ -389,64 +275,9 @@
     "reason": "56 % pod bežnou cenou"
    },
    "preferred": false,
-   "detail": {
-    "segments": [
-     {
-      "airline": "Azerbaijan Airlines",
-      "flight_number": "J2 110",
-      "airplane": "Airbus A320neo",
-      "from": "PRG",
-      "from_name": "Letiště Václava Havla Praha",
-      "to": "GYD",
-      "to_name": "Heydar Aliyev International Airport",
-      "departure": "2027-01-22 12:15",
-      "arrival": "2027-01-22 19:40",
-      "duration": 265,
-      "travel_class": "Business Class"
-     },
-     {
-      "airline": "Azerbaijan Airlines",
-      "flight_number": "J2 53",
-      "airplane": "Airbus A320neo",
-      "from": "GYD",
-      "from_name": "Heydar Aliyev International Airport",
-      "to": "ALA",
-      "to_name": "Almaty International Airport",
-      "departure": "2027-01-22 21:20",
-      "arrival": "2027-01-23 01:35",
-      "duration": 195,
-      "travel_class": "Business Class"
-     }
-    ],
-    "layovers": [
-     {
-      "id": "GYD",
-      "name": "Heydar Aliyev International Airport",
-      "duration": 100,
-      "overnight": false
-     }
-    ],
-    "total_duration": 560,
-    "price": 1021,
-    "carbon_kg": 668,
-    "aircraft": [
-     "Airbus A320neo"
-    ],
-    "aircraft_summary": "Airbus A320neo",
-    "fetched_at": "2026-12-27T21:08:22Z",
-    "airlines": [
-     "Azerbaijan Airlines"
-    ],
-    "airline_label": "Azerbaijan Airlines"
-   },
-   "aircraft_summary": "Airbus A320neo",
-   "airlines": [
-    "Azerbaijan Airlines"
-   ],
-   "airline_main": "Azerbaijan Airlines",
-   "first_seen": "2026-12-27T21:12:02Z",
-   "prev_price": 825,
-   "error_fare": false
+   "error_fare": false,
+   "first_seen": "2026-12-28T09:33:28Z",
+   "prev_price": null
   },
   {
    "id": "deal:VIE:AGA:2027-02-05:2027-02-10:business",
@@ -678,10 +509,10 @@
    "out_date": "2027-03-12",
    "ret_date": "2027-03-20",
    "nights": 8,
-   "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTAzLTEyKAFqBwgBEgNQUkdyDQgCEgkvbS8wMjFuN18aJhIKMjAyNy0wMy0yMCgBag0IAhIJL20vMDIxbjdfcgcIARIDUFJHQAFIA1IDRVVSYKAfeoABQ2pSSVZuSjVjbmQxZVV0aVlXOUJVRzlYVTBGQ1J5MHRMUzB0TFMwdGNHcGliSEl4TkVGQlFVRkJSM040YkhNNFNUQnFaVVZCRWhORVpXRnNRMjl1YzNSeVlXbHVkSE13TFRFMUdnc0l2UEVDRUFJYUEwVlZVamc0Y05xTEF3PT0&curr=EUR&hl=en-US&gl=SK&gsas=1",
+   "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTAzLTEyKAFqBwgBEgNQUkdyDQgCEgkvbS8wMjFuN18aJhIKMjAyNy0wMy0yMCgBag0IAhIJL20vMDIxbjdfcgcIARIDUFJHQAFIA1IDRVVSYKAfeoABQ2pSSVdURkZZbVpWV1V0TmMxVkJWMVJYZVdkQ1J5MHRMUzB0TFMwdExTMXZhM2RsTWtGQlFVRkJSM041VEU5dlFtWm5lWGRCRWhORVpXRnNRMjl1YzNSeVlXbHVkSE13TFRFMEdnc0lzUEVDRUFJYUEwVlZVamc0Y01LS0F3PT0&curr=EUR&hl=en-US&gl=SK&gsas=1",
    "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcQJIFBi06u5mAqiuMA9lUZcQR3AVeRboSBaWTm7r40Y7ixDZx2hSJK2AGxOrMQhgsscyliOOA",
    "description": "City on the island of Ibiza, known for lively nightclubs, Dalt Vila old quarter & beaches.",
-   "found_at": "2026-12-27T23:07:39Z",
+   "found_at": "2026-12-28T09:33:28Z",
    "score": 63,
    "verdict": {
     "code": "watch",
@@ -748,9 +579,9 @@
    ],
    "airline_main": "Lufthansa",
    "mixed_airlines": true,
+   "error_fare": false,
    "first_seen": "2026-12-27T21:12:02Z",
-   "prev_price": 473,
-   "error_fare": false
+   "prev_price": 473
   },
   {
    "id": "deal:PRG:FUE:2027-03-18:2027-03-25:business",
@@ -769,10 +600,10 @@
    "out_date": "2027-03-18",
    "ret_date": "2027-03-25",
    "nights": 7,
-   "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAzLTE4KAFqBwgBEgNQUkdyDAgCEggvbS8wMzFobRolEgoyMDI3LTAzLTI1KAFqDAgCEggvbS8wMzFobXIHCAESA1BSR0ABSANSA0VVUmCgH3qAAUNqUklWbko1Y25kMWVVdGlZVzlCVUc5WFUwRkNSeTB0TFMwdExTMHRjR3BpYkhJeE5FRkJRVUZCUjNONGJITTRTVEJxWlVWQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURTJHZ3NJcElvREVBSWFBMFZWVWpnNGNLU21Bdz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
+   "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAzLTE4KAFqBwgBEgNQUkdyDAgCEggvbS8wMzFobRolEgoyMDI3LTAzLTI1KAFqDAgCEggvbS8wMzFobXIHCAESA1BSR0ABSANSA0VVUmCgH3qAAUNqUklXVEZGWW1aVldVdE5jMVZCVjFSWGVXZENSeTB0TFMwdExTMHRMUzF2YTNkbE1rRkJRVUZCUjNONVRFOXZRbVpuZVhkQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURTFHZ3NJbDRvREVBSWFBMFZWVWpnNGNJR2xBdz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR9zf3XWvSIGs46_EqsQ5uVYkimn1p_oKd-YIyarxCoH8_U2GwKI1QX_Dqzq9-88FmlaQoNSg",
    "description": "Canary Island whose beaches & constant winds draw surfers, sailors & divers year-round.",
-   "found_at": "2026-12-27T23:07:39Z",
+   "found_at": "2026-12-28T09:33:28Z",
    "score": 63,
    "verdict": {
     "code": "watch",
@@ -839,9 +670,9 @@
    ],
    "airline_main": "SWISS",
    "mixed_airlines": true,
+   "error_fare": false,
    "first_seen": "2026-12-27T21:12:02Z",
-   "prev_price": 505,
-   "error_fare": false
+   "prev_price": 505
   },
   {
    "id": "deal:VIE:IVL:2026-12-31:2027-01-07:business",
@@ -940,23 +771,23 @@
    "city": "Madeira",
    "country": "Portugal",
    "price": 466,
-   "avg_price": 677,
-   "discount": 31,
+   "avg_price": 683,
+   "discount": 32,
    "airline": "Lufthansa + Discover Airlines",
    "stops": 1,
    "flight_minutes": 435,
    "out_date": "2027-01-16",
    "ret_date": "2027-01-23",
    "nights": 7,
-   "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAxLTE2KAFqBwgBEgNQUkdyDAgCEggvbS8wNF96MRolEgoyMDI3LTAxLTIzKAFqDAgCEggvbS8wNF96MXIHCAESA1BSR0ABSANSA0VVUmCgH3qAAUNqUklWbko1Y25kMWVVdGlZVzlCVUc5WFUwRkNSeTB0TFMwdExTMHRjR3BpYkhJeE5FRkJRVUZCUjNONGJITTRTVEJxWlVWQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURTVHZ3NJZ2V3Q0VBSWFBMFZWVWpnNGNPNkZBdz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
+   "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAxLTE2KAFqBwgBEgNQUkdyDAgCEggvbS8wNF96MRolEgoyMDI3LTAxLTIzKAFqDAgCEggvbS8wNF96MXIHCAESA1BSR0ABSANSA0VVUmCgH3qAAUNqUklXVEZGWW1aVldVdE5jMVZCVjFSWGVXZENSeTB0TFMwdExTMHRMUzF2YTNkbE1rRkJRVUZCUjNONVRFOXZRbVpuZVhkQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURTRHZ3NJOWVzQ0VBSWFBMFZWVWpnNGNOaUVBdz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQYRGcaMwi5VCh59wzFFZgJHOTLQJeWTl_LeSaFKuP5FaheREPTQ7VG2qRoCkwWvg4lFW7yWQ",
    "description": "Volcanic Portuguese islands home to Madeira wine, capital Funchal & trails along old aqueducts.",
-   "found_at": "2026-12-27T23:07:39Z",
-   "score": 60,
+   "found_at": "2026-12-28T09:33:28Z",
+   "score": 61,
    "verdict": {
     "code": "watch",
     "label": "sledovať",
-    "reason": "31 % pod bežnou cenou"
+    "reason": "32 % pod bežnou cenou"
    },
    "preferred": true,
    "detail": {
@@ -1018,9 +849,9 @@
    ],
    "airline_main": "Lufthansa",
    "mixed_airlines": true,
+   "error_fare": false,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": 466,
-   "error_fare": false
+   "prev_price": 466
   },
   {
    "id": "deal:VIE:FUE:2027-01-16:2027-01-23:business",
@@ -1308,7 +1139,7 @@
    "city": "Baku",
    "country": "Azerbaijan",
    "price": 559,
-   "avg_price": 797,
+   "avg_price": 796,
    "discount": 30,
    "airline": "Lufthansa",
    "stops": 1,
@@ -1316,10 +1147,10 @@
    "out_date": "2027-02-02",
    "ret_date": "2027-02-08",
    "nights": 6,
-   "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAyLTAyKAFqBwgBEgNQUkdyDAgCEggvbS8wMWdmNRolEgoyMDI3LTAyLTA4KAFqDAgCEggvbS8wMWdmNXIHCAESA1BSR0ABSANSA0VVUmCgH3qAAUNqUklWbko1Y25kMWVVdGlZVzlCVUc5WFUwRkNSeTB0TFMwdExTMHRjR3BpYkhJeE5FRkJRVUZCUjNONGJITTRTVEJxWlVWQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xUSXdHZ3NJbTdRREVBSWFBMFZWVWpnNGNKalRBdz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
+   "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAyLTAyKAFqBwgBEgNQUkdyDAgCEggvbS8wMWdmNRolEgoyMDI3LTAyLTA4KAFqDAgCEggvbS8wMWdmNXIHCAESA1BSR0ABSANSA0VVUmCgH3qAAUNqUklXVEZGWW1aVldVdE5jMVZCVjFSWGVXZENSeTB0TFMwdExTMHRMUzF2YTNkbE1rRkJRVUZCUjNONVRFOXZRbVpuZVhkQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xUSXhHZ3NJamJRREVBSWFBMFZWVWpnNGNPWFJBdz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
    "image": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcSqMrxrUxXLhhwdDmX4GrnOy5i0RHO9oFTtHYSSgjN1cBPvojSjpMS6GkDiIHU05CYUEHTaTA",
    "description": "Capital of Azerbaijan known for its medieval walled city, home to the iconic Maiden Tower. \n\n\n\n",
-   "found_at": "2026-12-27T23:07:39Z",
+   "found_at": "2026-12-28T09:33:28Z",
    "score": 59,
    "verdict": {
     "code": "watch",
@@ -1383,9 +1214,9 @@
     "Lufthansa"
    ],
    "airline_main": "Lufthansa",
+   "error_fare": false,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": 559,
-   "error_fare": false
+   "prev_price": 559
   },
   {
    "id": "deal:VIE:BRS:2027-02-13:2027-02-20:business",
@@ -1593,6 +1424,38 @@
    "first_seen": "2026-12-27T21:42:10Z",
    "prev_price": 2040,
    "error_fare": false
+  },
+  {
+   "id": "deal:PRG:KEF:2027-02-11:2027-02-18:business",
+   "kind": "deal",
+   "cabin": "business",
+   "origin": "PRG",
+   "destination": "KEF",
+   "city": "Reykjavík",
+   "country": "Iceland",
+   "price": 448,
+   "avg_price": 715,
+   "discount": 37,
+   "airline": "LOT",
+   "stops": 1,
+   "flight_minutes": 400,
+   "out_date": "2027-02-11",
+   "ret_date": "2027-02-18",
+   "nights": 7,
+   "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAyLTExKAFqBwgBEgNQUkdyDAgCEggvbS8wNmZsZxolEgoyMDI3LTAyLTE4KAFqDAgCEggvbS8wNmZsZ3IHCAESA1BSR0ABSANSA0VVUmCgH3qAAUNqUklXVEZGWW1aVldVdE5jMVZCVjFSWGVXZENSeTB0TFMwdExTMHRMUzF2YTNkbE1rRkJRVUZCUjNONVRFOXZRbVpuZVhkQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURXdHZ3NJdnQwQ0VBSWFBMFZWVWpnNGNLUDFBZz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
+   "image": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcTqnB6AXO1zobRMmgYUXvPJxrghHf8MW-U10tbG-KxTnZ2CaZcjGRMREC0A2n4VPEOrBW2HIg",
+   "description": "Capital city with museums tracing Viking history, Hallgrimskirkja church, bars & Blue Lagoon spa.",
+   "found_at": "2026-12-28T09:33:28Z",
+   "score": 57,
+   "verdict": {
+    "code": "watch",
+    "label": "sledovať",
+    "reason": "37 % pod bežnou cenou"
+   },
+   "preferred": false,
+   "error_fare": false,
+   "first_seen": "2026-12-28T09:33:28Z",
+   "prev_price": null
   },
   {
    "id": "deal:VIE:ADB:2027-06-02:2027-06-08:business",
@@ -1804,94 +1667,6 @@
    "error_fare": false
   },
   {
-   "id": "deal:PRG:JFK:2026-12-28:2027-01-03:business",
-   "kind": "deal",
-   "cabin": "business",
-   "origin": "PRG",
-   "destination": "JFK",
-   "city": "New York",
-   "country": "United States",
-   "price": 1850,
-   "avg_price": 3081,
-   "discount": 40,
-   "airline": "Icelandair",
-   "stops": 1,
-   "flight_minutes": 670,
-   "out_date": "2026-12-28",
-   "ret_date": "2027-01-03",
-   "nights": 6,
-   "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI2LTEyLTI4KAFqBwgBEgNQUkdyDQgCEgkvbS8wMl8yODYaJhIKMjAyNy0wMS0wMygBag0IAhIJL20vMDJfMjg2cgcIARIDUFJHQAFIA1IDRVVSYKAfenxDalJJVm5KNWNuZDFlVXRpWVc5QlVHOVhVMEZDUnkwdExTMHRMUzB0Y0dwaWJISXhORUZCUVVGQlIzTjRiSE00U1RCcVpVVkJFaEpFWldGc1EyOXVjM1J5WVdsdWRITXdMVGdhQ3dpRHBRc1FBaG9EUlZWU09EaHcwWXNN&curr=EUR&hl=en-US&gl=SK&gsas=1",
-   "image": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcQ46_xCfGRQaK3ZPmyS7aDTW6zDWC_KSmhJs1egRHKcpH-ogxi369ajzdmBuBDjZoqzBLFCgA",
-   "description": "Influential metropolis known for the Statue of Liberty, Empire State Building & Times Square.",
-   "found_at": "2026-12-27T23:07:39Z",
-   "score": 57,
-   "verdict": {
-    "code": "watch",
-    "label": "sledovať",
-    "reason": "40 % pod bežnou cenou"
-   },
-   "preferred": false,
-   "detail": {
-    "segments": [
-     {
-      "airline": "Icelandair",
-      "flight_number": "FI 537",
-      "airplane": "Boeing 737MAX 8 Passenger",
-      "from": "PRG",
-      "from_name": "Letiště Václava Havla Praha",
-      "to": "KEF",
-      "to_name": "Keflavík International Airport",
-      "departure": "2026-12-28 12:50",
-      "arrival": "2026-12-28 16:00",
-      "duration": 250,
-      "travel_class": "Business Class"
-     },
-     {
-      "airline": "Icelandair",
-      "flight_number": "FI 615",
-      "airplane": "Boeing 737MAX 9 Passenger",
-      "from": "KEF",
-      "from_name": "Keflavík International Airport",
-      "to": "JFK",
-      "to_name": "John F. Kennedy International Airport",
-      "departure": "2026-12-28 16:50",
-      "arrival": "2026-12-28 18:00",
-      "duration": 370,
-      "travel_class": "Business Class"
-     }
-    ],
-    "layovers": [
-     {
-      "id": "KEF",
-      "name": "Keflavík International Airport",
-      "duration": 50,
-      "overnight": false
-     }
-    ],
-    "airlines": [
-     "Icelandair"
-    ],
-    "airline_label": "Icelandair",
-    "total_duration": 670,
-    "price": 1847,
-    "carbon_kg": 848,
-    "aircraft": [
-     "Boeing 737MAX 8 Passenger",
-     "Boeing 737MAX 9 Passenger"
-    ],
-    "aircraft_summary": "Boeing 737MAX 8 Passenger · Boeing 737MAX 9 Passenger",
-    "fetched_at": "2026-12-27T22:20:18Z"
-   },
-   "aircraft_summary": "Boeing 737MAX 8 Passenger · Boeing 737MAX 9 Passenger",
-   "airlines": [
-    "Icelandair"
-   ],
-   "airline_main": "Icelandair",
-   "first_seen": "2026-12-27T21:12:02Z",
-   "prev_price": 1850,
-   "error_fare": false
-  },
-  {
    "id": "deal:BUD:KEF:2027-03-17:2027-03-27:business",
    "kind": "deal",
    "cabin": "business",
@@ -2071,7 +1846,7 @@
    "error_fare": false
   },
   {
-   "id": "deal:PRG:CAI:2027-03-15:2027-03-28:business",
+   "id": "deal:PRG:CAI:2027-02-11:2027-02-17:business",
    "kind": "deal",
    "cabin": "business",
    "origin": "PRG",
@@ -2079,28 +1854,119 @@
    "city": "Cairo",
    "country": "Egypt",
    "price": 616,
-   "avg_price": 951,
-   "discount": 35,
+   "avg_price": 966,
+   "discount": 36,
    "airline": "LOT",
    "stops": 1,
    "flight_minutes": 530,
-   "out_date": "2027-03-15",
-   "ret_date": "2027-03-28",
-   "nights": 13,
-   "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAzLTE1KAFqBwgBEgNQUkdyDAgCEggvbS8wMXcydholEgoyMDI3LTAzLTI4KAFqDAgCEggvbS8wMXcydnIHCAESA1BSR0ABSANSA0VVUmCgH3qAAUNqUklWbko1Y25kMWVVdGlZVzlCVUc5WFUwRkNSeTB0TFMwdExTMHRjR3BpYkhJeE5FRkJRVUZCUjNONGJITTRTVEJxWlVWQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURTNHZ3NJZ3VFREVBSWFBMFZWVWpnNGNKYURCQT09&curr=EUR&hl=en-US&gl=SK&gsas=1",
+   "out_date": "2027-02-11",
+   "ret_date": "2027-02-17",
+   "nights": 6,
+   "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAyLTExKAFqBwgBEgNQUkdyDAgCEggvbS8wMXcydholEgoyMDI3LTAyLTE3KAFqDAgCEggvbS8wMXcydnIHCAESA1BSR0ABSANSA0VVUmCgH3qAAUNqUklXVEZGWW1aVldVdE5jMVZCVjFSWGVXZENSeTB0TFMwdExTMHRMUzF2YTNkbE1rRkJRVUZCUjNONVRFOXZRbVpuZVhkQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURXpHZ3NJaCtFREVBSWFBMFZWVWpnNGNPYUJCQT09&curr=EUR&hl=en-US&gl=SK&gsas=1",
    "image": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcSL38djCFDAHsWx11s9I7iR5CbeJ-x-l-SUH5SeifEGojQ8oHmV3byEy70aTP-3HkEMEP6GfQ",
    "description": "Egypt's capital with Egyptian Museum artifacts, plus the Pyramids of Giza & Great Sphinx monument.",
-   "found_at": "2026-12-27T23:07:39Z",
+   "found_at": "2026-12-28T09:33:28Z",
+   "score": 56,
+   "verdict": {
+    "code": "watch",
+    "label": "sledovať",
+    "reason": "36 % pod bežnou cenou"
+   },
+   "preferred": false,
+   "error_fare": false,
+   "first_seen": "2026-12-28T09:33:28Z",
+   "prev_price": null
+  },
+  {
+   "id": "deal:PRG:ACE:2027-02-28:2027-03-07:business",
+   "kind": "deal",
+   "cabin": "business",
+   "origin": "PRG",
+   "destination": "ACE",
+   "city": "Lanzarote",
+   "country": "Spain",
+   "price": 506,
+   "avg_price": 694,
+   "discount": 27,
+   "airline": "SWISS + Edelweiss Air",
+   "stops": 1,
+   "flight_minutes": 665,
+   "out_date": "2027-02-28",
+   "ret_date": "2027-03-07",
+   "nights": 7,
+   "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTAyLTI4KAFqBwgBEgNQUkdyDQgCEgkvbS8wMXM4d20aJhIKMjAyNy0wMy0wNygBag0IAhIJL20vMDFzOHdtcgcIARIDUFJHQAFIA1IDRVVSYKAfeoABQ2pSSVdURkZZbVpWV1V0TmMxVkJWMVJYZVdkQ1J5MHRMUzB0TFMwdExTMXZhM2RsTWtGQlFVRkJSM041VEU5dlFtWm5lWGRCRWhORVpXRnNRMjl1YzNSeVlXbHVkSE13TFRJMUdnc0k2WW9ERUFJYUEwVlZVamc0Y05tbEF3PT0&curr=EUR&hl=en-US&gl=SK&gsas=1",
+   "image": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcQgkQs6kltfuM-3aGhcIbhzXLfBPnpvYTJZi3pkcTl9UVUAVYzuzOYH6dCsd4fb1UKem4mEug",
+   "description": "Spanish volcanic island, with beaches, Timanfaya National Park & César Manrique art.",
+   "found_at": "2026-12-28T09:33:28Z",
    "score": 55,
    "verdict": {
     "code": "watch",
     "label": "sledovať",
-    "reason": "35 % pod bežnou cenou"
+    "reason": "27 % pod bežnou cenou"
    },
-   "preferred": false,
-   "first_seen": "2026-12-27T22:53:02Z",
-   "prev_price": 616,
-   "error_fare": false
+   "preferred": true,
+   "detail": {
+    "segments": [
+     {
+      "airline": "SWISS",
+      "flight_number": "LX 1483",
+      "airplane": "Airbus A320",
+      "from": "PRG",
+      "from_name": "Letiště Václava Havla Praha",
+      "to": "ZRH",
+      "to_name": "Zurich Airport",
+      "departure": "2027-02-28 06:45",
+      "arrival": "2027-02-28 08:10",
+      "duration": 85,
+      "travel_class": "Business Class"
+     },
+     {
+      "airline": "Edelweiss Air",
+      "flight_number": "WK 228",
+      "airplane": "Airbus A320neo",
+      "from": "ZRH",
+      "from_name": "Zurich Airport",
+      "to": "ACE",
+      "to_name": "César Manrique-Lanzarote Airport",
+      "departure": "2027-02-28 13:35",
+      "arrival": "2027-02-28 16:50",
+      "duration": 255,
+      "travel_class": "Business Class"
+     }
+    ],
+    "layovers": [
+     {
+      "id": "ZRH",
+      "name": "Zurich Airport",
+      "duration": 325,
+      "overnight": false
+     }
+    ],
+    "airlines": [
+     "SWISS",
+     "Edelweiss Air"
+    ],
+    "airline_label": "SWISS + Edelweiss Air",
+    "total_duration": 665,
+    "price": 506,
+    "carbon_kg": 480,
+    "aircraft": [
+     "Airbus A320",
+     "Airbus A320neo"
+    ],
+    "aircraft_summary": "Airbus A320 · Airbus A320neo",
+    "fetched_at": "2026-12-27T22:42:07Z"
+   },
+   "aircraft_summary": "Airbus A320 · Airbus A320neo",
+   "airlines": [
+    "SWISS",
+    "Edelweiss Air"
+   ],
+   "airline_main": "SWISS",
+   "mixed_airlines": true,
+   "error_fare": false,
+   "first_seen": "2026-12-27T21:42:10Z",
+   "prev_price": 506
   },
   {
    "id": "deal:BUD:CKG:2027-03-02:2027-03-09:business",
@@ -2223,184 +2089,6 @@
    "prev_price": 2152
   },
   {
-   "id": "deal:PRG:AUH:2026-12-31:2027-01-06:business",
-   "kind": "deal",
-   "cabin": "business",
-   "origin": "PRG",
-   "destination": "AUH",
-   "city": "Abu Dhabi",
-   "country": "United Arab Emirates",
-   "price": 1432,
-   "avg_price": 2329,
-   "discount": 39,
-   "airline": "EgyptAir",
-   "stops": 1,
-   "flight_minutes": 1240,
-   "out_date": "2026-12-31",
-   "ret_date": "2027-01-06",
-   "nights": 6,
-   "link": "https://www.google.com/travel/flights?tfs=CCoQAhokEgoyMDI2LTEyLTMxKAFqBwgBEgNQUkdyCwgCEgcvbS8wZ3hqGiQSCjIwMjctMDEtMDYoAWoLCAISBy9tLzBneGpyBwgBEgNQUkdAAUgDUgNFVVJgoB96gAFDalJJVm5KNWNuZDFlVXRpWVc5QlVHOVhVMEZDUnkwdExTMHRMUzB0Y0dwaWJISXhORUZCUVVGQlIzTjRiSE00U1RCcVpVVkJFaE5FWldGc1EyOXVjM1J5WVdsdWRITXdMVEV3R2dzSXp0NElFQUlhQTBWVlVqZzRjSVd1Q1E9PQ&curr=EUR&hl=en-US&gl=SK&gsas=1",
-   "image": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcSfqKVIj-WaUF8UGRDgz7xtAWUXw2pl884mrNgDCTtk89IwhHr5FcpPpwrjLfE4TNMA-MVFew",
-   "description": "UAE capital with skyscrapers, beachside Corniche, Sheikh Zayed Grand Mosque, giant malls & souks.",
-   "found_at": "2026-12-27T23:07:39Z",
-   "score": 54,
-   "verdict": {
-    "code": "watch",
-    "label": "sledovať",
-    "reason": "39 % pod bežnou cenou"
-   },
-   "preferred": false,
-   "detail": {
-    "segments": [
-     {
-      "airline": "EgyptAir",
-      "flight_number": "MS 790",
-      "airplane": "Boeing 737",
-      "from": "PRG",
-      "from_name": "Letiště Václava Havla Praha",
-      "to": "CAI",
-      "to_name": "Cairo International Airport",
-      "departure": "2026-12-31 15:30",
-      "arrival": "2026-12-31 20:15",
-      "duration": 225,
-      "travel_class": "Business Class"
-     },
-     {
-      "airline": "EgyptAir",
-      "flight_number": "MS 914",
-      "airplane": "Boeing 737",
-      "from": "CAI",
-      "from_name": "Cairo International Airport",
-      "to": "AUH",
-      "to_name": "Zayed International Airport",
-      "departure": "2027-01-01 09:50",
-      "arrival": "2027-01-01 15:10",
-      "duration": 200,
-      "travel_class": "Business Class"
-     }
-    ],
-    "layovers": [
-     {
-      "id": "CAI",
-      "name": "Cairo International Airport",
-      "duration": 815,
-      "overnight": false
-     }
-    ],
-    "airlines": [
-     "EgyptAir"
-    ],
-    "airline_label": "EgyptAir",
-    "total_duration": 1240,
-    "price": 1432,
-    "carbon_kg": 770,
-    "aircraft": [
-     "Boeing 737"
-    ],
-    "aircraft_summary": "Boeing 737",
-    "fetched_at": "2026-12-27T22:41:58Z"
-   },
-   "aircraft_summary": "Boeing 737",
-   "airlines": [
-    "EgyptAir"
-   ],
-   "airline_main": "EgyptAir",
-   "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": 1432,
-   "error_fare": false
-  },
-  {
-   "id": "deal:PRG:ACE:2027-02-28:2027-03-07:business",
-   "kind": "deal",
-   "cabin": "business",
-   "origin": "PRG",
-   "destination": "ACE",
-   "city": "Lanzarote",
-   "country": "Spain",
-   "price": 506,
-   "avg_price": 679,
-   "discount": 25,
-   "airline": "SWISS + Edelweiss Air",
-   "stops": 1,
-   "flight_minutes": 665,
-   "out_date": "2027-02-28",
-   "ret_date": "2027-03-07",
-   "nights": 7,
-   "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTAyLTI4KAFqBwgBEgNQUkdyDQgCEgkvbS8wMXM4d20aJhIKMjAyNy0wMy0wNygBag0IAhIJL20vMDFzOHdtcgcIARIDUFJHQAFIA1IDRVVSYKAfeoABQ2pSSVZuSjVjbmQxZVV0aVlXOUJVRzlYVTBGQ1J5MHRMUzB0TFMwdGNHcGliSEl4TkVGQlFVRkJSM040YkhNNFNUQnFaVVZCRWhORVpXRnNRMjl1YzNSeVlXbHVkSE13TFRJMUdnc0k5b29ERUFJYUEwVlZVamc0Y1B5bUF3PT0&curr=EUR&hl=en-US&gl=SK&gsas=1",
-   "image": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcQgkQs6kltfuM-3aGhcIbhzXLfBPnpvYTJZi3pkcTl9UVUAVYzuzOYH6dCsd4fb1UKem4mEug",
-   "description": "Spanish volcanic island, with beaches, Timanfaya National Park & César Manrique art.",
-   "found_at": "2026-12-27T23:07:39Z",
-   "score": 53,
-   "verdict": {
-    "code": "watch",
-    "label": "sledovať",
-    "reason": "25 % pod bežnou cenou"
-   },
-   "preferred": true,
-   "detail": {
-    "segments": [
-     {
-      "airline": "SWISS",
-      "flight_number": "LX 1483",
-      "airplane": "Airbus A320",
-      "from": "PRG",
-      "from_name": "Letiště Václava Havla Praha",
-      "to": "ZRH",
-      "to_name": "Zurich Airport",
-      "departure": "2027-02-28 06:45",
-      "arrival": "2027-02-28 08:10",
-      "duration": 85,
-      "travel_class": "Business Class"
-     },
-     {
-      "airline": "Edelweiss Air",
-      "flight_number": "WK 228",
-      "airplane": "Airbus A320neo",
-      "from": "ZRH",
-      "from_name": "Zurich Airport",
-      "to": "ACE",
-      "to_name": "César Manrique-Lanzarote Airport",
-      "departure": "2027-02-28 13:35",
-      "arrival": "2027-02-28 16:50",
-      "duration": 255,
-      "travel_class": "Business Class"
-     }
-    ],
-    "layovers": [
-     {
-      "id": "ZRH",
-      "name": "Zurich Airport",
-      "duration": 325,
-      "overnight": false
-     }
-    ],
-    "airlines": [
-     "SWISS",
-     "Edelweiss Air"
-    ],
-    "airline_label": "SWISS + Edelweiss Air",
-    "total_duration": 665,
-    "price": 506,
-    "carbon_kg": 480,
-    "aircraft": [
-     "Airbus A320",
-     "Airbus A320neo"
-    ],
-    "aircraft_summary": "Airbus A320 · Airbus A320neo",
-    "fetched_at": "2026-12-27T22:42:07Z"
-   },
-   "aircraft_summary": "Airbus A320 · Airbus A320neo",
-   "airlines": [
-    "SWISS",
-    "Edelweiss Air"
-   ],
-   "airline_main": "SWISS",
-   "mixed_airlines": true,
-   "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": 506,
-   "error_fare": false
-  },
-  {
    "id": "deal:VIE:AOK:2027-02-17:2027-02-23:business",
    "kind": "deal",
    "cabin": "business",
@@ -2433,6 +2121,38 @@
    "prev_price": 715
   },
   {
+   "id": "deal:PRG:AUH:2026-12-31:2027-01-11:business",
+   "kind": "deal",
+   "cabin": "business",
+   "origin": "PRG",
+   "destination": "AUH",
+   "city": "Abu Dhabi",
+   "country": "United Arab Emirates",
+   "price": 1432,
+   "avg_price": 2315,
+   "discount": 38,
+   "airline": "EgyptAir",
+   "stops": 1,
+   "flight_minutes": 1240,
+   "out_date": "2026-12-31",
+   "ret_date": "2027-01-11",
+   "nights": 11,
+   "link": "https://www.google.com/travel/flights?tfs=CCoQAhokEgoyMDI2LTEyLTMxKAFqBwgBEgNQUkdyCwgCEgcvbS8wZ3hqGiQSCjIwMjctMDEtMTEoAWoLCAISBy9tLzBneGpyBwgBEgNQUkdAAUgDUgNFVVJgoB96fENqUklXVEZGWW1aVldVdE5jMVZCVjFSWGVXZENSeTB0TFMwdExTMHRMUzF2YTNkbE1rRkJRVUZCUjNONVRFOXZRbVpuZVhkQkVoSkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xUa2FDd2lxM2dnUUFob0RSVlZTT0Rod3Vxb0o&curr=EUR&hl=en-US&gl=SK&gsas=1",
+   "image": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcSfqKVIj-WaUF8UGRDgz7xtAWUXw2pl884mrNgDCTtk89IwhHr5FcpPpwrjLfE4TNMA-MVFew",
+   "description": "UAE capital with skyscrapers, beachside Corniche, Sheikh Zayed Grand Mosque, giant malls & souks.",
+   "found_at": "2026-12-28T09:33:28Z",
+   "score": 53,
+   "verdict": {
+    "code": "watch",
+    "label": "sledovať",
+    "reason": "38 % pod bežnou cenou"
+   },
+   "preferred": false,
+   "error_fare": false,
+   "first_seen": "2026-12-28T09:33:28Z",
+   "prev_price": null
+  },
+  {
    "id": "deal:PRG:KWI:2026-12-31:2027-01-06:business",
    "kind": "deal",
    "cabin": "business",
@@ -2440,8 +2160,8 @@
    "destination": "KWI",
    "city": "Kuwait City",
    "country": "Kuwait",
-   "price": 1481,
-   "avg_price": 2363,
+   "price": 1480,
+   "avg_price": 2361,
    "discount": 37,
    "airline": "EgyptAir",
    "stops": 1,
@@ -2449,10 +2169,10 @@
    "out_date": "2026-12-31",
    "ret_date": "2027-01-06",
    "nights": 6,
-   "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI2LTEyLTMxKAFqBwgBEgNQUkdyDAgCEggvbS8wZnE1aholEgoyMDI3LTAxLTA2KAFqDAgCEggvbS8wZnE1anIHCAESA1BSR0ABSANSA0VVUmCgH3qAAUNqUklWbko1Y25kMWVVdGlZVzlCVUc5WFUwRkNSeTB0TFMwdExTMHRjR3BpYkhJeE5FRkJRVUZCUjNONGJITTRTVEJxWlVWQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURXlHZ3NJcm9RSkVBSWFBMFZWVWpnNGNMeldDUT09&curr=EUR&hl=en-US&gl=SK&gsas=1",
+   "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI2LTEyLTMxKAFqBwgBEgNQUkdyDAgCEggvbS8wZnE1aholEgoyMDI3LTAxLTA2KAFqDAgCEggvbS8wZnE1anIHCAESA1BSR0ABSANSA0VVUmCgH3qAAUNqUklXVEZGWW1aVldVdE5jMVZCVjFSWGVXZENSeTB0TFMwdExTMHRMUzF2YTNkbE1rRkJRVUZCUjNONVRFOXZRbVpuZVhkQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURXlHZ3NJaUlRSkVBSWFBMFZWVWpnNGNPSFNDUT09&curr=EUR&hl=en-US&gl=SK&gsas=1",
    "image": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcQK0YJ7f6SrY27ODwZzoMaa5bXIaR6m22vrcV40Eky6HFjDuy9xFeC_hvbz8Ja8UZqP0tBttQ",
    "description": "Kuwait’s capital city, known for its Grand Mosque, Seif Palace watchtower & Souk Al-Mubarakiya.",
-   "found_at": "2026-12-27T23:07:39Z",
+   "found_at": "2026-12-28T09:33:28Z",
    "score": 53,
    "verdict": {
     "code": "watch",
@@ -2460,9 +2180,9 @@
     "reason": "37 % pod bežnou cenou"
    },
    "preferred": false,
+   "error_fare": false,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": 1481,
-   "error_fare": false
+   "prev_price": 1481
   },
   {
    "id": "deal:BUD:BRS:2027-02-12:2027-02-20:business",
@@ -2536,8 +2256,8 @@
    "destination": "HRG",
    "city": "Hurghada",
    "country": "Egypt",
-   "price": 877,
-   "avg_price": 1245,
+   "price": 876,
+   "avg_price": 1253,
    "discount": 30,
    "airline": "Condor",
    "stops": 1,
@@ -2545,10 +2265,10 @@
    "out_date": "2027-01-20",
    "ret_date": "2027-02-05",
    "nights": 16,
-   "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTAxLTIwKAFqBwgBEgNQUkdyDQgCEgkvbS8wMnhiemoaJhIKMjAyNy0wMi0wNSgBag0IAhIJL20vMDJ4YnpqcgcIARIDUFJHQAFIA1IDRVVSYKAfeoABQ2pSSVZuSjVjbmQxZVV0aVlXOUJVRzlYVTBGQ1J5MHRMUzB0TFMwdGNHcGliSEl4TkVGQlFVRkJSM040YkhNNFNUQnFaVVZCRWhORVpXRnNRMjl1YzNSeVlXbHVkSE13TFRJeEdnc0lzYXdGRUFJYUEwVlZVamc0Y1A3Y0JRPT0&curr=EUR&hl=en-US&gl=SK&gsas=1",
+   "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTAxLTIwKAFqBwgBEgNQUkdyDQgCEgkvbS8wMnhiemoaJhIKMjAyNy0wMi0wNSgBag0IAhIJL20vMDJ4YnpqcgcIARIDUFJHQAFIA1IDRVVSYKAfeoABQ2pSSVdURkZZbVpWV1V0TmMxVkJWMVJYZVdkQ1J5MHRMUzB0TFMwdExTMXZhM2RsTWtGQlFVRkJSM041VEU5dlFtWm5lWGRCRWhORVpXRnNRMjl1YzNSeVlXbHVkSE13TFRJeUdnc0lwNndGRUFJYUEwVlZVamc0Y1BIYUJRPT0&curr=EUR&hl=en-US&gl=SK&gsas=1",
    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ_38m4ScWEVesROzugx8HzxI19bi1TpO6-HaeSR3b28q1KTU2UHcIX6k-xx2g2KZD8K8eGVg",
    "description": "Egyptian resort town with many diving & snorkeling sites like Giftun Island, plus sandy beaches.",
-   "found_at": "2026-12-27T23:07:39Z",
+   "found_at": "2026-12-28T09:33:28Z",
    "score": 51,
    "verdict": {
     "code": "watch",
@@ -2556,9 +2276,9 @@
     "reason": "30 % pod bežnou cenou"
    },
    "preferred": false,
+   "error_fare": false,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": 877,
-   "error_fare": false
+   "prev_price": 877
   },
   {
    "id": "deal:VIE:YYZ:2027-01-29:2027-02-09:business",
@@ -2869,6 +2589,38 @@
    "prev_price": 1183
   },
   {
+   "id": "deal:PRG:SHJ:2027-01-07:2027-01-12:business",
+   "kind": "deal",
+   "cabin": "business",
+   "origin": "PRG",
+   "destination": "SHJ",
+   "city": "Dubai",
+   "country": "United Arab Emirates",
+   "price": 1419,
+   "avg_price": 2114,
+   "discount": 33,
+   "airline": "EgyptAir",
+   "stops": 1,
+   "flight_minutes": 1875,
+   "out_date": "2027-01-07",
+   "ret_date": "2027-01-12",
+   "nights": 5,
+   "link": "https://www.google.com/travel/flights?tfs=CCoQAhomEgoyMDI3LTAxLTA3KAFqBwgBEgNQUkdyDQgCEgkvbS8wMWYwOHIaJhIKMjAyNy0wMS0xMigBag0IAhIJL20vMDFmMDhycgcIARIDUFJHQAFIA1IDRVVSYKAfeoABQ2pSSVdURkZZbVpWV1V0TmMxVkJWMVJYZVdkQ1J5MHRMUzB0TFMwdExTMXZhM2RsTWtGQlFVRkJSM041VEU5dlFtWm5lWGRCRWhORVpXRnNRMjl1YzNSeVlXbHVkSE13TFRFM0dnc0kvdE1JRUFJYUEwVlZVamc0Y0xTZkNRPT0&curr=EUR&hl=en-US&gl=SK&gsas=1",
+   "image": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcRC33pKEajeWLvqnU2QbRPQPuUOaaje0rOmLW83IXxxBldpuTTZiqOKqvTSZQZHpV163YYLPA",
+   "description": "Gulf city with skyscrapers like Burj Khalifa, huge malls & Atlantis, a resort on artificial islands.",
+   "found_at": "2026-12-28T09:33:28Z",
+   "score": 49,
+   "verdict": {
+    "code": "watch",
+    "label": "sledovať",
+    "reason": "33 % pod bežnou cenou"
+   },
+   "preferred": false,
+   "error_fare": false,
+   "first_seen": "2026-12-28T09:33:28Z",
+   "prev_price": null
+  },
+  {
    "id": "deal:PRG:DOH:2026-12-29:2027-01-04:business",
    "kind": "deal",
    "cabin": "business",
@@ -2877,7 +2629,7 @@
    "city": "Doha",
    "country": "Qatar",
    "price": 1696,
-   "avg_price": 2493,
+   "avg_price": 2492,
    "discount": 32,
    "airline": "EgyptAir",
    "stops": 1,
@@ -2885,10 +2637,10 @@
    "out_date": "2026-12-29",
    "ret_date": "2027-01-04",
    "nights": 6,
-   "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI2LTEyLTI5KAFqBwgBEgNQUkdyDAgCEggvbS8wZjJ5dxolEgoyMDI3LTAxLTA0KAFqDAgCEggvbS8wZjJ5d3IHCAESA1BSR0ABSANSA0VVUmCgH3qAAUNqUklWbko1Y25kMWVVdGlZVzlCVUc5WFUwRkNSeTB0TFMwdExTMHRjR3BpYkhJeE5FRkJRVUZCUjNONGJITTRTVEJxWlVWQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURTRHZ3NJOGF3S0VBSWFBMFZWVWpnNGNQdUtDdz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
+   "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI2LTEyLTI5KAFqBwgBEgNQUkdyDAgCEggvbS8wZjJ5dxolEgoyMDI3LTAxLTA0KAFqDAgCEggvbS8wZjJ5d3IHCAESA1BSR0ABSANSA0VVUmCgH3qAAUNqUklXVEZGWW1aVldVdE5jMVZCVjFSWGVXZENSeTB0TFMwdExTMHRMUzF2YTNkbE1rRkJRVUZCUjNONVRFOXZRbVpuZVhkQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURTVHZ3NJeHF3S0VBSWFBMFZWVWpnNGNOdUdDdz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzPfPfb2p8crKViKcjZWx89e0qRbneH5hC6xtcziInnC37FRio7-btrf82Gkrth_19OIv00A",
    "description": "Capital city on Doha Bay with a waterfront promenade, the Museum of Islamic Art & Souq Waqif market.",
-   "found_at": "2026-12-27T23:07:39Z",
+   "found_at": "2026-12-28T09:33:28Z",
    "score": 49,
    "verdict": {
     "code": "watch",
@@ -2896,9 +2648,9 @@
     "reason": "32 % pod bežnou cenou"
    },
    "preferred": false,
+   "error_fare": false,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": 1696,
-   "error_fare": false
+   "prev_price": 1696
   },
   {
    "id": "deal:BUD:CFU:2027-05-04:2027-05-12:business",
@@ -2989,97 +2741,6 @@
    "mixed_airlines": true,
    "first_seen": "2026-12-27T21:42:10Z",
    "prev_price": 507,
-   "error_fare": false
-  },
-  {
-   "id": "deal:PRG:TPE:2027-03-01:2027-03-08:business",
-   "kind": "deal",
-   "cabin": "business",
-   "origin": "PRG",
-   "destination": "TPE",
-   "city": "Taipei City",
-   "country": "Taiwan",
-   "price": 2247,
-   "avg_price": 3200,
-   "discount": 30,
-   "airline": "Condor + China Airlines",
-   "stops": 1,
-   "flight_minutes": 920,
-   "out_date": "2027-03-01",
-   "ret_date": "2027-03-08",
-   "nights": 7,
-   "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI3LTAzLTAxKAFqBwgBEgNQUkdyDAgCEggvbS8wZnRreBolEgoyMDI3LTAzLTA4KAFqDAgCEggvbS8wZnRreHIHCAESA1BSR0ABSANSA0VVUmCgH3qAAUNqUklWbko1Y25kMWVVdGlZVzlCVUc5WFUwRkNSeTB0TFMwdExTMHRjR3BpYkhJeE5FRkJRVUZCUjNONGJITTRTVEJxWlVWQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xUSXlHZ3NJdk5zTkVBSWFBMFZWVWpnNGNKRFlEZz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
-   "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcTCMRA_ka-k_xDK_68WtUg07LjF5Z3INPkOB_8aofaEGSj6Dpz1OgYOBNpvfqS1ltsjQFT-tQ",
-   "description": "Taiwan's modern capital city, with famed night markets & the National Palace Museum.",
-   "found_at": "2026-12-27T23:07:39Z",
-   "score": 47,
-   "verdict": {
-    "code": "watch",
-    "label": "sledovať",
-    "reason": "30 % pod bežnou cenou"
-   },
-   "preferred": false,
-   "detail": {
-    "segments": [
-     {
-      "airline": "Condor",
-      "flight_number": "DE 4481",
-      "airplane": "Airbus A320neo",
-      "from": "PRG",
-      "from_name": "Letiště Václava Havla Praha",
-      "to": "FRA",
-      "to_name": "Frankfurt Airport",
-      "departure": "2027-03-01 08:00",
-      "arrival": "2027-03-01 09:05",
-      "duration": 65,
-      "travel_class": "Business Class"
-     },
-     {
-      "airline": "China Airlines",
-      "flight_number": "CI 62",
-      "airplane": "Airbus A350",
-      "from": "FRA",
-      "from_name": "Frankfurt Airport",
-      "to": "TPE",
-      "to_name": "Taiwan Taoyuan International Airport",
-      "departure": "2027-03-01 11:00",
-      "arrival": "2027-03-02 06:20",
-      "duration": 740,
-      "travel_class": "Business Class"
-     }
-    ],
-    "layovers": [
-     {
-      "id": "FRA",
-      "name": "Frankfurt Airport",
-      "duration": 115,
-      "overnight": false
-     }
-    ],
-    "airlines": [
-     "Condor",
-     "China Airlines"
-    ],
-    "airline_label": "Condor + China Airlines",
-    "total_duration": 920,
-    "price": 2247,
-    "carbon_kg": 3292,
-    "aircraft": [
-     "Airbus A320neo",
-     "Airbus A350"
-    ],
-    "aircraft_summary": "Airbus A320neo · Airbus A350",
-    "fetched_at": "2026-12-27T23:07:57Z"
-   },
-   "aircraft_summary": "Airbus A320neo · Airbus A350",
-   "airlines": [
-    "Condor",
-    "China Airlines"
-   ],
-   "airline_main": "Condor",
-   "mixed_airlines": true,
-   "first_seen": "2026-12-27T22:53:02Z",
-   "prev_price": 2247,
    "error_fare": false
   }
  ],
@@ -5180,6 +4841,10 @@
     [
      "2026-12-27",
      668
+    ],
+    [
+     "2026-12-28",
+     667
     ]
    ]
   },
@@ -5192,6 +4857,10 @@
     [
      "2026-12-27",
      460
+    ],
+    [
+     "2026-12-28",
+     460
     ]
    ]
   },
@@ -5203,6 +4872,10 @@
    "points": [
     [
      "2026-12-27",
+     825
+    ],
+    [
+     "2026-12-28",
      825
     ]
    ]
@@ -5247,6 +4920,10 @@
    "points": [
     [
      "2026-12-27",
+     481
+    ],
+    [
+     "2026-12-28",
      481
     ]
    ]
@@ -5396,6 +5073,10 @@
     [
      "2026-12-27",
      473
+    ],
+    [
+     "2026-12-28",
+     473
     ]
    ]
   },
@@ -5407,6 +5088,10 @@
    "points": [
     [
      "2026-12-27",
+     505
+    ],
+    [
+     "2026-12-28",
      505
     ]
    ]
@@ -5464,6 +5149,10 @@
     [
      "2026-12-27",
      466
+    ],
+    [
+     "2026-12-28",
+     466
     ]
    ]
   },
@@ -5507,6 +5196,10 @@
    "points": [
     [
      "2026-12-27",
+     559
+    ],
+    [
+     "2026-12-28",
      559
     ]
    ]
@@ -5568,6 +5261,10 @@
     [
      "2026-12-27",
      1432
+    ],
+    [
+     "2026-12-28",
+     1432
     ]
    ]
   },
@@ -5580,6 +5277,10 @@
     [
      "2026-12-27",
      506
+    ],
+    [
+     "2026-12-28",
+     506
     ]
    ]
   },
@@ -5591,6 +5292,10 @@
    "points": [
     [
      "2026-12-27",
+     616
+    ],
+    [
+     "2026-12-28",
      616
     ]
    ]
@@ -5620,6 +5325,10 @@
     [
      "2026-12-27",
      1481
+    ],
+    [
+     "2026-12-28",
+     1480
     ]
    ]
   },
@@ -5708,6 +5417,10 @@
     [
      "2026-12-27",
      877
+    ],
+    [
+     "2026-12-28",
+     876
     ]
    ]
   },
@@ -5799,6 +5512,10 @@
    "points": [
     [
      "2026-12-27",
+     1696
+    ],
+    [
+     "2026-12-28",
      1696
     ]
    ]
@@ -5958,11 +5675,41 @@
      778
     ]
    ]
+  },
+  "PRG>KEF|business": {
+   "origin": "PRG",
+   "destination": "KEF",
+   "cabin": "business",
+   "label": "Reykjavík",
+   "points": [
+    [
+     "2026-12-28",
+     448
+    ]
+   ]
+  },
+  "PRG>SHJ|business": {
+   "origin": "PRG",
+   "destination": "SHJ",
+   "cabin": "business",
+   "label": "Dubai",
+   "points": [
+    [
+     "2026-12-28",
+     1419
+    ]
+   ]
   }
  },
  "settings": {
   "watchlist_days": [
-   0
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
   ],
   "origins": [
    "VIE",
@@ -5975,8 +5722,8 @@
    "PRG",
    "KSC"
   ],
-  "runs_per_day": 1,
-  "monthly_requests": 220,
+  "runs_per_day": 2,
+  "monthly_requests": 245,
   "site_url": "https://renchomova.github.io/bizzradar/",
   "prefer_airlines": [
    "Qatar Airways",
@@ -6015,7 +5762,7 @@
   "watch": 6,
   "watch_hits": 1,
   "best_discount": 75,
-  "cheapest": 460,
+  "cheapest": 448,
   "origins": [
    "BUD",
    "PRG",
@@ -6024,11 +5771,11 @@
  },
  "usage": {
   "month": "2026-12",
-  "requests": 219,
+  "requests": 220,
   "daily": {
    "2026-12-27": 21,
-   "2026-12-28": 37
+   "2026-12-28": 38
   }
  },
- "last_digest_at": "2026-12-28T07:58:20Z"
+ "last_digest_at": "2026-12-28T09:33:31Z"
 }
