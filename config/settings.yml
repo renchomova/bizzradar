@@ -7,18 +7,19 @@ hl: en
 
 budget:
   # SerpApi Free = 250 vyhľadávaní / mesiac – scraper NIKDY nepošle viac než monthly_requests.
-  # Rozpočet: deals ~93 + watchlist ~40 + detaily 40 = ~173 / mes, zvyšok je rezerva.
+  # Minimalistický režim: deals ~30 + watchlist ~39 + detaily 30 = ~99 / mes (menej ako polovica stropu).
   # Po upgrade na SerpApi Starter (1 000/mes.) nastav monthly_requests: 950 a enrich_monthly: 120.
   monthly_requests: 220
   rolling_30d_requests: 220    # poistka: za posledných 30 dní nikdy viac (nezávisle od dátumu obnovy kvóty)
-  enrich_monthly: 40          # strop requestov na detaily letov (typ lietadla) za mesiac
+  enrich_monthly: 30          # strop requestov na detaily letov za mesiac (detail = 3 requesty → ~10 detailov/mes)
 
 deals:
   enabled: true
   cabins: [business]          # neskôr pridaj "economy" (pozor: každá kabína = +1 request/letisko)
   origins: [VIE, BUD, PRG]    # KSC má len krátke lety (< 5 h) → v deals nemá zmysel
-  runs_per_day: 3             # cron 06:30, 12:30, 18:30 UTC; pri tesnom rozpočte slot 0=VIE, 1=BUD, 2=PRG
-  enrich_per_run: 2           # max nových detailov letu (typ lietadla) na jeden beh
+  runs_per_day: 1             # 1 beh denne (06:30 UTC) → 1 letisko denne, rotácia VIE → BUD → PRG
+  max_origins_per_run: 1      # strop requestov na beh (aj keď je rozpočet voľný) – šetrí tokeny
+  enrich_per_run: 1           # max nových detailov letu na jeden beh
   window_days: 180            # okno odletu od dnes (flexibilné dátumy aj dĺžka 5–16 nocí)
   trip_length: "5,16"         # min,max nocí
   max_stops: 1                # 0 = len priame, 1 = max 1 prestup
@@ -60,12 +61,15 @@ deals:
     - Delta Air Lines
     - Qantas
 
-# Watchlist beží 1× týždenne v pondelok ráno (06:30 UTC, len prvý beh dňa).
-# Plný itinerár = 1 vzorka/trasa: outbound let + spiatočná cesta (departure_token) + booking options
-# (baggage_prices, tarifné podmienky) = 3 requesty na trasu → 6 trás × 3 = 18 / týždeň ≈ 78 / mesiac.
+# Watchlist beží každý druhý pondelok ráno (06:30 UTC, len prvý beh dňa; párne/nepárne ISO týždne
+# podľa watch_week_parity). Plný itinerár = 1 vzorka/trasa: outbound + spiatočná cesta
+# (departure_token) + booking options (baggage_prices, tarify) = 3 requesty/trasa → 18 / beh ≈ 36–39/mes.
 watchlist_days: [0]           # 0 = pondelok; watchlist beží len prvým behom dňa
+watch_every_n_weeks: 2        # každý druhý týždeň (šetrí tokeny; booking cache 30 dní)
+watch_week_parity: 1          # ktorý ISO týždeň v poradí (week % 2 == 1)
 watch_samples_per_run: 1      # 1 vzorka na trasu a beh (kvôli rozpočtu na booking options)
 watch_requests_per_itinerary: 3  # rezerva v plánovači: outbound + return + booking options
+booking_cache_days: 30        # cache booking options (batožina/tarify) pre rovnaký itinerár = 0 requestov
 watch_prefer_max_premium: 15  # ak je najlacnejšia jednoduchá preferovaná aerolinka do +15 % nad najlacnejšou, vyberieme ju
 
 # Letiská, z ktorých sa dá pridať trasa na watchlist cez formulár na webe

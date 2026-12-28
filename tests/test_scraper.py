@@ -417,6 +417,8 @@ class PlannerTests(unittest.TestCase):
     def test_free_budget_rotates_by_slot(self):
         cfg = test_cfg()
         cfg["budget"]["monthly_requests"] = 150  # tesný rozpočet → 1 letisko na beh
+        cfg["deals"]["runs_per_day"] = 3
+        cfg["deals"].pop("max_origins_per_run", None)
         today = date(2027, 1, 4)
         state = {}
         got = {}
@@ -426,6 +428,25 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(got[6], ["VIE"])
         self.assertEqual(got[12], ["BUD"])
         self.assertEqual(got[18], ["PRG"])
+
+    def test_single_daily_run_rotates_by_day_and_caps(self):
+        cfg = test_cfg()  # runs_per_day: 1, max_origins_per_run: 1
+        state = {}
+        picks = [scraper.plan_deal_origins(cfg, state, date(2027, 1, 1 + i))[0]
+                 for i in range(3)]
+        self.assertEqual(len(picks), 3)
+        self.assertEqual(sorted(picks), ["BUD", "PRG", "VIE"])
+        # aj s veľkým rozpočtom je strop 1 letisko na beh
+        cfg2 = test_cfg()
+        cfg2["budget"]["monthly_requests"] = 950
+        self.assertEqual(len(scraper.plan_deal_origins(cfg2, {}, date(2027, 1, 1))), 1)
+
+    def test_watch_day_ok_every_two_weeks(self):
+        cfg = test_cfg()  # pondelok, každý druhý týždeň, parity 1
+        self.assertTrue(scraper.watch_day_ok(date(2027, 1, 4), cfg))    # ISO week 1
+        self.assertFalse(scraper.watch_day_ok(date(2027, 1, 11), cfg))  # ISO week 2
+        self.assertTrue(scraper.watch_day_ok(date(2027, 1, 18), cfg))   # ISO week 3
+        self.assertFalse(scraper.watch_day_ok(date(2027, 1, 5), cfg))   # utorok
 
     def test_budget_never_exceeds_cap(self):
         cfg = test_cfg()
@@ -437,6 +458,8 @@ class PlannerTests(unittest.TestCase):
     def test_large_budget_returns_all_origins(self):
         cfg = test_cfg()
         cfg["budget"]["monthly_requests"] = 950
+        cfg["deals"]["runs_per_day"] = 3
+        cfg["deals"].pop("max_origins_per_run", None)
         state = {}
         picked = scraper.plan_deal_origins(cfg, state, date(2027, 1, 1))
         self.assertEqual(picked, [str(o).upper() for o in cfg["deals"]["origins"]])
@@ -655,6 +678,7 @@ class WatchDatesStateTests(unittest.TestCase):
     def test_fetch_watchlist_records_dates_and_verdict(self):
         from unittest import mock
         cfg = test_cfg()
+        cfg["watch_samples_per_run"] = 0
         cfg["watchlist"] = [{"id": "vie-bkk", "label": "Bangkok", "origin": "VIE",
                              "destination": "BKK", "cabin": "business", "max_price": 1450,
                              "trip_nights": [10, 14], "months_ahead": [2, 4], "weekday": 2}]
@@ -1058,9 +1082,33 @@ class BookingOptionsTests(unittest.TestCase):
 
     def test_watch_reserve_counts_full_itinerary(self):
         cfg = test_cfg()
-        # 6 trás × 1 vzorka × 3 requesty × 4 pondelky v januári 2027 = 72
+        # 6 trás × 1 vzorka × 3 requesty × 2 watch pondelky (ISO týždne 1 a 3) v januári 2027 = 36
         reserve = scraper.watch_reserve_requests(cfg, date(2027, 1, 4))
-        self.assertEqual(reserve, 72)
+        self.assertEqual(reserve, 36)
+
+    def test_booking_cache_hit_costs_zero_requests(self):
+        from unittest import mock
+        cfg = test_cfg()
+        state = {}
+        option = {"price": 2727, "departure_token": "dep1",
+                  "flights": [{"airline": "Qatar Airways", "flight_number": "QR 1", "airplane": "Boeing 777-300ER",
+                               "departure_airport": {"id": "VIE", "name": "Vienna", "time": "2027-03-10 10:00"},
+                               "arrival_airport": {"id": "BKK", "name": "Bangkok", "time": "2027-03-11 08:00"},
+                               "duration": 900, "travel_class": "Business Class"}]}
+        base = self._base()
+        d1 = scraper.parse_option_detail(option)
+        with mock.patch.object(scraper, "serpapi_search", side_effect=[self._step2(), self._booking()]) as m:
+            used1 = scraper.attach_booking_details(option, base, cfg, state, date(2026, 12, 28), d1)
+        self.assertEqual(used1, 2)
+        self.assertEqual(m.call_count, 2)
+        d2 = scraper.parse_option_detail(option)
+        with mock.patch.object(scraper, "serpapi_search") as m2:
+            used2 = scraper.attach_booking_details(option, base, cfg, state, date(2026, 12, 29), d2)
+            m2.assert_not_called()
+        self.assertEqual(used2, 0)
+        self.assertEqual(d2["fare_options"][0]["seller"], "Qatar Airways")
+        self.assertEqual(d2["return_segments"][0]["from"], "BKK")
+        self.assertEqual(d2["baggage"]["together"]["carry_on"]["state"], "included")
 
 
 class RollingBudgetTests(unittest.TestCase):

@@ -12,7 +12,7 @@ Osobný nástroj na sledovanie **business triedy** z letísk **VIE, BUD, PRG, KS
 - **Výber podľa kvality (watchlist)**: hlavná ponuka = najlacnejšia **jedno-aerolinková preferovaná** aerolinka, ak nie je viac ako `watch_prefer_max_premium` (15 %) nad absolútne najlacnejšou. Inak zostáva najlacnejšia. Vždy sa ukáže aj „najlacnejšie celkovo: …“ (napr. Dubaj: hlavná Turkish 1 598 €, najlacnejšie Austrian + EgyptAir 1 592 €).
 - **Ďalšie aerolinky pri watchlist destinácii**: z každej kontroly (aj keď vyhrá najlacnejšia) sa ukladajú všetky aerolinky z odpovede Google Flights – v riadku „aj: ★ Qatar Airways 1 716 € · ★ Turkish Airlines 1 598 € …“ a v modále sekcia *Ďalšie aerolinky z tejto kontroly (rovnaké dátumy)*. Tak vidno Emirates, Qatar, Etihad, Turkish, JAL… aj keď nie sú najlacnejšie.
 - **Mix aeroliniek**: ak itinerár kombinuje viac spoločností (napr. Austrian VIE→CAI + EgyptAir CAI→DXB), všade – karta, watchlist, modál, email – sa zobrazí **„Austrian + EgyptAir“** (nie len prvá aerolinka). Filter aerolinky funguje aj pre jednotlivé zložky mixu.
-- **Flexibilné dátumy a trvanie**: deals hľadajú v okne 180 dní s pobytom 5–16 nocí; watchlist (pondelok ráno, 1 vzorka na trasu, plný itinerár vrátane spiatočnej cesty a Booking options) posúva mesiac aj dĺžku pobytu a ukladá ceny do **cenovej mriežky**.
+- **Flexibilné dátumy a trvanie**: deals hľadajú v okne 180 dní s pobytom 5–16 nocí; watchlist (každý druhý pondelok ráno, 1 vzorka na trasu, plný itinerár vrátane spiatočnej cesty a Booking options) posúva mesiac aj dĺžku pobytu a ukladá ceny do **cenovej mriežky**.
 - **Google cenový kontext**: využívame `price_insights` z Google Flights (rovnaké requesty, ktoré už robíme): typické rozpätie ceny na dané dátumy, hladinu ceny (nízka/typická/vysoká) a ~60-dňovú históriu ceny (sparkline v modáli). Hladina `low` vstupuje aj do verdiktu. Deal bez typického rozpätia má v karte/meta riadku `typicky X–Y €`.
 - **Možná chybná cena (error fare)**: ak je cena ≤ 55 % typického minima alebo zľava ≥ 65 %, karta/watch riadok dostane badge **🔥 možná chybná cena**.
 - **Batožina, tarifa a podmienky v detaile letu** (z Google Flights *Booking options* — 2. a 3. krok po výbere letu):
@@ -52,10 +52,10 @@ GitHub Actions (issue opened/edited, title začína "[watchlist" – pridať ale
 
 ## Náklady a limity (dôležité)
 
-- **Čo ťahá SerpApi requesty:** deals radar ~100 / mes (1 request = 1 letisko × kabína), watchlist ~72–78 / mes (plný itinerár = outbound + spiatočná cesta + Booking options = 3 requesty/trasa, 6 trás × 1 vzorka v pondelok = 18 / týždeň), detaily letov max 40 / mes (enrich; detail vrátane Booking options = 3 requesty → ~13 detailov/mes). **Pridanie/odstránenie destinácie cez GitHub issue = 0 requestov** (workflow len prepíše `config/watchlist.json`); spotreba príde až pri najbližšom watch behu. Web je statická PWA = 0 requestov.
+- **Čo ťahá SerpApi requesty (minimalistický režim ~97 / mes):** deals radar ~31 / mes (1 beh denne = 1 letisko, rotácia VIE → BUD → PRG), watchlist ~36 / mes (každý druhý pondelok: plný itinerár = outbound + spiatočná cesta + Booking options = 3 requesty/trasa × 6 trás = 18 / beh), detaily letov max 30 / mes (enrich; detail = 3 requesty → ~10 detailov/mes). Booking options sú navyše **cacheované 30 dní** podľa itinerára (`state.booking_cache`) – opakovaná kontrola toho istého letu = 0 requestov. **Pridanie/odstránenie destinácie cez GitHub issue = 0 requestov** (workflow len prepíše `config/watchlist.json`); spotreba príde až pri najbližšom watch behu. Web je statická PWA = 0 requestov.
 - **Obnova kvóty:** SerpApi Free = 250 **úspešných** vyhľadávaní / mesiac, obnovuje sa na začiatku kalendárneho mesiaca (1. 1., nie od dátumu registrácie). Náš strop 220 sa resetuje tiež 1. dňa mesiaca (UTC) a navyše platí 30-dňový kĺzavý strop `rolling_30d_requests: 220` – limit sa nedá prekročiť, aj keby SerpApi obnovoval kvótu v iný deň. SerpApi nepočíta cached ani error odpovede; náš počítač je preto konzervatívnejší (počíta každý úspešný request).
 - **SerpApi Free = 250 vyhľadávaní / mesiac.** `budget.monthly_requests: 220` je **tvrdý strop** – `serpapi_search()` odmietne poslať ďalší request, takže free limit sa nedá prekročiť (30 requestov je bezpečná rezerva).
-- Aktuálne nastavenie (6 watchlist destinácií: 1 vzorka/trasa v pondelok, plný itinerár 3 requesty/trasa = 18 requestov/týždeň): simulácia januára **~212 / 220** = deals ~100 (každé letisko ~1× denne), watchlist ~72, detaily letov 40 (13 detailov s Booking options).
+- Aktuálne nastavenie (minimalistický režim): simulácia januára **97 / 220** = deals 31 (1 letisko denne), watchlist 36 (2 behy × 18), detaily letov 30 (10 detailov s Booking options). Zvyšok do stropu 220 (a 250 free) je rezerva.
 - Plánovač počíta zvyšok rozpočtu každý beh: `(strop − minuté − rezerva na watchlist) / zostávajúce behy`. Keď rozpočet tesní, prepne na sloty (06:30 VIE → 12:30 BUD → 18:30 PRG); keď je minutý, deals preskočí a web drží posledné dáta.
 - **Plná prevádzka** (všetky 3 letiská každý beh + viac detailov) ≈ 430 / mes → **SerpApi Starter $25 / 1 000**: nastav `budget.monthly_requests: 950` a `budget.enrich_monthly: 120`. Plánovač potom pustí všetky letiská každý beh.
 - Prečo nie „všetko v jednom requeste“: Deals API vracia len **jednu kabínu pre jedno letisko** (all-cabins neexistuje). Business × 3 letiská = 3 requesty denne. Economy by pridal ďalšie 3/deň → preto je zatiaľ vypnutá.
@@ -102,8 +102,8 @@ python -m http.server 8765 -d web     # náhľad → http://127.0.0.1:8765/
 
 ## Nastavenia (`config/settings.yml`)
 
-- `deals.origins`, `cabins` (`business`; pridaj `economy`), `runs_per_day`, `enrich_per_run`, `trip_length`, `max_stops`, `min_discount: 15`, `max_price: 4000`, `min_score: 45`, `keep_per_origin: 16`, `prefer_airlines`.
-- `watchlist_days` – dni watchlistu (default `[0]` = pondelok, len prvý beh dňa). `watch_samples_per_run` – vzorky na trasu a beh (1 kvôli rozpočtu na Booking options). `watch_requests_per_itinerary` – koľko requestov rezervovať na jednu vzorku (3 = outbound + spiatočná cesta + Booking options). `watchlist_origins` – letiská v pulle pri `ANY`: VIE, BUD, PRG, KSC.
+- `deals.origins`, `cabins` (`business`; pridaj `economy`), `runs_per_day: 1`, `max_origins_per_run: 1` (strop requestov na beh), `enrich_per_run: 1`, `trip_length`, `max_stops`, `min_discount: 15`, `max_price: 4000`, `min_score: 45`, `keep_per_origin: 16`, `prefer_airlines`.
+- `watchlist_days` – dni watchlistu (default `[0]` = pondelok, len prvý beh dňa). `watch_every_n_weeks: 2` + `watch_week_parity: 1` – každý druhý pondelok (šetrí tokeny). `watch_samples_per_run: 1` – vzorky na trasu a beh. `watch_requests_per_itinerary: 3` – rezerva v plánovači (outbound + spiatočná cesta + Booking options). `booking_cache_days: 30` – cache Booking options podľa itinerára. `watchlist_origins` – letiská v pulle pri `ANY`: VIE, BUD, PRG, KSC.
 - `budget.monthly_requests` – tvrdý strop (free 220, Starter 950), `budget.enrich_monthly` – strop detailov (40 / 120).
 - `notifications.email`, `site_url`, `max_items`.
 
@@ -139,7 +139,7 @@ web/                       statická PWA (index.html, style.css, app.js, data.js
                            icon.svg / icon-maskable.svg / logo.svg – brand a ikonka)
 scripts/                   watchlist_from_issue.py, build_airports.py, demo_data.py, make_icons.py, screenshot.py,
                            notify_failure.py (email pri zlyhaní workflow), deal_feeds.py (RSS deal radar)
-tests/                     87 unit testov (unittest, bez siete)
+tests/                     90 unit testov (unittest, bez siete)
 .github/workflows/refresh.yml    cron scrape → commit → deploy Pages
 .github/workflows/watchlist.yml  issue "[watchlist" → add/remove trasy → komentár + close
 publish.sh                 prvé vytvorenie GitHub repa + zapnutie Pages

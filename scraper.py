@@ -815,14 +815,63 @@ def _apply_booking_options(detail: dict, bo: dict) -> None:
         detail["fare_brand"] = titles[0]
 
 
+_BOOKING_CACHE_FIELDS = ("return_segments", "return_layovers", "return_duration",
+                         "baggage_prices", "baggage", "fare_options", "fare_brand")
+
+
+def _booking_cache_key(base_params: dict, option: dict) -> str:
+    segs = option.get("flights") or []
+    fl = ",".join(str(f.get("flight_number") or "") for f in segs)
+    return "|".join([
+        str(base_params.get("departure_id") or ""),
+        str(base_params.get("arrival_id") or ""),
+        str(base_params.get("outbound_date") or ""),
+        str(base_params.get("return_date") or ""),
+        str(base_params.get("travel_class") or ""),
+        fl,
+        str(_int(option.get("price")) or ""),
+    ])
+
+
+def _age_days(iso_ts: str | None) -> int:
+    try:
+        ts = datetime.strptime(iso_ts or "", "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        return (datetime.now(timezone.utc) - ts).days
+    except Exception:
+        return 10 ** 6
+
+
+def _prune_booking_cache(cache: dict, ttl_days: int, max_entries: int = 200) -> None:
+    keep_days = max(ttl_days * 3, 90)
+    for key in [k for k, v in cache.items() if _age_days(v.get("fetched_at")) > keep_days]:
+        cache.pop(key, None)
+    if len(cache) > max_entries:
+        ordered = sorted(cache, key=lambda x: cache[x].get("fetched_at") or "")
+        for key in ordered[: len(cache) - max_entries]:
+            cache.pop(key, None)
+
+
 def attach_booking_details(option: dict, base_params: dict, cfg: dict, state: dict,
                            today: date, detail: dict) -> int:
     """Doplní spiatočnú cestu + booking options (batožina, tarify) pre selected let.
 
     Google Flights ich vracia až na ďalších krokoch:
       departure_token → spiatočné lety (round-trip) → booking_token → booking_options.
+    Výsledok sa cacheuje podľa itinerára (rovnaké lety/dátumy/cena) na `booking_cache_days`,
+    takže opakovaná kontrola toho istého letu = 0 requestov.
     Vráti počet spotrebovaných SerpApi requestov (0–2); chyby zhltne (detail zostane bez nich).
     """
+    cache = state.setdefault("booking_cache", {})
+    ttl_days = max(1, int(cfg.get("booking_cache_days", 30) or 30))
+    key = _booking_cache_key(base_params, option)
+    cached = cache.get(key)
+    if cached and _age_days(cached.get("fetched_at")) <= ttl_days:
+        for field in _BOOKING_CACHE_FIELDS:
+            if cached.get(field) is not None:
+                detail[field] = cached[field]
+        if cached.get("self_transfer"):
+            detail.setdefault("flags", {})["self_transfer"] = True
+        return 0
     used = 0
     return_option = None
     token = option.get("booking_token")
@@ -865,6 +914,14 @@ def attach_booking_details(option: dict, base_params: dict, cfg: dict, state: di
         print(f"! booking options: {exc}", file=sys.stderr)
     if bo:
         _apply_booking_options(detail, bo)
+    if any(detail.get(f) for f in _BOOKING_CACHE_FIELDS):
+        entry = {"fetched_at": iso_now(),
+                 "self_transfer": bool((detail.get("flags") or {}).get("self_transfer"))}
+        for field in _BOOKING_CACHE_FIELDS:
+            if detail.get(field) is not None:
+                entry[field] = detail[field]
+        cache[key] = entry
+        _prune_booking_cache(cache, ttl_days)
     return used
 
 
@@ -1142,6 +1199,18 @@ def days_in_month(d: date) -> int:
     return calendar.monthrange(d.year, d.month)[1]
 
 
+def watch_day_ok(today: date, cfg: dict) -> bool:
+    """Je dnes watchlist deň? (watchlist_days + voliteľná periodicita každých N týždňov)."""
+    if today.weekday() not in [int(d) for d in cfg.get("watchlist_days", [0])]:
+        return False
+    every = max(1, int(cfg.get("watch_every_n_weeks", 1) or 1))
+    if every > 1:
+        parity = int(cfg.get("watch_week_parity", 0) or 0)
+        if today.isocalendar()[1] % every != parity:
+            return False
+    return True
+
+
 def watch_reserve_requests(cfg: dict, today: date) -> int:
     """Odhad, koľko requestov ešte tento mesiac zhltne watchlist."""
     routes = cfg.get("watchlist") or []
@@ -1162,7 +1231,7 @@ def watch_reserve_requests(cfg: dict, today: date) -> int:
     d = today
     end = date(today.year, today.month, days_in_month(today))
     while d <= end:
-        if d.weekday() in days:
+        if watch_day_ok(d, cfg):
             total += per_watch_run
         d += timedelta(days=1)
     return total
@@ -1188,13 +1257,20 @@ def plan_deal_origins(cfg: dict, state: dict, today: date,
     if k <= 0 and avail > 0:
         k = 1
     k = max(0, min(len(origins), k))
+    max_per_run = int(dcfg.get("max_origins_per_run", 0) or 0)
+    if max_per_run > 0:
+        k = min(k, max_per_run)
     if k == 0:
         return []
     if k >= len(origins):
         return origins
-    now = now or now_utc()
-    # 3 behy denne: 06:30 → slot 0 (VIE), 12:30 → slot 1 (BUD), 18:30 → slot 2 (PRG)
-    slot = max(0, (now.hour // 6) - 1) % len(origins)
+    if runs_per_day == 1:
+        # 1 beh denne → letiská sa rotujú po dňoch (VIE → BUD → PRG → …)
+        slot = today.toordinal() % len(origins)
+    else:
+        now = now or now_utc()
+        # 3 behy denne: 06:30 → slot 0 (VIE), 12:30 → slot 1 (BUD), 18:30 → slot 2 (PRG)
+        slot = max(0, (now.hour // 6) - 1) % len(origins)
     picked = [origins[(slot + i) % len(origins)] for i in range(k)]
     state["deal_cursor"] = (slot + k) % len(origins)
     return picked
@@ -1249,13 +1325,12 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
 
         picks = sample_dates(route, today)
         watch_days = [int(d) for d in cfg.get("watchlist_days", [0])]
-        if today.weekday() in watch_days:
-            samples_cfg = int(cfg.get("watch_samples_per_run", 0) or 0)
-            if samples_cfg > 0 and len(picks) > samples_cfg:
-                picks = picks[:samples_cfg]
-            elif len(watch_days) > 1 and len(picks) > 1:
-                # 2× týždenne (Po + Št): každý beh 1 vzorka, spolu rovnaké 2 vzorky/trasa/týždeň
-                picks = [picks[watch_days.index(today.weekday()) % len(picks)]]
+        samples_cfg = int(cfg.get("watch_samples_per_run", 0) or 0)
+        if samples_cfg > 0 and len(picks) > samples_cfg:
+            picks = picks[:samples_cfg]
+        elif today.weekday() in watch_days and len(watch_days) > 1 and len(picks) > 1:
+            # viac watch dní v týždni: každý beh 1 vzorka, spolu rovnaké 2 vzorky/trasa/týždeň
+            picks = [picks[watch_days.index(today.weekday()) % len(picks)]]
 
         def make_params(dep: str, ret: str) -> dict:
             return {
@@ -1660,7 +1735,7 @@ def main(argv: list | None = None) -> int:
     do_watch = args.mode in ("watch", "both") or (
         # v auto režime len prvý beh dňa (06:30 UTC) v sledované dni
         args.mode == "auto"
-        and today.weekday() in cfg.get("watchlist_days", [0])
+        and watch_day_ok(today, cfg)
         and now_utc().hour < 12
     )
     if args.route:
