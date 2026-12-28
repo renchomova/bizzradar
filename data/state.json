@@ -1,10 +1,10 @@
 {
  "usage": {
   "month": "2026-12",
-  "requests": 196,
+  "requests": 202,
   "daily": {
    "2026-12-27": 21,
-   "2026-12-28": 14
+   "2026-12-28": 20
   }
  },
  "watch": {
@@ -62,7 +62,7 @@
     },
     {
      "airline": "Lufthansa",
-     "price": 2775,
+     "price": 2774,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -80,7 +80,7 @@
     },
     {
      "airline": "Austrian",
-     "price": 3577,
+     "price": 3587,
      "stops": 0,
      "mixed": false,
      "preferred": true,
@@ -89,7 +89,7 @@
     },
     {
      "airline": "EVA Air",
-     "price": 4175,
+     "price": 4134,
      "stops": 0,
      "mixed": false,
      "preferred": true,
@@ -116,7 +116,27 @@
       "departure": "2027-02-10 19:20",
       "arrival": "2027-02-11 00:05",
       "duration": 165,
-      "travel_class": "Business Class"
+      "travel_class": "Business Class",
+      "extensions": [
+       "Extra reclining seat",
+       "In-seat power & USB outlets",
+       "On-demand video",
+       "Carbon emissions estimate: 205 kg"
+      ],
+      "bags": {
+       "personal": {
+        "state": "unknown",
+        "count": null
+       },
+       "carry_on": {
+        "state": "unknown",
+        "count": null
+       },
+       "checked": {
+        "state": "unknown",
+        "count": null
+       }
+      }
      },
      {
       "airline": "Turkish Airlines",
@@ -129,7 +149,28 @@
       "departure": "2027-02-11 01:40",
       "arrival": "2027-02-11 15:05",
       "duration": 565,
-      "travel_class": "Business Class"
+      "travel_class": "Business Class",
+      "extensions": [
+       "Lie flat seat",
+       "Free Wi-Fi",
+       "In-seat power & USB outlets",
+       "On-demand video",
+       "Carbon emissions estimate: 2194 kg"
+      ],
+      "bags": {
+       "personal": {
+        "state": "unknown",
+        "count": null
+       },
+       "carry_on": {
+        "state": "unknown",
+        "count": null
+       },
+       "checked": {
+        "state": "unknown",
+        "count": null
+       }
+      }
      }
     ],
     "layovers": [
@@ -137,7 +178,8 @@
       "id": "IST",
       "name": "Istanbul Airport",
       "duration": 95,
-      "overnight": false
+      "overnight": false,
+      "separate_ticket": false
      }
     ],
     "airlines": [
@@ -152,13 +194,30 @@
      "Airbus A350"
     ],
     "aircraft_summary": "Airbus A321neo · Airbus A350",
-    "fetched_at": "2026-12-28T07:57:46Z"
+    "extensions": [
+     "Extra reclining seat",
+     "In-seat power & USB outlets",
+     "On-demand video",
+     "Carbon emissions estimate: 205 kg",
+     "Lie flat seat",
+     "Free Wi-Fi",
+     "Carbon emissions estimate: 2194 kg"
+    ],
+    "flags": {
+     "self_transfer": false,
+     "fare_conditions_vary": false
+    },
+    "fetched_at": "2026-12-28T09:00:32Z"
    },
    "typical_low": null,
    "typical_high": null,
    "avg_price": null,
    "level": "",
-   "checked_at": "2026-12-28T07:57:46Z",
+   "price_level": "",
+   "google_lowest": null,
+   "price_history": [],
+   "error_fare": false,
+   "checked_at": "2026-12-28T09:00:32Z",
    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDUFJHcgUSA0JLSxoaEgoyMDI3LTAyLTIwagUSA0JLS3IFEgNQUkdCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": false,
    "verdict": {
@@ -320,7 +379,7 @@
    "any_origin": true,
    "origins_pool": "VIE,BUD,PRG,KSC",
    "destination": "JFK",
-   "price": 2261,
+   "price": 2260,
    "out_date": "2027-02-10",
    "ret_date": "2027-02-16",
    "nights": 6,
@@ -333,7 +392,7 @@
    "airline_options": [
     {
      "airline": "Tap Air Portugal",
-     "price": 2261,
+     "price": 2260,
      "stops": 1,
      "mixed": false,
      "preferred": false,
@@ -342,7 +401,7 @@
     },
     {
      "airline": "Aer Lingus",
-     "price": 2793,
+     "price": 2792,
      "stops": 1,
      "mixed": false,
      "preferred": false,
@@ -360,7 +419,7 @@
     },
     {
      "airline": "Turkish Airlines",
-     "price": 3058,
+     "price": 3061,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -369,7 +428,7 @@
     },
     {
      "airline": "Finnair",
-     "price": 3246,
+     "price": 3253,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -378,7 +437,7 @@
     },
     {
      "airline": "Iberia",
-     "price": 3255,
+     "price": 3261,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -387,7 +446,7 @@
     },
     {
      "airline": "British Airways",
-     "price": 3281,
+     "price": 3287,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -396,7 +455,7 @@
     },
     {
      "airline": "British Airways + American",
-     "price": 3281,
+     "price": 3287,
      "stops": 1,
      "mixed": true,
      "preferred": true,
@@ -405,7 +464,7 @@
     }
    ],
    "picked_preferred": false,
-   "cheapest_price": 2261,
+   "cheapest_price": 2260,
    "cheapest_airline": "Tap Air Portugal",
    "stops": 1,
    "flight_minutes": 815,
@@ -423,7 +482,26 @@
       "departure": "2027-02-10 12:30",
       "arrival": "2027-02-10 15:10",
       "duration": 220,
-      "travel_class": "Business Class"
+      "travel_class": "Business Class",
+      "extensions": [
+       "Average legroom (33 in)",
+       "In-seat power & USB outlets",
+       "Carbon emissions estimate: 303 kg"
+      ],
+      "bags": {
+       "personal": {
+        "state": "unknown",
+        "count": null
+       },
+       "carry_on": {
+        "state": "unknown",
+        "count": null
+       },
+       "checked": {
+        "state": "unknown",
+        "count": null
+       }
+      }
      },
      {
       "airline": "Tap Air Portugal",
@@ -436,7 +514,28 @@
       "departure": "2027-02-10 16:35",
       "arrival": "2027-02-10 20:05",
       "duration": 510,
-      "travel_class": "Business Class"
+      "travel_class": "Business Class",
+      "extensions": [
+       "Lie flat seat",
+       "Wi-Fi for a fee",
+       "In-seat power & USB outlets",
+       "On-demand video",
+       "Carbon emissions estimate: 820 kg"
+      ],
+      "bags": {
+       "personal": {
+        "state": "unknown",
+        "count": null
+       },
+       "carry_on": {
+        "state": "unknown",
+        "count": null
+       },
+       "checked": {
+        "state": "unknown",
+        "count": null
+       }
+      }
      }
     ],
     "layovers": [
@@ -444,7 +543,8 @@
       "id": "LIS",
       "name": "Lisbon Airport",
       "duration": 85,
-      "overnight": false
+      "overnight": false,
+      "separate_ticket": false
      }
     ],
     "airlines": [
@@ -452,20 +552,37 @@
     ],
     "airline_label": "Tap Air Portugal",
     "total_duration": 815,
-    "price": 2261,
+    "price": 2260,
     "carbon_kg": 1123,
     "aircraft": [
      "Airbus A320neo",
      "Airbus A321neo"
     ],
     "aircraft_summary": "Airbus A320neo · Airbus A321neo",
-    "fetched_at": "2026-12-28T07:57:51Z"
+    "extensions": [
+     "Average legroom (33 in)",
+     "In-seat power & USB outlets",
+     "Carbon emissions estimate: 303 kg",
+     "Lie flat seat",
+     "Wi-Fi for a fee",
+     "On-demand video",
+     "Carbon emissions estimate: 820 kg"
+    ],
+    "flags": {
+     "self_transfer": false,
+     "fare_conditions_vary": false
+    },
+    "fetched_at": "2026-12-28T09:00:36Z"
    },
    "typical_low": null,
    "typical_high": null,
    "avg_price": null,
    "level": "",
-   "checked_at": "2026-12-28T07:57:51Z",
+   "price_level": "",
+   "google_lowest": null,
+   "price_history": [],
+   "error_fare": false,
+   "checked_at": "2026-12-28T09:00:36Z",
    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDUFJHcgUSA0pGSxoaEgoyMDI3LTAyLTE2agUSA0pGS3IFEgNQUkdCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": false,
    "verdict": {
@@ -501,7 +618,7 @@
     },
     {
      "airline": "STARLUX Airlines",
-     "price": 3456,
+     "price": 3491,
      "stops": 1,
      "mixed": false,
      "preferred": false,
@@ -518,15 +635,6 @@
      "ret_date": "2027-03-21"
     },
     {
-     "airline": "Shanghai Airlines + China Eastern",
-     "price": 3562,
-     "stops": 1,
-     "mixed": true,
-     "preferred": false,
-     "out_date": "2027-03-11",
-     "ret_date": "2027-03-21"
-    },
-    {
      "airline": "Qatar Airways",
      "price": 3596,
      "stops": 1,
@@ -537,7 +645,7 @@
     },
     {
      "airline": "Turkish Airlines",
-     "price": 3613,
+     "price": 3612,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -546,7 +654,7 @@
     },
     {
      "airline": "flydubai + Emirates",
-     "price": 4519,
+     "price": 4528,
      "stops": 1,
      "mixed": true,
      "preferred": true,
@@ -573,7 +681,28 @@
       "departure": "2027-03-11 10:35",
       "arrival": "2027-03-11 19:20",
       "duration": 345,
-      "travel_class": "Business Class"
+      "travel_class": "Business Class",
+      "extensions": [
+       "Lie flat seat",
+       "Free Wi-Fi",
+       "In-seat power & USB outlets",
+       "On-demand video",
+       "Carbon emissions estimate: 592 kg"
+      ],
+      "bags": {
+       "personal": {
+        "state": "unknown",
+        "count": null
+       },
+       "carry_on": {
+        "state": "unknown",
+        "count": null
+       },
+       "checked": {
+        "state": "unknown",
+        "count": null
+       }
+      }
      },
      {
       "airline": "Etihad",
@@ -586,7 +715,28 @@
       "departure": "2027-03-12 08:50",
       "arrival": "2027-03-12 22:15",
       "duration": 565,
-      "travel_class": "Business Class"
+      "travel_class": "Business Class",
+      "extensions": [
+       "Lie flat seat",
+       "Free Wi-Fi",
+       "In-seat power & USB outlets",
+       "On-demand video",
+       "Carbon emissions estimate: 1918 kg"
+      ],
+      "bags": {
+       "personal": {
+        "state": "unknown",
+        "count": null
+       },
+       "carry_on": {
+        "state": "unknown",
+        "count": null
+       },
+       "checked": {
+        "state": "unknown",
+        "count": null
+       }
+      }
      }
     ],
     "layovers": [
@@ -594,7 +744,8 @@
       "id": "AUH",
       "name": "Zayed International Airport",
       "duration": 810,
-      "overnight": false
+      "overnight": false,
+      "separate_ticket": false
      }
     ],
     "airlines": [
@@ -609,13 +760,29 @@
      "Boeing 787-10"
     ],
     "aircraft_summary": "Airbus A321neo · Boeing 787-10",
-    "fetched_at": "2026-12-28T07:58:03Z"
+    "extensions": [
+     "Lie flat seat",
+     "Free Wi-Fi",
+     "In-seat power & USB outlets",
+     "On-demand video",
+     "Carbon emissions estimate: 592 kg",
+     "Carbon emissions estimate: 1918 kg"
+    ],
+    "flags": {
+     "self_transfer": false,
+     "fare_conditions_vary": false
+    },
+    "fetched_at": "2026-12-28T09:00:51Z"
    },
    "typical_low": null,
    "typical_high": null,
    "avg_price": null,
    "level": "",
-   "checked_at": "2026-12-28T07:58:03Z",
+   "price_level": "",
+   "google_lowest": null,
+   "price_history": [],
+   "error_fare": false,
+   "checked_at": "2026-12-28T09:00:51Z",
    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDMtMTFqBRIDVklFcgUSA0RQUxoaEgoyMDI3LTAzLTIxagUSA0RQU3IFEgNWSUVCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": false,
    "verdict": {
@@ -651,7 +818,7 @@
     },
     {
      "airline": "Qatar Airways",
-     "price": 2612,
+     "price": 2617,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -660,7 +827,7 @@
     },
     {
      "airline": "Lufthansa",
-     "price": 3260,
+     "price": 3267,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -669,7 +836,7 @@
     },
     {
      "airline": "SWISS",
-     "price": 3265,
+     "price": 3271,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -696,7 +863,7 @@
     },
     {
      "airline": "China Airlines",
-     "price": 3431,
+     "price": 3430,
      "stops": 1,
      "mixed": false,
      "preferred": false,
@@ -705,7 +872,7 @@
     },
     {
      "airline": "Emirates",
-     "price": 3653,
+     "price": 3661,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -732,7 +899,27 @@
       "departure": "2027-02-10 09:10",
       "arrival": "2027-02-10 13:25",
       "duration": 135,
-      "travel_class": "Business Class"
+      "travel_class": "Business Class",
+      "extensions": [
+       "Extra reclining seat",
+       "In-seat power & USB outlets",
+       "On-demand video",
+       "Carbon emissions estimate: 160 kg"
+      ],
+      "bags": {
+       "personal": {
+        "state": "unknown",
+        "count": null
+       },
+       "carry_on": {
+        "state": "unknown",
+        "count": null
+       },
+       "checked": {
+        "state": "unknown",
+        "count": null
+       }
+      }
      },
      {
       "airline": "Turkish Airlines",
@@ -745,7 +932,28 @@
       "departure": "2027-02-10 15:20",
       "arrival": "2027-02-11 06:50",
       "duration": 630,
-      "travel_class": "Business Class"
+      "travel_class": "Business Class",
+      "extensions": [
+       "Lie flat seat",
+       "Free Wi-Fi",
+       "In-seat power & USB outlets",
+       "On-demand video",
+       "Carbon emissions estimate: 2489 kg"
+      ],
+      "bags": {
+       "personal": {
+        "state": "unknown",
+        "count": null
+       },
+       "carry_on": {
+        "state": "unknown",
+        "count": null
+       },
+       "checked": {
+        "state": "unknown",
+        "count": null
+       }
+      }
      }
     ],
     "layovers": [
@@ -753,7 +961,8 @@
       "id": "IST",
       "name": "Istanbul Airport",
       "duration": 115,
-      "overnight": false
+      "overnight": false,
+      "separate_ticket": false
      }
     ],
     "airlines": [
@@ -768,13 +977,30 @@
      "Airbus A350"
     ],
     "aircraft_summary": "Airbus A321neo · Airbus A350",
-    "fetched_at": "2026-12-28T07:58:06Z"
+    "extensions": [
+     "Extra reclining seat",
+     "In-seat power & USB outlets",
+     "On-demand video",
+     "Carbon emissions estimate: 160 kg",
+     "Lie flat seat",
+     "Free Wi-Fi",
+     "Carbon emissions estimate: 2489 kg"
+    ],
+    "flags": {
+     "self_transfer": false,
+     "fare_conditions_vary": false
+    },
+    "fetched_at": "2026-12-28T09:00:59Z"
    },
    "typical_low": null,
    "typical_high": null,
    "avg_price": null,
    "level": "",
-   "checked_at": "2026-12-28T07:58:06Z",
+   "price_level": "",
+   "google_lowest": null,
+   "price_history": [],
+   "error_fare": false,
+   "checked_at": "2026-12-28T09:00:59Z",
    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDQlVEcgUSA1NJThoaEgoyMDI3LTAyLTE4agUSA1NJTnIFEgNCVURCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": false,
    "verdict": {
@@ -912,7 +1138,7 @@
    "any_origin": true,
    "origins_pool": "VIE,BUD,PRG,KSC",
    "destination": "DXB",
-   "price": 1597,
+   "price": 1598,
    "out_date": "2027-02-10",
    "ret_date": "2027-02-14",
    "nights": 4,
@@ -925,7 +1151,7 @@
    "airline_options": [
     {
      "airline": "Turkish Airlines",
-     "price": 1597,
+     "price": 1598,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -952,7 +1178,7 @@
     },
     {
      "airline": "Air France",
-     "price": 2126,
+     "price": 2130,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -961,7 +1187,7 @@
     },
     {
      "airline": "flydubai",
-     "price": 2396,
+     "price": 2401,
      "stops": 0,
      "mixed": false,
      "preferred": false,
@@ -970,7 +1196,7 @@
     },
     {
      "airline": "Emirates",
-     "price": 2788,
+     "price": 2793,
      "stops": 0,
      "mixed": false,
      "preferred": true,
@@ -979,11 +1205,11 @@
     }
    ],
    "picked_preferred": false,
-   "cheapest_price": 1597,
+   "cheapest_price": 1598,
    "cheapest_airline": "Turkish Airlines",
    "stops": 1,
-   "flight_minutes": 865,
-   "aircraft_summary": "Airbus A321neo",
+   "flight_minutes": 470,
+   "aircraft_summary": "Airbus A321neo · Airbus A330",
    "detail": {
     "segments": [
      {
@@ -997,48 +1223,108 @@
       "departure": "2027-02-10 20:05",
       "arrival": "2027-02-11 00:15",
       "duration": 130,
-      "travel_class": "Business Class"
+      "travel_class": "Business Class",
+      "extensions": [
+       "Extra reclining seat",
+       "In-seat power & USB outlets",
+       "On-demand video",
+       "Carbon emissions estimate: 160 kg"
+      ],
+      "bags": {
+       "personal": {
+        "state": "unknown",
+        "count": null
+       },
+       "carry_on": {
+        "state": "unknown",
+        "count": null
+       },
+       "checked": {
+        "state": "unknown",
+        "count": null
+       }
+      }
      },
      {
       "airline": "Turkish Airlines",
-      "flight_number": "TK 764",
-      "airplane": "Airbus A321neo",
+      "flight_number": "TK 762",
+      "airplane": "Airbus A330",
       "from": "IST",
       "from_name": "Istanbul Airport",
       "to": "DXB",
       "to_name": "Dubai International Airport",
-      "departure": "2027-02-11 07:55",
-      "arrival": "2027-02-11 13:30",
-      "duration": 275,
-      "travel_class": "Business Class"
+      "departure": "2027-02-11 01:30",
+      "arrival": "2027-02-11 06:55",
+      "duration": 265,
+      "travel_class": "Business Class",
+      "extensions": [
+       "Lie flat seat",
+       "Free Wi-Fi",
+       "In-seat power & USB outlets",
+       "On-demand video",
+       "Carbon emissions estimate: 953 kg"
+      ],
+      "bags": {
+       "personal": {
+        "state": "unknown",
+        "count": null
+       },
+       "carry_on": {
+        "state": "unknown",
+        "count": null
+       },
+       "checked": {
+        "state": "unknown",
+        "count": null
+       }
+      }
      }
     ],
     "layovers": [
      {
       "id": "IST",
       "name": "Istanbul Airport",
-      "duration": 460,
-      "overnight": false
+      "duration": 75,
+      "overnight": false,
+      "separate_ticket": false
      }
     ],
     "airlines": [
      "Turkish Airlines"
     ],
     "airline_label": "Turkish Airlines",
-    "total_duration": 865,
-    "price": 1597,
-    "carbon_kg": 543,
+    "total_duration": 470,
+    "price": 1598,
+    "carbon_kg": 1114,
     "aircraft": [
-     "Airbus A321neo"
+     "Airbus A321neo",
+     "Airbus A330"
     ],
-    "aircraft_summary": "Airbus A321neo",
-    "fetched_at": "2026-12-28T07:58:15Z"
+    "aircraft_summary": "Airbus A321neo · Airbus A330",
+    "extensions": [
+     "Extra reclining seat",
+     "In-seat power & USB outlets",
+     "On-demand video",
+     "Carbon emissions estimate: 160 kg",
+     "Lie flat seat",
+     "Free Wi-Fi",
+     "Carbon emissions estimate: 953 kg"
+    ],
+    "flags": {
+     "self_transfer": false,
+     "fare_conditions_vary": false
+    },
+    "fetched_at": "2026-12-28T09:01:09Z"
    },
    "typical_low": null,
    "typical_high": null,
    "avg_price": null,
    "level": "",
-   "checked_at": "2026-12-28T07:58:15Z",
+   "price_level": "",
+   "google_lowest": null,
+   "price_history": [],
+   "error_fare": false,
+   "checked_at": "2026-12-28T09:01:09Z",
    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDQlVEcgUSA0RYQhoaEgoyMDI3LTAyLTE0agUSA0RYQnIFEgNCVURCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": true,
    "verdict": {
@@ -1052,7 +1338,7 @@
    "any_origin": true,
    "origins_pool": "VIE,BUD,PRG,KSC",
    "destination": "HND",
-   "price": 2971,
+   "price": 2970,
    "out_date": "2027-02-10",
    "ret_date": "2027-02-18",
    "nights": 8,
@@ -1065,7 +1351,7 @@
    "airline_options": [
     {
      "airline": "Turkish Airlines",
-     "price": 2971,
+     "price": 2970,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -1074,7 +1360,7 @@
     },
     {
      "airline": "Lufthansa",
-     "price": 3152,
+     "price": 3148,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -1092,7 +1378,7 @@
     },
     {
      "airline": "Air France",
-     "price": 3173,
+     "price": 3180,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -1101,7 +1387,7 @@
     },
     {
      "airline": "Finnair + JAL",
-     "price": 3206,
+     "price": 3212,
      "stops": 1,
      "mixed": true,
      "preferred": true,
@@ -1110,16 +1396,7 @@
     },
     {
      "airline": "Qatar Airways",
-     "price": 3285,
-     "stops": 1,
-     "mixed": false,
-     "preferred": true,
-     "out_date": "2027-02-10",
-     "ret_date": "2027-02-18"
-    },
-    {
-     "airline": "Finnair",
-     "price": 3471,
+     "price": 3301,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -1128,7 +1405,7 @@
     },
     {
      "airline": "Lufthansa + ANA",
-     "price": 4267,
+     "price": 4262,
      "stops": 1,
      "mixed": true,
      "preferred": true,
@@ -1137,7 +1414,7 @@
     }
    ],
    "picked_preferred": false,
-   "cheapest_price": 2971,
+   "cheapest_price": 2970,
    "cheapest_airline": "Turkish Airlines",
    "stops": 1,
    "flight_minutes": 985,
@@ -1155,7 +1432,27 @@
       "departure": "2027-02-10 19:20",
       "arrival": "2027-02-11 00:05",
       "duration": 165,
-      "travel_class": "Business Class"
+      "travel_class": "Business Class",
+      "extensions": [
+       "Extra reclining seat",
+       "In-seat power & USB outlets",
+       "On-demand video",
+       "Carbon emissions estimate: 205 kg"
+      ],
+      "bags": {
+       "personal": {
+        "state": "unknown",
+        "count": null
+       },
+       "carry_on": {
+        "state": "unknown",
+        "count": null
+       },
+       "checked": {
+        "state": "unknown",
+        "count": null
+       }
+      }
      },
      {
       "airline": "Turkish Airlines",
@@ -1168,7 +1465,28 @@
       "departure": "2027-02-11 02:30",
       "arrival": "2027-02-11 19:45",
       "duration": 675,
-      "travel_class": "Business Class"
+      "travel_class": "Business Class",
+      "extensions": [
+       "Lie flat seat",
+       "Free Wi-Fi",
+       "In-seat power & USB outlets",
+       "On-demand video",
+       "Carbon emissions estimate: 3071 kg"
+      ],
+      "bags": {
+       "personal": {
+        "state": "unknown",
+        "count": null
+       },
+       "carry_on": {
+        "state": "unknown",
+        "count": null
+       },
+       "checked": {
+        "state": "unknown",
+        "count": null
+       }
+      }
      }
     ],
     "layovers": [
@@ -1176,7 +1494,8 @@
       "id": "IST",
       "name": "Istanbul Airport",
       "duration": 145,
-      "overnight": false
+      "overnight": false,
+      "separate_ticket": false
      }
     ],
     "airlines": [
@@ -1184,20 +1503,37 @@
     ],
     "airline_label": "Turkish Airlines",
     "total_duration": 985,
-    "price": 2971,
+    "price": 2970,
     "carbon_kg": 3278,
     "aircraft": [
      "Airbus A321neo",
      "Boeing 777"
     ],
     "aircraft_summary": "Airbus A321neo · Boeing 777",
-    "fetched_at": "2026-12-28T07:58:20Z"
+    "extensions": [
+     "Extra reclining seat",
+     "In-seat power & USB outlets",
+     "On-demand video",
+     "Carbon emissions estimate: 205 kg",
+     "Lie flat seat",
+     "Free Wi-Fi",
+     "Carbon emissions estimate: 3071 kg"
+    ],
+    "flags": {
+     "self_transfer": false,
+     "fare_conditions_vary": false
+    },
+    "fetched_at": "2026-12-28T09:01:12Z"
    },
    "typical_low": null,
    "typical_high": null,
    "avg_price": null,
    "level": "",
-   "checked_at": "2026-12-28T07:58:20Z",
+   "price_level": "",
+   "google_lowest": null,
+   "price_history": [],
+   "error_fare": false,
+   "checked_at": "2026-12-28T09:01:12Z",
    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDUFJHcgUSA0hORBoaEgoyMDI3LTAyLTE4agUSA0hORHIFEgNQUkdCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": false,
    "verdict": {
@@ -1207,10 +1543,10 @@
    }
   }
  },
- "last_run_at": "2026-12-28T08:51:03Z",
+ "last_run_at": "2026-12-28T09:01:12Z",
  "last_modes": {
-  "deals": true,
-  "watch": false
+  "deals": false,
+  "watch": true
  },
  "last_debug": {
   "deals_raw": 30,
@@ -6455,7 +6791,7 @@
     "out_date": "2027-02-10",
     "ret_date": "2027-02-20",
     "price": 2203,
-    "at": "2026-12-28T07:57:46Z"
+    "at": "2026-12-28T09:00:32Z"
    },
    "2027-05-12": {
     "out_date": "2027-05-12",
@@ -6482,8 +6818,8 @@
    "2027-02-10": {
     "out_date": "2027-02-10",
     "ret_date": "2027-02-16",
-    "price": 2261,
-    "at": "2026-12-28T07:57:51Z"
+    "price": 2260,
+    "at": "2026-12-28T09:00:36Z"
    },
    "2027-05-12": {
     "out_date": "2027-05-12",
@@ -6497,7 +6833,7 @@
     "out_date": "2027-03-11",
     "ret_date": "2027-03-21",
     "price": 3375,
-    "at": "2026-12-28T07:58:03Z"
+    "at": "2026-12-28T09:00:51Z"
    },
    "2027-06-10": {
     "out_date": "2027-06-10",
@@ -6511,7 +6847,7 @@
     "out_date": "2027-02-10",
     "ret_date": "2027-02-18",
     "price": 2610,
-    "at": "2026-12-28T07:58:06Z"
+    "at": "2026-12-28T09:00:59Z"
    },
    "2027-05-12": {
     "out_date": "2027-05-12",
@@ -6538,8 +6874,8 @@
    "2027-02-10": {
     "out_date": "2027-02-10",
     "ret_date": "2027-02-14",
-    "price": 1597,
-    "at": "2026-12-28T07:58:15Z"
+    "price": 1598,
+    "at": "2026-12-28T09:01:09Z"
    },
    "2027-05-12": {
     "out_date": "2027-05-12",
@@ -6552,8 +6888,8 @@
    "2027-02-10": {
     "out_date": "2027-02-10",
     "ret_date": "2027-02-18",
-    "price": 2971,
-    "at": "2026-12-28T07:58:20Z"
+    "price": 2970,
+    "at": "2026-12-28T09:01:12Z"
    },
    "2027-05-12": {
     "out_date": "2027-05-12",
