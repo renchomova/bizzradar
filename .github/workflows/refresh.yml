@@ -13,7 +13,7 @@ on:
       mode:
         description: "Režim behu"
         type: choice
-        options: [auto, deals, watch, both, probe]
+        options: [auto, deals, watch, both, probe, probe_baggage]
         default: auto
 
 permissions:
