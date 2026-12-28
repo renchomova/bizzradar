@@ -1021,6 +1021,8 @@ class BookingOptionsTests(unittest.TestCase):
         self.assertEqual(st2["checked"]["fee_text"], "99-187")
         st3 = scraper.parse_baggage_policy([])
         self.assertEqual(st3["checked"]["state"], "unknown")
+        st4 = scraper.parse_baggage_policy(["1 free carry-on", "1st checked bag free"])
+        self.assertEqual(st4["checked"], {"state": "included", "count": 1})
 
     def test_attach_booking_details_follows_tokens(self):
         from unittest import mock

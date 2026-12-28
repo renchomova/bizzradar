@@ -849,6 +849,11 @@
     if (/^seat selection included$/i.test(s)) return 'výber sedadla v cene';
     if (/^standard seat$/i.test(s)) return 'štandardné sedadlo';
     if (/^checked bag(gage)? for a fee$/i.test(s)) return 'podaná batožina za príplatok';
+    if (/^priority boarding$/i.test(s)) return 'prioritný nástup';
+    if (/^free change, possible fare difference$/i.test(s)) return 'zmena zdarma (možný doplatok)';
+    if (/^full refunds?$/i.test(s)) return 'plná refundácia';
+    if (/^partial refund$/i.test(s)) return 'čiastočná refundácia';
+    if (/^mileage counted$/i.test(s)) return 'míle sa počítajú';
     return s;
   }
 

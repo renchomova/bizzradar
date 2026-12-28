@@ -757,6 +757,10 @@ def parse_baggage_policy(lines) -> dict:
     m = re.search(r"(\d+)\s+free\s+checked\s+bag", low)
     if m:
         checked = {"state": "included", "count": int(m.group(1))}
+    elif re.search(r"(?:1st|first)\s+checked\s+bag\s+free", low):
+        checked = {"state": "included", "count": 1}
+    elif re.search(r"\d+(?:st|nd|rd|th)?\s+checked\s+bag(?:gage)?s?\s+free", low):
+        checked = {"state": "included", "count": None}
     elif re.search(r"no\s+free\s+checked\s+bag|checked\s+bag\w*\s+(?:is\s+)?(?:available\s+)?for\s+a\s+fee", low):
         checked = {"state": "fee", "count": None}
     m = re.search(r"(\d+(?:st|nd|rd|th)?)\s+checked\s+bag:\s*([0-9a-z€$£.,\s\-–]+)", low)
