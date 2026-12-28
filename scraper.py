@@ -955,9 +955,9 @@ def probe_booking_options(cfg: dict, state: dict, today: date) -> None:
     dep_token = opt.get("departure_token")
     if not token and dep_token:
         print("PROBE: round-trip → skúšam departure_token krok")
-        data2 = serpapi_search({"engine": "google_flights", "departure_token": dep_token,
-                                "currency": cfg.get("currency", "EUR"), "hl": cfg.get("hl", "en"),
-                                "gl": cfg.get("gl", "sk")}, state, cfg, today)
+        step2_params = dict(params)
+        step2_params["departure_token"] = dep_token
+        data2 = serpapi_search(step2_params, state, cfg, today)
         opts2 = list(data2.get("best_flights") or []) + list(data2.get("other_flights") or [])
         print("PROBE step2 keys:", sorted(data2.keys()), "| options:", len(opts2))
         if opts2:
@@ -981,9 +981,9 @@ def probe_booking_options(cfg: dict, state: dict, today: date) -> None:
     if not token:
         print("PROBE: žiadny booking_token v odpovedi")
         return
-    bo = serpapi_search({"engine": "google_flights", "booking_token": token,
-                         "currency": cfg.get("currency", "EUR"), "hl": cfg.get("hl", "en"),
-                         "gl": cfg.get("gl", "sk")}, state, cfg, today)
+    bo_params = dict(params)
+    bo_params["booking_token"] = token
+    bo = serpapi_search(bo_params, state, cfg, today)
     print("PROBE booking keys:", sorted(bo.keys()))
     print("PROBE baggage_prices:", json.dumps(bo.get("baggage_prices"), ensure_ascii=False))
     bos = bo.get("booking_options") or []
