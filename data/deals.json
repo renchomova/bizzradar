@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-28T09:19:14Z",
+ "updated_at": "2026-12-28T09:25:14Z",
  "currency": "EUR",
  "demo": false,
  "cabin": "business",
@@ -5975,7 +5975,7 @@
    "PRG",
    "KSC"
   ],
-  "runs_per_day": 3,
+  "runs_per_day": 1,
   "monthly_requests": 220,
   "site_url": "https://renchomova.github.io/bizzradar/",
   "prefer_airlines": [
