@@ -1,4 +1,4 @@
-const CACHE = 'bizzradar-v1';
+const CACHE = 'bizzradar-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const ASSETS = [
   './style.css',
   './app.js',
   './data.js',
+  './seatmaps_links.js',
   './manifest.webmanifest',
   './logo.svg',
   './icon.svg',

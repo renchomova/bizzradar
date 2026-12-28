@@ -268,10 +268,11 @@ def score_deal(deal: dict, hist_median: float | None = None) -> int:
 
 
 def verdict_for(item: dict, hist_median: float | None = None,
-                typical_low: int | None = None) -> dict:
+                typical_low: int | None = None, price_level: str | None = None) -> dict:
     """Verdikt „kúpiť teraz / sledovať / počkať“ podľa bežnej ceny, Google pásma a histórie."""
     price = float(item.get("price") or 0)
     avg = float(item.get("avg_price") or 0)
+    level = str(price_level or item.get("level") or "").strip().lower()
     reasons = []
     buy = False
     wait_votes = 0
@@ -289,6 +290,14 @@ def verdict_for(item: dict, hist_median: float | None = None,
     if typical_low and price and price <= typical_low:
         buy = True
         reasons.append("pod spodnou hranicou bežného rozpätia")
+    if level and price > 0:
+        votes += 1
+        if level == "low":
+            reasons.append("Google: nízka cena")
+            if typical_low and price <= typical_low * 1.05:
+                buy = True
+        elif level == "high":
+            wait_votes += 1
     if hist_median and hist_median > 0 and price > 0:
         votes += 1
         diff = (hist_median - price) / hist_median
@@ -305,6 +314,47 @@ def verdict_for(item: dict, hist_median: float | None = None,
                 "reason": "cena je nad obvyklou úrovňou – možno ešte klesne"}
     return {"code": "watch", "label": "sledovať",
             "reason": " · ".join(reasons[:2]) or "primeraná cena"}
+
+
+def extract_price_insights(insights: dict | None) -> dict:
+    """Vytiahne z Google `price_insights` typické rozpätie, hladinu a ~60-dňovú históriu ceny."""
+    if not isinstance(insights, dict):
+        return {}
+    out: dict = {}
+    typical = insights.get("typical_price_range") or []
+    low = _int(typical[0]) if len(typical) > 0 else None
+    high = _int(typical[1]) if len(typical) > 1 else None
+    if low:
+        out["typical_low"] = low
+    if high:
+        out["typical_high"] = high
+    lowest = _int(insights.get("lowest_price"))
+    if lowest:
+        out["google_lowest"] = lowest
+    level = str(insights.get("price_level") or "").strip().lower()
+    if level:
+        out["price_level"] = level
+    pts = []
+    for p in insights.get("price_history") or []:
+        if isinstance(p, (list, tuple)) and len(p) >= 2:
+            ts, val = _int(p[0]), _int(p[1])
+            if ts and val:
+                pts.append([ts, val])
+    if pts:
+        out["price_history"] = pts[-60:]
+    return out
+
+
+def is_error_fare(item: dict) -> bool:
+    """Heuristika na podozrivo nízku cenu: ≤ 55 % typického minima alebo zľava ≥ 65 %."""
+    price = _int(item.get("price")) or 0
+    if not price:
+        return False
+    low = _int(item.get("typical_low"))
+    if low and price <= low * 0.55:
+        return True
+    disc = _int(item.get("discount"))
+    return bool(disc and disc >= 65)
 
 
 def normalize_deal(raw: dict, cabin: str, found_at: str) -> dict | None:
@@ -710,6 +760,17 @@ def _apply_itinerary_airlines(item: dict, names: list) -> None:
         item["mixed_airlines"] = len(names) > 1
 
 
+def _apply_price_insights(item: dict, insights: dict | None) -> None:
+    """Dopíše price insights (typické rozpätie, hladina, história) a error-fare príznak."""
+    ins = insights or {}
+    for key in ("typical_low", "typical_high", "google_lowest", "price_level", "price_history"):
+        if ins.get(key):
+            item[key] = ins[key]
+    if ins.get("typical_low") and ins.get("typical_high") and not item.get("avg_price"):
+        item["avg_price"] = int(round((ins["typical_low"] + ins["typical_high"]) / 2))
+    item["error_fare"] = is_error_fare(item)
+
+
 def enrich_deals(deals: list, cfg: dict, state: dict, today: date,
                  slots: int | None = None) -> int:
     """Doplní k dealom detail letu (úseky, typ lietadla) cez 1 google_flights request.
@@ -741,6 +802,7 @@ def enrich_deals(deals: list, cfg: dict, state: dict, today: date,
             deal["detail"] = detail
             deal["aircraft_summary"] = detail.get("aircraft_summary", "")
             _apply_itinerary_airlines(deal, detail["airlines"])
+            _apply_price_insights(deal, detail.get("price_insights"))
             continue
         if done >= slots:
             continue
@@ -773,10 +835,14 @@ def enrich_deals(deals: list, cfg: dict, state: dict, today: date,
         if not detail:
             continue
         detail["fetched_at"] = iso_now()
+        ins = extract_price_insights(data.get("price_insights"))
+        if ins:
+            detail["price_insights"] = ins
         cache[deal["id"]] = {"detail": detail}
         deal["detail"] = detail
         deal["aircraft_summary"] = detail.get("aircraft_summary", "")
         _apply_itinerary_airlines(deal, detail.get("airlines") or [])
+        _apply_price_insights(deal, ins)
         eusage["requests"] = int(eusage.get("requests", 0)) + 1
         done += 1
         print(f"enrich {deal['origin']}→{deal['destination']}: "
@@ -974,6 +1040,10 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
             low = _int(typical[0]) if typical else None
             high = _int(typical[1]) if len(typical) > 1 else None
             avg = int(round((low + high) / 2)) if low and high else None
+            ins = extract_price_insights(insights)
+            price_history = ins.get("price_history") or []
+            level = str(insights.get("price_level") or "").strip().lower()
+            error_fare = is_error_fare({"price": price, "typical_low": low})
             hist = history_median(history, route_key(origin, destination, cabin))
             alt_list = [{k: v for k, v in a.items() if k not in ("option", "insights")}
                         for a in sorted(alt_offers.values(), key=lambda x: (x["price"], not x["preferred"]))[:8]]
@@ -1005,11 +1075,15 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
                 "typical_low": low,
                 "typical_high": high,
                 "avg_price": avg,
-                "level": insights.get("price_level") or "",
+                "level": level,
+                "price_level": level,
+                "google_lowest": ins.get("google_lowest"),
+                "price_history": price_history,
+                "error_fare": error_fare,
                 "checked_at": checked_at,
                 "link": google_flights_link(origin, destination, dep, ret, cabin),
                 "hit": price <= threshold,
-                "verdict": verdict_for({"price": price, "avg_price": avg}, hist, low),
+                "verdict": verdict_for({"price": price, "avg_price": avg}, hist, low, level),
             }
             watch_state[route.get("id")] = {k: v for k, v in row.items() if k not in ("id", "label", "cabin", "max_price")}
             pick_note = (f" [★ preferovaná; najlacnejšie {cheapest_airline} {cheapest_price} €]"
@@ -1051,7 +1125,7 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
                     "found_at": checked_at,
                 }
                 hit["score"] = score_deal(hit, hist)
-                hit["verdict"] = verdict_for(hit, hist, low)
+                hit["verdict"] = verdict_for(hit, hist, low, level)
                 hits.append(hit)
         elif checked_any:
             # beh prebehol, ale nič sa nenašlo – zapíšeme aspoň čas kontroly
@@ -1154,7 +1228,10 @@ def watch_rows(cfg: dict, state: dict) -> list:
             "typical_low": saved.get("typical_low"),
             "typical_high": saved.get("typical_high"),
             "avg_price": saved.get("avg_price"),
-            "level": saved.get("level") or "",
+            "level": saved.get("level") or saved.get("price_level") or "",
+            "google_lowest": saved.get("google_lowest"),
+            "price_history": saved.get("price_history") or [],
+            "error_fare": bool(saved.get("error_fare")),
             "checked_at": saved.get("checked_at"),
             "link": (
                 google_flights_link(origin_use, str(route["destination"]).upper(),
@@ -1320,6 +1397,12 @@ def main(argv: list | None = None) -> int:
                 if fresh_deals:
                     enriched = enrich_deals(fresh_deals, cfg, state, today)
                     print(f"enrich: {enriched} nových detailov (requesty celkovo: {usage.get('requests')})")
+                # verdikt s Google price insights (hladina ceny) + vlastnou históriou
+                for d in fresh_deals:
+                    key = route_key(d["origin"], d["destination"], d.get("cabin", "business"))
+                    d["verdict"] = verdict_for(d, history_median(history, key),
+                                               d.get("typical_low"), d.get("price_level"))
+                    d["error_fare"] = is_error_fare(d)
                 # snapshot po letiskách: rotácia behov tak nezmaze deals ostatných letísk
                 buckets = state.setdefault("deals_by_origin", {})
                 fetched_at = iso_now()
@@ -1364,6 +1447,8 @@ def main(argv: list | None = None) -> int:
     alerts_to_send = alerts[:max_items]
 
     carry_over_fields(deals, prev_payload)
+    for d in deals:
+        d["error_fare"] = is_error_fare(d)
     payload = build_payload(deals, watch_rows(cfg, state), history, state, cfg, usage)
     # alerty neukladáme do payloadu (sú to len novinky tohto behu)
 

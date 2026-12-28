@@ -13,6 +13,10 @@ Osobný nástroj na sledovanie **business triedy** z letísk **VIE, BUD, PRG, KS
 - **Ďalšie aerolinky pri watchlist destinácii**: z každej kontroly (aj keď vyhrá najlacnejšia) sa ukladajú všetky aerolinky z odpovede Google Flights – v riadku „aj: ★ Qatar Airways 1 716 € · ★ Turkish Airlines 1 598 € …“ a v modále sekcia *Ďalšie aerolinky z tejto kontroly (rovnaké dátumy)*. Tak vidno Emirates, Qatar, Etihad, Turkish, JAL… aj keď nie sú najlacnejšie.
 - **Mix aeroliniek**: ak itinerár kombinuje viac spoločností (napr. Austrian VIE→CAI + EgyptAir CAI→DXB), všade – karta, watchlist, modál, email – sa zobrazí **„Austrian + EgyptAir“** (nie len prvá aerolinka). Filter aerolinky funguje aj pre jednotlivé zložky mixu.
 - **Flexibilné dátumy a trvanie**: deals hľadajú v okne 180 dní s pobytom 5–16 nocí; watchlist (pondelok + štvrtok ráno, 1 vzorka na beh) posúva mesiac aj dĺžku pobytu a ukladá ceny do **cenovej mriežky**.
+- **Google cenový kontext**: využívame `price_insights` z Google Flights (rovnaké requesty, ktoré už robíme): typické rozpätie ceny na dané dátumy, hladinu ceny (nízka/typická/vysoká) a ~60-dňovú históriu ceny (sparkline v modáli). Hladina `low` vstupuje aj do verdiktu. Deal bez typického rozpätia má v karte/meta riadku `typicky X–Y €`.
+- **Možná chybná cena (error fare)**: ak je cena ≤ 55 % typického minima alebo zľava ≥ 65 %, karta/watch riadok dostane badge **🔥 možná chybná cena**.
+- **Seat mapy**: orientačný layout business kabíny podľa typu lietadla a aerolinky (Emirates/Turkish 777 2-3-2, Qatar 777 2-2-2, Condor A330neo 1-2-1, 787/A350/A380 1-2-1, A330 2-2-2, narrowbody 2-2) a priamy odkaz **Seat mapa na SeatMaps.com ↗** pre každý úsek (mapovanie aeroliniek a typov lietadiel v `web/seatmaps_links.json`). Presné mapy ostávajú na SeatMaps.com – my ich nekopfrujeme (ich ToS zakazuje scraping), len na ne odkazujeme.
+- **Deal feed radar**: RSS zdroje (TravelFree, Fly4free business) – keď sa objaví business akcia s odletom z VIE/BUD/PRG/BTS, príde email (0 SerpApi requestov; `scripts/deal_feeds.py`).
 - **Dostupnosť a mobil**: modál má focus trap a ARIA (`role="dialog"`, `aria-modal`), tap targety ≥ 44 px, kontrast textov ≥ AA; na mobile sú filtre zbalené za tlačidlom **Filtre** s počtom aktívnych filtrov, prázdny výsledok ponúka **Zrušiť filtre**. Hľadanie je bez ohľadu na diakritiku („izmir“ nájde İzmir) a pozná slovenské názvy krajín („turecko“ → Türkiye).
 - **Filtre na webe**: kontinent (Európa / Ázia / Afrika / Severná Amerika / Južná Amerika / Oceánia, s počtami), letisko, verdikt, aerolinka, aliancia (Star Alliance / SkyTeam / Oneworld / bez), prestupy, max cena, hľadanie, radenie.
 - **Web**: statická PWA na GitHub Pages – karty dealov (s badge „odlet o N dní“ pri odletoch do 7 dní), detaily letu, sparkline vývoja ceny, cenová mriežka, watchlist, využitie SerpApi v pätičke. Offline cache + `offline.html`, maskable ikona, badge „⚠ staré dáta“ keď je posledný beh starší ako 14 h.
@@ -124,10 +128,11 @@ data/history.json          história cien trás
 data/state.json            usage, alerted, watch, watch_dates, enrichment, deals_by_origin
 web/                       statická PWA (index.html, style.css, app.js, data.js, ikony, sw.js, offline.html,
                            airports.json, airport_aliases.json – autocomplete letísk + SK aliasy,
+                           seatmaps_links.json / .js – mapovanie na presné seat mapy SeatMaps.com,
                            icon.svg / icon-maskable.svg / logo.svg – brand a ikonka)
 scripts/                   watchlist_from_issue.py, build_airports.py, demo_data.py, make_icons.py, screenshot.py,
-                           notify_failure.py (email pri zlyhaní workflow)
-tests/                     69 unit testov (unittest, bez siete)
+                           notify_failure.py (email pri zlyhaní workflow), deal_feeds.py (RSS deal radar)
+tests/                     77 unit testov (unittest, bez siete)
 .github/workflows/refresh.yml    cron scrape → commit → deploy Pages
 .github/workflows/watchlist.yml  issue "[watchlist" → add/remove trasy → komentár + close
 publish.sh                 prvé vytvorenie GitHub repa + zapnutie Pages

@@ -1067,3 +1067,65 @@ button.watch-remove {
   white-space: nowrap;
 }
 button.watch-remove:hover { background: rgba(248, 113, 113, 0.2); border-color: rgba(248, 113, 113, 0.75); color: #fecaca; }
+
+/* ---------- Google price insights & error fare ---------- */
+.badge.errfare {
+  bottom: 10px;
+  left: 10px;
+  background: rgba(251, 191, 36, 0.92);
+  color: #3b2400;
+  font-weight: 800;
+  border: 0;
+}
+.deal-meta .typ { color: var(--muted); }
+.err-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fcd34d;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.watch-level { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+.lvl {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.lvl-low { background: rgba(94, 234, 212, 0.14); border-color: rgba(94, 234, 212, 0.4); color: var(--accent); }
+.lvl-typical { background: rgba(150, 180, 230, 0.12); border-color: var(--line); color: var(--muted); }
+.lvl-high { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.4); color: #fcd34d; }
+.insights-block .ins-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 8px 0 2px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.insights-block .ins-row b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+.insights-block .ins-label { color: var(--muted); }
+.insights-block .ins-note { color: var(--faint); font-size: 11.5px; }
+.ins-spark { padding: 4px 0 2px; }
+.gspark { max-width: 340px; }
+.gspark svg { display: block; width: 100%; height: 54px; }
+.gspark-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+.seg-layout em { font-style: normal; font-weight: 600; color: var(--faint); font-size: 10px; }

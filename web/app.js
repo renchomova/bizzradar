@@ -92,6 +92,64 @@
     return 'odlet o ' + days + ' dní';
   }
 
+  function levelLabel(level) {
+    var l = String(level || '').toLowerCase();
+    if (l === 'low') return 'nízka cena';
+    if (l === 'high') return 'vysoká cena';
+    if (l === 'typical') return 'typická cena';
+    return '';
+  }
+
+  function levelClass(level) {
+    var l = String(level || '').toLowerCase();
+    return l === 'low' ? 'lvl-low' : (l === 'high' ? 'lvl-high' : 'lvl-typical');
+  }
+
+  // Google price_history: [[timestamp, price], ...] → mini SVG graf (~60 dní)
+  function priceHistorySvg(points) {
+    if (!Array.isArray(points) || points.length < 3) return '';
+    var pts = points.slice(-60).map(function (p) { return Number(p[1]); }).filter(function (v) { return v > 0; });
+    if (pts.length < 3) return '';
+    var min = Math.min.apply(null, pts);
+    var max = Math.max.apply(null, pts);
+    var w = 240, h = 54, padX = 6, padY = 7;
+    var lo = min, hi = max;
+    if (hi === lo) hi = lo + 1;
+    var step = (w - padX * 2) / (pts.length - 1);
+    var coords = pts.map(function (v, i) {
+      return (padX + i * step).toFixed(1) + ',' + (h - padY - ((v - lo) / (hi - lo)) * (h - padY * 2)).toFixed(1);
+    }).join(' ');
+    var area = 'M' + padX + ',' + (h - padY) + ' L' + coords.replace(/ /g, ' L') + ' L' + (w - padX) + ',' + (h - padY) + ' Z';
+    return '<div class="gspark"><svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Google história ceny">' +
+      '<path d="' + area + '" fill="rgba(94,234,212,.10)"/>' +
+      '<polyline points="' + coords + '" fill="none" stroke="#5eead4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '</svg>' +
+      '<div class="gspark-meta"><span>min ' + fmtPrice(min) + '</span><span>max ' + fmtPrice(max) + '</span><span>teraz ' + fmtPrice(pts[pts.length - 1]) + '</span></div></div>';
+  }
+
+  // Blok „Google cenový kontext“: typické rozpätie, hladina ceny, ~60-dňová história
+  function insightsBlock(item) {
+    var low = Number(item.typical_low || 0);
+    var high = Number(item.typical_high || 0);
+    var rawLevel = String(item.price_level || item.level || '').toLowerCase();
+    var level = levelLabel(rawLevel);
+    var hist = Array.isArray(item.price_history) ? item.price_history : [];
+    var range = '';
+    if (low && high) {
+      range = '<div class="ins-row"><span class="ins-label">Google typicky na tieto dátumy</span>' +
+        '<b>' + fmtPrice(low) + ' – ' + fmtPrice(high) + '</b>' +
+        (level ? '<span class="lvl ' + levelClass(rawLevel) + '">Google: ' + esc(level) + '</span>' : '') +
+        (item.google_lowest ? '<span class="ins-note">najnižšie videné ' + fmtPrice(item.google_lowest) + '</span>' : '') +
+        '</div>';
+    } else if (level) {
+      range = '<div class="ins-row"><span class="lvl ' + levelClass(rawLevel) + '">Google: ' + esc(level) + '</span></div>';
+    }
+    var spark = priceHistorySvg(hist);
+    if (!range && !spark) return '';
+    return '<div class="dates-block insights-block"><div class="dates-title">Google cenový kontext</div>' +
+      range + (spark ? '<div class="ins-spark">' + spark + '</div>' : '') + '</div>';
+  }
+
   function fmtPrice(value, withCurrency) {
     if (value === null || value === undefined || isNaN(Number(value))) return '–';
     var n = Math.round(Number(value));
@@ -404,6 +462,7 @@
     if (d.flight_minutes) meta.push('<span>' + esc(fmtDuration(d.flight_minutes)) + '</span>');
     var du = daysUntil(d.out_date);
     if (du !== null && du >= 0 && du <= 7) meta.push('<span class="urgent">' + esc(urgencyLabel(du)) + '</span>');
+    if (d.typical_low && d.typical_high) meta.push('<span class="typ">typicky ' + fmtPrice(d.typical_low) + '–' + fmtPrice(d.typical_high) + '</span>');
 
     var verdict = verdictOf(d);
     var aircraft = d.aircraft_summary
@@ -414,6 +473,7 @@
       '<article class="deal-card">' +
         '<div class="deal-media">' +
           '<span class="initials" aria-hidden="true">' + esc(initials(d.city, d.destination)) + '</span>' + img +
+          (d.error_fare ? '<span class="badge errfare" title="Cena je podozrivo nízka oproti typickej – možná chybná cena">🔥 možná chybná cena</span>' : '') +
           (disc >= 10 ? '<span class="badge discount">−' + disc + ' %</span>' : '') +
           '<span class="badge score">skóre ' + esc(d.score == null ? '–' : d.score) + '</span>' +
         '</div>' +
@@ -573,6 +633,14 @@
             '</span>';
         }).join('') + '</div>'
       : '';
+    var wLevel = String(w.price_level || w.level || '').toLowerCase();
+    var wLevelText = levelLabel(wLevel);
+    var wLevelHtml = (wLevelText || (w.typical_low && w.typical_high))
+      ? '<div class="watch-level">' +
+        (wLevelText ? '<span class="lvl ' + levelClass(wLevel) + '">Google: ' + esc(wLevelText) + '</span>' : '') +
+        (w.typical_low && w.typical_high ? ' <span>typicky ' + fmtPrice(w.typical_low) + '–' + fmtPrice(w.typical_high) + '</span>' : '') +
+        '</div>'
+      : '';
     var wv = verdictOf(w);
     var datesList = Array.isArray(w.dates) ? w.dates : [];
     var cheapest = datesList.length
@@ -585,12 +653,14 @@
           '<div class="watch-route"><span class="watch-code">' + (w.any_origin ? 'ANY' : esc(w.origin)) + '</span><span class="watch-arrow">→</span>' +
             '<span class="watch-code">' + esc(w.destination) + '</span>' +
             (w.any_origin ? ' <span class="watch-any" title="Odlet z ktoréhokoľvek letiska">odkiaľkoľvek</span>' : '') +
-            (wv ? ' <span class="vbadge v-' + esc(wv.code) + '">' + esc(wv.label) + '</span>' : '') + '</div>' +
+            (wv ? ' <span class="vbadge v-' + esc(wv.code) + '">' + esc(wv.label) + '</span>' : '') +
+            (w.error_fare ? ' <span class="err-tag" title="Podozrivo nízka cena oproti typickej – možná chybná cena">🔥 chybná cena?</span>' : '') + '</div>' +
           '<div class="watch-label">' + esc(w.label || '') + ' · ' + esc(dates) + '</div>' +
           aircraft + altsHtml + cheapest +
         '</div>' +
         '<div class="watch-price-block">' + priceHtml +
           '<div class="watch-target">cieľ <b>≤ ' + fmtPrice(w.max_price) + '</b>' + (w.hit ? ' · <span style="color:var(--good);font-weight:700;">pod prahom</span>' : '') + '</div>' +
+          wLevelHtml +
           (w.picked_preferred && w.cheapest_airline
             ? '<div class="watch-picked" title="Hlavná ponuka je preferovaná aerolinka; najlacnejšie celkovo ' + esc(w.cheapest_airline) + ' ' + fmtPrice(w.cheapest_price) + '"><span class="star" aria-hidden="true">★</span> vybraná preferovaná aerolinka</div>'
             : '') +
@@ -626,23 +696,43 @@
     return null;
   }
 
-  function seatLayout(airplane) {
+  var SEAT_AIRLINE_EXCEPTIONS = [
+    { airline: /emirates/i, plane: /b?777/i, key: '232', label: '2-3-2 (Emirates 777)' },
+    { airline: /turkish/i, plane: /b?777/i, key: '232', label: '2-3-2 (Turkish 777)' },
+    { airline: /qatar/i, plane: /b?777/i, key: '222', label: '2-2-2 (Qatar 777)' },
+    { airline: /air china/i, plane: /b?777|b?787/i, key: '222', label: '2-2-2 (Air China)' },
+    { airline: /royal jordanian|ethiopian|china southern|egyptair/i, plane: /b?787/i, key: '222', label: '2-2-2 (podľa aerolinky)' },
+    { airline: /condor/i, plane: /a330/i, key: '121', label: '1-2-1 (Condor A330neo)' }
+  ];
+
+  var SEAT_ROWS = {
+    '121': [[1, -1, 1, 1, -1, 1], [1, -1, 1, 1, -1, 1], [1, -1, 1, 1, -1, 1], [1, -1, 1, 1, -1, 1]],
+    '222': [[1, 1, -1, 1, 1, -1, 1, 1], [1, 1, -1, 1, 1, -1, 1, 1], [1, 1, -1, 1, 1, -1, 1, 1], [1, 1, -1, 1, 1, -1, 1, 1]],
+    '232': [[1, 1, -1, 1, 1, 1, -1, 1, 1], [1, 1, -1, 1, 1, 1, -1, 1, 1], [1, 1, -1, 1, 1, 1, -1, 1, 1], [1, 1, -1, 1, 1, 1, -1, 1, 1]],
+    '22': [[1, 1, -1, 1, 1], [1, 1, -1, 1, 1], [1, 1, -1, 1, 1], [1, 1, -1, 1, 1]]
+  };
+
+  function seatLayout(airline, airplane) {
     var a = String(airplane || '').toLowerCase();
+    var al = String(airline || '').toLowerCase();
     if (!a) return null;
-    if (/(a380|a350|b?787|b?777|b?767)/.test(a)) return { key: '121', label: '1-2-1 (typicky)' };
-    if (/a330/.test(a)) return { key: '121', label: '1-2-1 / 2-2-2 (podľa aerolinky)' };
-    if (/a340/.test(a)) return { key: '222', label: '2-2-2 (typicky)' };
-    if (/(a319|a320|a321|a220|e190|e195|e175|embraer|b?737|atr|crj)/.test(a)) return { key: '22', label: '2-2 (typicky)' };
+    for (var i = 0; i < SEAT_AIRLINE_EXCEPTIONS.length; i++) {
+      var ex = SEAT_AIRLINE_EXCEPTIONS[i];
+      if (ex.airline.test(al) && ex.plane.test(a)) return { key: ex.key, label: ex.label };
+    }
+    if (/a380/.test(a)) return { key: '121', label: '1-2-1' };
+    if (/a350/.test(a)) return { key: '121', label: '1-2-1' };
+    if (/b?787/.test(a)) return { key: '121', label: '1-2-1 (typicky)' };
+    if (/b?777/.test(a)) return { key: '121', label: '1-2-1 (typicky)' };
+    if (/b?767/.test(a)) return { key: '121', label: '1-2-1 (typicky)' };
+    if (/a330|a340/.test(a)) return { key: '222', label: '2-2-2 (typicky)' };
+    if (/(a319|a320|a321|a220|e190|e195|e175|embraer|b?737|atr|crj)/.test(a)) return { key: '22', label: '2-2' };
     return null;
   }
 
   function seatMapHtml(layout) {
     if (!layout) return '';
-    var rows = layout.key === '22'
-      ? [[1, 1, -1, 1, 1], [1, 1, -1, 1, 1], [1, 1, -1, 1, 1]]
-      : layout.key === '222'
-        ? [[1, 1, -1, 1, 1, -1, 1, 1], [1, 1, -1, 1, 1, -1, 1, 1], [1, 1, -1, 1, 1, -1, 1, 1]]
-        : [[1, -1, 1, 1, -1, 1], [1, -1, 1, 1, -1, 1], [1, -1, 1, 1, -1, 1]];
+    var rows = SEAT_ROWS[layout.key] || SEAT_ROWS['121'];
     var html = rows.map(function (row) {
       return '<div class="sm-row">' + row.map(function (v) {
         return v === -1 ? '<span class="sm-aisle"></span>' : '<span class="sm-seat"></span>';
@@ -651,14 +741,51 @@
     return '<div class="seatmap" aria-label="Orientačný layout business kabíny">' + html + '</div>';
   }
 
+  function aircraftKey(airplane) {
+    var s = normText(airplane || '').replace(/\([^)]*\)/g, ' ').replace(/passenger/g, ' ').replace(/sharklets/g, ' ');
+    s = s.replace(/737\s*max/g, '737 max').replace(/embraer 19(\d)/g, 'embraer e19$1');
+    return s.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+
+  function matchAircraftSlug(airplane, slugs) {
+    if (!airplane || !Array.isArray(slugs) || !slugs.length) return '';
+    var key = aircraftKey(airplane);
+    if (!key) return '';
+    if (slugs.indexOf(key) !== -1) return key;
+    var cands = [key];
+    if (/neo$/.test(key)) cands.push(key.replace(/neo$/, ''));
+    if (/-e2$/.test(key)) cands.push(key.replace(/-e2$/, ''));
+    for (var i = 0; i < cands.length; i++) {
+      var p = cands[i];
+      var hits = slugs.filter(function (s) { return s.indexOf(p) === 0 || (p.indexOf(s) === 0 && s.length >= 8); });
+      if (hits.length === 1) return hits[0];
+    }
+    return '';
+  }
+
+  function seatmapsLink(airline, airplane) {
+    var data = window.SEATMAPS_LINKS || {};
+    var airlines = data.airlines || {};
+    var fleet = data.fleet || {};
+    var first = String(airline || '').split('+')[0].trim();
+    var path = airlines[normText(first)];
+    if (!path) return '';
+    var base = 'https://seatmaps.com/airlines/' + path + '/';
+    var slug = matchAircraftSlug(airplane, fleet[path] || []);
+    return slug ? base + slug + '/' : base;
+  }
+
   function segmentHtml(seg) {
     var cls = seg.travel_class ? String(seg.travel_class) : '';
-    var layout = seatLayout(seg.airplane);
+    var layout = seatLayout(seg.airline, seg.airplane);
+    var smLink = seg.airplane ? seatmapsLink(seg.airline, seg.airplane) : '';
     var seatQuery = encodeURIComponent([seg.airline || '', seg.airplane || '', 'business', 'seat map'].join(' ').trim());
+    var seatHref = smLink || ('https://www.google.com/search?q=' + seatQuery);
+    var seatLabel = smLink ? 'Seat mapa na SeatMaps.com ↗' : 'Seat mapa ↗';
     var seatLink = seg.airplane
       ? '<div class="seg-seatrow">' +
-          (layout ? '<span class="seg-layout">Layout ' + esc(layout.label) + '</span>' : '') +
-          '<a class="seg-seatlink" href="https://www.google.com/search?q=' + seatQuery + '" target="_blank" rel="noopener">Seat mapa ↗</a>' +
+          (layout ? '<span class="seg-layout">Layout ' + esc(layout.label) + ' <em>orientačne</em></span>' : '') +
+          '<a class="seg-seatlink" href="' + esc(seatHref) + '" target="_blank" rel="noopener">' + seatLabel + '</a>' +
         '</div>' + (layout ? seatMapHtml(layout) : '')
       : '';
     return '' +
@@ -788,6 +915,7 @@
     }
 
     return header + priceBlock + verdictBlock + pickNote +
+      insightsBlock(item) +
       '<div class="modal-meta">' + meta.join('') + '</div>' +
       cabinNote + cabinWarn +
       body +

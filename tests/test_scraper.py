@@ -870,6 +870,56 @@ class EnrichOrderTests(unittest.TestCase):
         self.assertEqual(deals[1]["airline"], "Turkish Airlines")
 
 
+class PriceInsightsTests(unittest.TestCase):
+    def test_enrich_stores_price_insights_and_error_fare(self):
+        from unittest import mock
+        import copy
+        cfg = test_cfg()
+        state = {}
+        data = copy.deepcopy(DETAIL_DATA)
+        data["price_insights"] = {
+            "lowest_price": 1290, "price_level": "low",
+            "typical_price_range": [2400, 3600],
+            "price_history": [[1700000000, 2400], [1700086400, 2200]],
+        }
+        deal = {"id": "a", "origin": "VIE", "destination": "BKK", "out_date": "2027-03-10",
+                "ret_date": "2027-03-21", "cabin": "business", "price": 1290, "score": 70,
+                "airline": "Turkish Airlines"}
+        with mock.patch.object(scraper, "serpapi_search", return_value=data):
+            scraper.enrich_deals([deal], cfg, state, date(2026, 12, 27), slots=1)
+        self.assertEqual(deal["typical_low"], 2400)
+        self.assertEqual(deal["typical_high"], 3600)
+        self.assertEqual(deal["price_level"], "low")
+        self.assertTrue(deal["error_fare"])                # 1290 ≤ 55 % z 2400
+        self.assertEqual(len(deal["price_history"]), 2)
+        self.assertIn("price_insights", deal["detail"])
+
+    def test_verdict_uses_google_low_level(self):
+        v = scraper.verdict_for({"price": 1250, "avg_price": 1300}, None, 1200, "low")
+        self.assertEqual(v["code"], "buy")
+        self.assertIn("Google", v["reason"])
+
+    def test_watch_row_keeps_history_and_error_fare(self):
+        from unittest import mock
+        cfg = test_cfg()
+        cfg["watchlist"] = [{"id": "vie-bkk", "label": "Bangkok", "origin": "VIE",
+                             "destination": "BKK", "cabin": "business", "max_price": 1450,
+                             "trip_nights": [10, 14], "months_ahead": [2, 4], "weekday": 2}]
+        payload = dict(WATCH_RESPONSE)
+        payload["price_insights"] = {
+            "lowest_price": 1290, "price_level": "low",
+            "typical_price_range": [2500, 3200],
+            "price_history": [[1700000000, 2600], [1700086400, 2500]],
+        }
+        state, history = {}, {}
+        with mock.patch.object(scraper, "serpapi_search", return_value=payload):
+            scraper.fetch_watchlist(cfg, state, history, date(2026, 12, 27))
+        row = scraper.watch_rows(cfg, state)[0]
+        self.assertEqual(len(row["price_history"]), 2)
+        self.assertTrue(row["error_fare"])
+        self.assertEqual(row["level"], "low")
+
+
 class RollingBudgetTests(unittest.TestCase):
     def test_month_reset_keeps_daily_counts(self):
         state = {"usage": {"month": "2026-12", "requests": 161, "daily": {"2026-12-30": 10}}}
