@@ -920,6 +920,68 @@ class PriceInsightsTests(unittest.TestCase):
         self.assertEqual(row["level"], "low")
 
 
+class BaggageParsingTests(unittest.TestCase):
+    def _option(self, option_ext=None, seg_ext=None, layovers=None):
+        return {
+            "price": 1200, "total_duration": 900,
+            "extensions": option_ext or [],
+            "flights": [{
+                "airline": "Turkish Airlines", "flight_number": "TK 1770", "airplane": "Airbus A321neo",
+                "departure_airport": {"id": "PRG", "name": "Prague", "time": "2027-03-10 14:55"},
+                "arrival_airport": {"id": "IST", "name": "Istanbul", "time": "2027-03-10 18:20"},
+                "duration": 145, "travel_class": "Business Class",
+                "extensions": seg_ext or [],
+            }],
+            "layovers": layovers or [],
+        }
+
+    def test_checked_baggage_for_fee(self):
+        st = scraper.bag_states(["Checked baggage for a fee", "Wi-Fi for a fee"])
+        self.assertEqual(st["checked"], {"state": "fee", "count": None})
+        self.assertEqual(st["personal"]["state"], "unknown")
+        self.assertEqual(st["carry_on"]["state"], "unknown")
+        self.assertFalse(st["self_transfer"])
+        self.assertFalse(st["fare_conditions_vary"])
+
+    def test_checked_bag_included_with_count(self):
+        st = scraper.bag_states(["Includes 1 checked bag", "Carry-on bag included"])
+        self.assertEqual(st["checked"], {"state": "included", "count": 1})
+        self.assertEqual(st["carry_on"]["state"], "included")
+
+    def test_separate_tickets_and_return_fare_note(self):
+        st = scraper.bag_states(["Separate tickets booked together",
+                                 "Bag and fare conditions depend on the return flight"])
+        self.assertTrue(st["self_transfer"])
+        self.assertTrue(st["fare_conditions_vary"])
+
+    def test_parse_option_detail_extensions_and_flags(self):
+        option = self._option(option_ext=["Checked baggage for a fee", "Separate tickets booked together"],
+                              seg_ext=["Average legroom (31 in)"])
+        detail = scraper.parse_option_detail(option)
+        seg = detail["segments"][0]
+        self.assertEqual(seg["bags"]["checked"]["state"], "fee")
+        self.assertEqual(seg["bags"]["personal"]["state"], "unknown")
+        self.assertIn("Checked baggage for a fee", detail["extensions"])
+        self.assertIn("Average legroom (31 in)", detail["extensions"])
+        self.assertEqual(seg["extensions"], ["Average legroom (31 in)"])
+        self.assertTrue(detail["flags"]["self_transfer"])
+        self.assertFalse(detail["flags"]["fare_conditions_vary"])
+
+    def test_self_transfer_from_layover_flag(self):
+        option = self._option(layovers=[{"id": "IST", "name": "Istanbul", "duration": 120,
+                                         "overnight": False, "separate_ticket": True}])
+        detail = scraper.parse_option_detail(option)
+        self.assertTrue(detail["flags"]["self_transfer"])
+        self.assertTrue(detail["layovers"][0]["separate_ticket"])
+
+    def test_no_extensions_means_unknown(self):
+        detail = scraper.parse_option_detail(self._option())
+        seg = detail["segments"][0]
+        self.assertEqual(seg["bags"]["checked"]["state"], "unknown")
+        self.assertEqual(detail["extensions"], [])
+        self.assertFalse(detail["flags"]["self_transfer"])
+
+
 class RollingBudgetTests(unittest.TestCase):
     def test_month_reset_keeps_daily_counts(self):
         state = {"usage": {"month": "2026-12", "requests": 161, "daily": {"2026-12-30": 10}}}

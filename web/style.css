@@ -1129,3 +1129,67 @@ button.watch-remove:hover { background: rgba(248, 113, 113, 0.2); border-color: 
   margin-top: 2px;
 }
 .seg-layout em { font-style: normal; font-weight: 600; color: var(--faint); font-size: 10px; }
+
+/* ---------- batožina a tarifa v detaile letu ---------- */
+.seg-bags {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: rgba(17, 28, 51, 0.55);
+}
+.seg-bags-title {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 8px;
+}
+.seg-bags-title span { font-weight: 600; text-transform: none; letter-spacing: 0; margin-left: 6px; }
+.bags-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.bag-tile {
+  display: flex; gap: 8px; align-items: flex-start;
+  padding: 8px 9px; border-radius: 11px;
+  border: 1px solid var(--line); background: var(--panel);
+}
+.bag-ico {
+  flex: 0 0 24px; width: 24px; height: 24px;
+  display: grid; place-items: center; border-radius: 7px;
+  background: rgba(150, 180, 230, 0.1); color: var(--muted);
+}
+.bag-ico svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.bag-body { min-width: 0; flex: 1; }
+.bag-name { font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); }
+.bag-main { font-size: 12.5px; font-weight: 800; margin-top: 1px; }
+.bag-detail { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.bag-state { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; margin-top: 3px; }
+.bag-state svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.bag-note { font-size: 10.5px; color: var(--faint); margin-top: 2px; line-height: 1.35; }
+.bag-tile.inc { border-color: rgba(94, 234, 212, 0.38); background: rgba(94, 234, 212, 0.06); }
+.bag-tile.inc .bag-ico { background: rgba(94, 234, 212, 0.15); color: var(--teal); }
+.bag-tile.inc .bag-state { color: var(--teal); }
+.bag-tile.fee { border-color: rgba(251, 191, 36, 0.42); background: rgba(251, 191, 36, 0.06); }
+.bag-tile.fee .bag-ico { background: rgba(251, 191, 36, 0.15); color: #fcd34d; }
+.bag-tile.fee .bag-state { color: #fcd34d; }
+.bag-tile.unk { border-style: dashed; border-color: var(--line-strong); background: rgba(13, 22, 40, 0.5); }
+.bag-tile.unk .bag-state { color: var(--muted); }
+.bags-legend { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 8px; font-size: 11px; color: var(--muted); }
+.bags-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.bags-legend .sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; border: 1px solid; }
+.bags-legend .sw.inc { background: rgba(94, 234, 212, 0.2); border-color: rgba(94, 234, 212, 0.6); }
+.bags-legend .sw.fee { background: rgba(251, 191, 36, 0.2); border-color: rgba(251, 191, 36, 0.6); }
+.bags-legend .sw.unk { background: transparent; border-style: dashed; border-color: var(--line-strong); }
+.fare-block .fare-row { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 6px 0 2px; font-size: 12.5px; color: var(--muted); }
+.fare-block .fare-note { color: var(--faint); font-size: 11.5px; line-height: 1.45; flex: 1 1 100%; }
+.fare-alert { padding: 9px 11px; border-radius: 11px; font-size: 12px; line-height: 1.5; margin: 8px 0; }
+.fare-alert b { display: block; margin-bottom: 2px; }
+.fare-alert.red { background: rgba(251, 113, 133, 0.1); border: 1px solid rgba(251, 113, 133, 0.42); color: #ffd4dc; }
+.fare-alert.amber { background: rgba(251, 191, 36, 0.09); border: 1px solid rgba(251, 191, 36, 0.4); color: #ffe9b8; }
+.fare-alert.info { background: rgba(125, 211, 252, 0.07); border: 1px solid rgba(125, 211, 252, 0.3); color: #d6efff; }
+.fare-extras { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+.fare-extras-label { font-size: 11px; color: var(--faint); }
+.fare-chip { display: inline-flex; padding: 2px 8px; border-radius: 999px; font-size: 11px; color: var(--muted); background: var(--panel2); border: 1px solid var(--line); }
+@media (max-width: 640px) {
+  .bags-grid { grid-template-columns: 1fr; }
+}

@@ -19,6 +19,7 @@ import base64
 import calendar
 import json
 import os
+import re
 import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -681,10 +682,72 @@ def join_airlines(names: list | None) -> str:
     return " + ".join(names[:3]) + f" +{len(names) - 3}"
 
 
+def _clean_extensions(values) -> list:
+    out = []
+    for v in values or []:
+        s = str(v or "").strip()
+        if s and s not in out:
+            out.append(s)
+    return out
+
+
+def bag_states(extensions) -> dict:
+    """Odvodí stavy batožiny z textových `extensions` Google Flights.
+
+    Nikdy nič nedopĺňa odhadom: ak text o batožine nehovorí, stav je „unknown“.
+    """
+    low = " | ".join(_clean_extensions(extensions)).lower()
+
+    def _detect(include_patterns, fee_patterns):
+        state, count = "unknown", None
+        if any(re.search(p, low) for p in fee_patterns or []):
+            state = "fee"
+        for p in include_patterns or []:
+            m = re.search(p, low)
+            if not m:
+                continue
+            if "for a fee" in m.group(0):
+                state = "fee"
+            else:
+                state = "included"
+                if m.groups() and m.group(1) and m.group(1).isdigit():
+                    count = int(m.group(1))
+            break
+        return {"state": state, "count": count}
+
+    checked = _detect(
+        [r"(?:includes?|with|plus)\s+(\d+)?\s*(?:free\s+)?checked\s+bag(?:gage)?s?",
+         r"(\d+)\s+(?:free\s+)?checked\s+bag(?:gage)?s?\s+(?:included|free)",
+         r"checked\s+bag(?:gage)?\s+included"],
+        [r"checked\s+bag(?:gage)?s?\s+(?:is|are)?\s*(?:available\s+)?for\s+a\s+fee"])
+    carry = _detect(
+        [r"(?:includes?|with|plus)\s+(\d+)?\s*(?:free\s+)?carry[-\s]?on\s+bag",
+         r"carry[-\s]?on\s+bag\s+included",
+         r"cabin\s+bag\s+included"],
+        [r"carry[-\s]?on\s+bag\s+(?:is\s+)?for\s+a\s+fee",
+         r"cabin\s+bag\s+(?:is\s+)?for\s+a\s+fee"])
+    personal = _detect(
+        [r"personal\s+item\s+included"],
+        [r"personal\s+item\s+(?:is\s+)?for\s+a\s+fee"])
+    return {
+        "personal": personal,
+        "carry_on": carry,
+        "checked": checked,
+        "self_transfer": "separate ticket" in low,
+        "fare_conditions_vary": "depend on the return flight" in low,
+    }
+
+
+def _public_bags(states: dict) -> dict:
+    return {k: {"state": states[k]["state"], "count": states[k].get("count")}
+            for k in ("personal", "carry_on", "checked")}
+
+
 def parse_option_detail(option: dict | None) -> dict:
     """Prepíše ponuku google_flights na detail letu pre modal na webe (úseky, lietadlá, prestupy)."""
     if not option:
         return {}
+    option_ext = _clean_extensions(option.get("extensions"))
     segments = []
     for f in option.get("flights") or []:
         dep = f.get("departure_airport") or {}
@@ -701,6 +764,7 @@ def parse_option_detail(option: dict | None) -> dict:
             "arrival": arr.get("time") or "",
             "duration": _int(f.get("duration")) or 0,
             "travel_class": f.get("travel_class") or "",
+            "extensions": _clean_extensions(f.get("extensions")),
         })
     layovers = []
     for l in option.get("layovers") or []:
@@ -709,6 +773,7 @@ def parse_option_detail(option: dict | None) -> dict:
             "name": l.get("name") or "",
             "duration": _int(l.get("duration")) or 0,
             "overnight": bool(l.get("overnight")),
+            "separate_ticket": bool(l.get("separate_ticket") or l.get("self_transfer")),
         })
     aircraft = []
     for seg in segments:
@@ -718,6 +783,14 @@ def parse_option_detail(option: dict | None) -> dict:
     carbon = option.get("carbon_emissions") or {}
     this_flight = _int(carbon.get("this_flight"))
     airlines = airlines_of(segments)
+    all_ext = _clean_extensions(option_ext + [e for s in segments for e in s.get("extensions") or []])
+    for seg in segments:
+        seg["bags"] = _public_bags(bag_states(option_ext + list(seg.get("extensions") or [])))
+    st = bag_states(all_ext)
+    flags = {
+        "self_transfer": bool(st["self_transfer"] or any(l.get("separate_ticket") for l in layovers)),
+        "fare_conditions_vary": bool(st["fare_conditions_vary"]),
+    }
     return {
         "segments": segments,
         "layovers": layovers,
@@ -728,6 +801,8 @@ def parse_option_detail(option: dict | None) -> dict:
         "carbon_kg": int(round(this_flight / 1000)) if this_flight else None,
         "aircraft": aircraft,
         "aircraft_summary": " · ".join(aircraft),
+        "extensions": all_ext,
+        "flags": flags,
     }
 
 

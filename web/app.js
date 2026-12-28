@@ -778,6 +778,119 @@
     return { href: base + slug + '/' + (hash ? '#' + hash : ''), business: !!hash };
   }
 
+  var BAG_ICONS = {
+    personal: '<svg viewBox="0 0 24 24"><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><rect x="5" y="8" width="14" height="12" rx="2"/><path d="M9 12v4M15 12v4"/></svg>',
+    carry_on: '<svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7v10M15 7v10M9 21v-1M15 21v-1"/></svg>',
+    checked: '<svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V4h6v3M8 20v1M16 20v1"/></svg>'
+  };
+  var BAG_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  var BAG_ALERT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5M12 16h.01"/><circle cx="12" cy="12" r="9"/></svg>';
+  var BAG_Q = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>';
+  var BAG_DEFS = [
+    { key: 'personal', label: 'Osobná vec' },
+    { key: 'carry_on', label: 'Príručná' },
+    { key: 'checked', label: 'Podaná' }
+  ];
+
+  function bagsOfSegment(seg) {
+    if (seg && seg.bags) return seg.bags;
+    return { personal: { state: 'unknown' }, carry_on: { state: 'unknown' }, checked: { state: 'unknown' } };
+  }
+
+  function bagTileHtml(def, info) {
+    var st = (info && info.state) || 'unknown';
+    var count = info && info.count;
+    var cls = st === 'included' ? 'inc' : (st === 'fee' ? 'fee' : 'unk');
+    var icon = st === 'included' ? BAG_CHECK : (st === 'fee' ? BAG_ALERT : BAG_Q);
+    var stateLabel = st === 'included' ? 'v cene' : (st === 'fee' ? 'za príplatok' : 'neznáme');
+    var main, detail, note = '';
+    if (st === 'included') {
+      main = (count ? count + ' × ' : '') + 'v cene';
+      detail = count ? 'váha a rozmery neuvedené' : 'počet, váha ani rozmery nie sú v dátach';
+    } else if (st === 'fee') {
+      main = (count ? count + ' × ' : '') + 'za príplatok';
+      detail = 'váha a rozmery neuvedené';
+      note = 'Cenu príplatku over pri rezervácii (v dátach nie je).';
+    } else {
+      main = '—';
+      detail = 'množstvo, váha ani rozmery nie sú v dátach';
+      note = 'Over u aerolinky / OTA pred platbou – nedopĺňame odhadom.';
+    }
+    return '<div class="bag-tile ' + cls + '">' +
+      '<div class="bag-ico" aria-hidden="true">' + BAG_ICONS[def.key] + '</div>' +
+      '<div class="bag-body"><div class="bag-name">' + def.label + '</div>' +
+      '<div class="bag-main">' + esc(main) + '</div>' +
+      '<div class="bag-detail">' + esc(detail) + '</div>' +
+      '<div class="bag-state">' + icon + esc(stateLabel) + '</div>' +
+      (note ? '<div class="bag-note">' + esc(note) + '</div>' : '') +
+      '</div></div>';
+  }
+
+  function baggageHtml(seg) {
+    var bags = bagsOfSegment(seg);
+    return '<div class="seg-bags" aria-label="Batožina podľa úseku">' +
+      '<div class="seg-bags-title">Batožina <span>orientačne · dáta z Google Flights</span></div>' +
+      '<div class="bags-grid">' + BAG_DEFS.map(function (d) {
+        return bagTileHtml(d, bags[d.key]);
+      }).join('') + '</div>' +
+      '</div>';
+  }
+
+  function translateExtra(text) {
+    var s = String(text || '').trim();
+    if (!s) return '';
+    var m;
+    if (/^wi-?fi for a fee$/i.test(s)) return 'Wi-Fi za poplatok';
+    if (/^free wi-?fi$/i.test(s)) return 'Wi-Fi zadarmo';
+    if (/^in-seat power & usb outlets$/i.test(s)) return 'Zásuvka a USB';
+    if (/^in-seat power outlet$/i.test(s)) return 'Zásuvka';
+    if (/^in-seat usb outlet$/i.test(s)) return 'USB';
+    if (/^on-demand video$/i.test(s)) return 'Video na požiadanie';
+    if (/^stream media to your device$/i.test(s)) return 'Stream do zariadenia';
+    if ((m = s.match(/^(?:average|above average|below average) legroom \((\d+) in\)$/i))) return 'Priestor na nohy ' + m[1] + ' in';
+    if (/^carbon emissions estimate/i.test(s)) return '';
+    if (/^checked bag(gage)? for a fee$/i.test(s)) return '';
+    if (/^bag and fare conditions depend on the return flight$/i.test(s)) return '';
+    if (/^separate tickets booked together$/i.test(s)) return '';
+    return s;
+  }
+
+  function fareInfoHtml(detail) {
+    detail = detail || {};
+    var flags = detail.flags || {};
+    var exts = Array.isArray(detail.extensions) ? detail.extensions : [];
+    var hasBags = (detail.segments || []).some(function (s) {
+      var b = s && s.bags;
+      return b && (b.personal.state !== 'unknown' || b.carry_on.state !== 'unknown' || b.checked.state !== 'unknown');
+    });
+    var loaded = exts.length > 0 || hasBags;
+    var extras = [];
+    exts.forEach(function (e) {
+      var t = translateExtra(e);
+      if (t && extras.indexOf(t) === -1) extras.push(t);
+    });
+    var html = '<div class="dates-block fare-block"><div class="dates-title">Tarifa a podmienky</div>';
+    if (flags.self_transfer) {
+      html += '<div class="fare-alert red"><b>Samostatné letenky (self-transfer) — batožina sa neprepája automaticky</b>' +
+        'Vyzdvihni batožinu a odbav sa znova. Over čas na prestup: ak prvý let mešká, druhý prepadá. Batožinové podmienky platia pre každú letenku zvlášť.</div>';
+    }
+    html += '<div class="fare-row"><span class="lvl lvl-typical">tarifa: neuvedená v dátach</span>' +
+      '<span class="fare-note">Google Flights nevracia fare brand — presné podmienky (batožina, zmeny, refundácia, lounge) over u aerolinky alebo OTA pri rezervácii. Business trieda môže byť aj „light / promo“ tarifa bez niektorých výhod.</span></div>';
+    if (flags.fare_conditions_vary) {
+      html += '<div class="fare-alert amber">Batožinové a tarifné podmienky sa môžu líšiť pri spiatočnej ceste (podľa Google).</div>';
+    }
+    if (extras.length) {
+      html += '<div class="fare-extras"><span class="fare-extras-label">Výbava / poznámky z Google:</span>' +
+        extras.map(function (e) { return '<span class="fare-chip">' + esc(e) + '</span>'; }).join('') + '</div>';
+    }
+    if (!loaded) {
+      html += '<div class="fare-alert info">Batožinové a tarifné údaje k tomuto letu ešte neboli načítané (doplní sa pri najbližšom obnovení detailu) — nič nedopĺňame odhadom.</div>';
+    }
+    html += '<div class="bags-legend"><span><i class="sw inc"></i>v cene</span><span><i class="sw fee"></i>za príplatok</span><span><i class="sw unk"></i>neznáme (nedopĺňame odhadom)</span></div>';
+    html += '</div>';
+    return html;
+  }
+
   function segmentHtml(seg) {
     var cls = seg.travel_class ? String(seg.travel_class) : '';
     var layout = seatLayout(seg.airline, seg.airplane);
@@ -812,7 +925,8 @@
           '<div class="seg-code">' + esc(seg.to || '') + '</div>' +
           '<div class="seg-airport">' + esc(seg.to_name || '') + '</div>' +
         '</div>' +
-      '</div>';
+      '</div>' +
+      baggageHtml(seg);
   }
 
   function detailHtml(item, isWatch) {
@@ -923,6 +1037,7 @@
       '<div class="modal-meta">' + meta.join('') + '</div>' +
       cabinNote + cabinWarn +
       body +
+      fareInfoHtml(detail) +
       altsBlock +
       datesHtml +
       '<div class="modal-actions">' +
