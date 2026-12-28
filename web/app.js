@@ -847,7 +847,11 @@
     if (/^in-seat usb outlet$/i.test(s)) return 'USB';
     if (/^on-demand video$/i.test(s)) return 'Video na požiadanie';
     if (/^stream media to your device$/i.test(s)) return 'Stream do zariadenia';
-    if ((m = s.match(/^(?:average|above average|below average) legroom \((\d+) in\)$/i))) return 'Priestor na nohy ' + m[1] + ' in';
+    if (/^lie[-\s]?flat seat$/i.test(s)) return 'Sedadlo v polohe ležadla (lie-flat)';
+    if (/^extra reclining seat$/i.test(s)) return 'Sedadlo s väčším sklopením';
+    if (/^reclining seat$/i.test(s)) return 'Sklopné sedadlo';
+    if (/^no recline$/i.test(s)) return 'Bez sklopenia';
+    if ((m = s.match(/^(?:average|above average|below average|extra)?\s*legroom \((\d+) in\)$/i))) return 'Priestor na nohy ' + m[1] + ' in';
     if (/^carbon emissions estimate/i.test(s)) return '';
     if (/^checked bag(gage)? for a fee$/i.test(s)) return '';
     if (/^bag and fare conditions depend on the return flight$/i.test(s)) return '';
