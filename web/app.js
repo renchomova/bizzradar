@@ -767,25 +767,29 @@
     var data = window.SEATMAPS_LINKS || {};
     var airlines = data.airlines || {};
     var fleet = data.fleet || {};
+    var hashes = data.business_hashes || {};
     var first = String(airline || '').split('+')[0].trim();
     var path = airlines[normText(first)];
-    if (!path) return '';
+    if (!path) return null;
     var base = 'https://seatmaps.com/airlines/' + path + '/';
     var slug = matchAircraftSlug(airplane, fleet[path] || []);
-    return slug ? base + slug + '/' : base;
+    if (!slug) return { href: base, business: false };
+    var hash = hashes[path + '/' + slug] || '';
+    return { href: base + slug + '/' + (hash ? '#' + hash : ''), business: !!hash };
   }
 
   function segmentHtml(seg) {
     var cls = seg.travel_class ? String(seg.travel_class) : '';
     var layout = seatLayout(seg.airline, seg.airplane);
-    var smLink = seg.airplane ? seatmapsLink(seg.airline, seg.airplane) : '';
+    var sm = seg.airplane ? seatmapsLink(seg.airline, seg.airplane) : null;
     var seatQuery = encodeURIComponent([seg.airline || '', seg.airplane || '', 'business', 'seat map'].join(' ').trim());
-    var seatHref = smLink || ('https://www.google.com/search?q=' + seatQuery);
-    var seatLabel = smLink ? 'Seat mapa na SeatMaps.com ↗' : 'Seat mapa ↗';
+    var seatHref = (sm && sm.href) || ('https://www.google.com/search?q=' + seatQuery);
+    var seatLabel = sm ? (sm.business ? 'Business seat mapa ↗' : 'Seat mapa na SeatMaps.com ↗') : 'Seat mapa ↗';
+    var seatTitle = sm ? 'SeatMaps.com – otvorí verziu lietadla s business kabínou' : 'Hľadať seat mapu';
     var seatLink = seg.airplane
       ? '<div class="seg-seatrow">' +
           (layout ? '<span class="seg-layout">Layout ' + esc(layout.label) + ' <em>orientačne</em></span>' : '') +
-          '<a class="seg-seatlink" href="' + esc(seatHref) + '" target="_blank" rel="noopener">' + seatLabel + '</a>' +
+          '<a class="seg-seatlink" href="' + esc(seatHref) + '" target="_blank" rel="noopener" title="' + seatTitle + '">' + seatLabel + '</a>' +
         '</div>' + (layout ? seatMapHtml(layout) : '')
       : '';
     return '' +
