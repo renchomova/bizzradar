@@ -2582,10 +2582,10 @@
    }
   }
  },
- "last_run_at": "2026-12-28T09:34:54Z",
+ "last_run_at": "2026-12-28T19:22:58Z",
  "last_modes": {
-  "deals": false,
-  "watch": true
+  "deals": true,
+  "watch": false
  },
  "last_debug": {
   "deals_raw": 30,
