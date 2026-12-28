@@ -832,6 +832,7 @@
     var m;
     if ((m = s.match(/^(\d+)\s+free\s+carry[-\s]?on/i))) return m[1] + '× príručná v cene';
     if ((m = s.match(/^(\d+)\s+free\s+checked\s+bag(?:gage)?s?/i))) return m[1] + '× podaná v cene';
+    if ((m = s.match(/^(\d+)(?:st|nd|rd|th)?\s+checked\s+bag\s+free$/i))) return m[1] + '. podaná v cene';
     if (/^no\s+free\s+carry[-\s]?on/i.test(s)) return 'príručná za príplatok';
     if (/^no\s+free\s+checked\s+bag/i.test(s)) return 'podaná za príplatok';
     if ((m = s.match(/^(\d+)(?:st|nd|rd|th)?\s+checked\s+bag:\s*(.+)$/i))) return m[1] + '. podaná za príplatok: ' + m[2];
