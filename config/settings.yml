@@ -7,21 +7,20 @@ hl: en
 
 budget:
   # SerpApi Free = 250 vyhľadávaní / mesiac – scraper NIKDY nepošle viac než monthly_requests.
-  # Režim „denná kontrola ceny": watchlist denne len cena (6 trás × 31 dní = 186) +
-  # deals 2× denne 1 letisko (max ~60) = strop 245 / mes → rezerva 5 pod free limitom 250.
-  # enrich je preto vypnuté (0); zapni ho, ak uvoľníš rozpočet (napr. watchlist 2×/týždeň).
+  # Režim „denná kontrola ceny + top dealy": watchlist denne len cena (6×31 = 186) +
+  # enrich top dealy (batožina/tarify, 24 = 8 detailov × 3 requesty) + deals ~35 = strop 245 / 250.
   # Po upgrade na SerpApi Starter (1 000/mes.) nastav monthly_requests: 950 a enrich_monthly: 120.
   monthly_requests: 245
   rolling_30d_requests: 245    # poistka: za posledných 30 dní nikdy viac (nezávisle od dátumu obnovy kvóty)
-  enrich_monthly: 0           # vypnuté – prioritou je denná kontrola ceny watchlistu + deals 2×/deň
+  enrich_monthly: 24          # 8 top dealov × 3 requesty (detail + spiatočná cesta + Booking options)
 
 deals:
   enabled: true
   cabins: [business]          # neskôr pridaj "economy" (pozor: každá kabína = +1 request/letisko)
   origins: [VIE, BUD, PRG]    # KSC má len krátke lety (< 5 h) → v deals nemá zmysel
-  runs_per_day: 2             # 2 behy denne (06:30 a 18:30 UTC) → 2 requesty denne, rotácia VIE → BUD → PRG
+  runs_per_day: 2             # 2 behy denne (06:30 a 18:30 UTC) → rotácia VIE → BUD → PRG
   max_origins_per_run: 1      # strop requestov na beh – šetrí tokeny
-  enrich_per_run: 0           # enrich vypnutý (rozpočet ide na dennú kontrolu ceny watchlistu)
+  enrich_per_run: 1           # 1 detail/beh (s Booking options) – prioritne najvyššie skóre; strop 24 req/mes
   window_days: 180            # okno odletu od dnes (flexibilné dátumy aj dĺžka 5–16 nocí)
   trip_length: "5,16"         # min,max nocí
   max_stops: 1                # 0 = len priame, 1 = max 1 prestup

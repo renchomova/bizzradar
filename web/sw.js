@@ -1,4 +1,4 @@
-const CACHE = 'bizzradar-v10';
+const CACHE = 'bizzradar-v11';
 const ASSETS = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const ASSETS = [
   './icon-512.png',
   './icon-maskable-512.png',
   './apple-touch-icon.png',
+  './og.png',
 ];
 
 self.addEventListener('install', e => {

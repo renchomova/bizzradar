@@ -1162,6 +1162,39 @@ class BookingOptionsTests(unittest.TestCase):
         self.assertEqual(d2["baggage"]["together"]["carry_on"]["state"], "included")
 
 
+class EnrichRefreshTests(unittest.TestCase):
+    def test_enrich_refreshes_old_detail_without_booking_once(self):
+        from unittest import mock
+        cfg = test_cfg()
+        deal = {"id": "deal:VIE:BKK:2027-03-10:2027-03-21:business", "origin": "VIE",
+                "destination": "BKK", "out_date": "2027-03-10", "ret_date": "2027-03-21",
+                "cabin": "business", "price": 1290, "airline": "Turkish Airlines", "score": 80}
+        old_detail = scraper.parse_option_detail(DETAIL_DATA["best_flights"][0])
+        state = {"enrichment": {deal["id"]: {"detail": old_detail}}}
+        with mock.patch.object(scraper, "serpapi_search", return_value=DETAIL_DATA) as m:
+            done = scraper.enrich_deals([deal], cfg, state, date(2026, 12, 30), slots=1)
+        self.assertEqual(done, 1)
+        self.assertGreaterEqual(m.call_count, 1)
+        self.assertIn("booking_attempted_at", deal["detail"])
+        # druhé volanie do 14 dní už neobnovuje (detail bez booking options)
+        with mock.patch.object(scraper, "serpapi_search", return_value=DETAIL_DATA) as m2:
+            done2 = scraper.enrich_deals([deal], cfg, state, date(2026, 12, 31), slots=1)
+            m2.assert_not_called()
+        self.assertEqual(done2, 0)
+
+    def test_enrich_reserve_reduces_deals_budget(self):
+        cfg = test_cfg()
+        cfg["budget"]["monthly_requests"] = 130
+        cfg["budget"]["enrich_monthly"] = 60
+        cfg["watchlist_days"] = []
+        cfg["deals"]["runs_per_day"] = 1
+        cfg["deals"].pop("max_origins_per_run", None)
+        state = {}
+        picked = scraper.plan_deal_origins(cfg, state, date(2027, 1, 1))
+        self.assertEqual(len(picked), 2)  # bez rezervy na enrich by boli 3 (130/31 = 4,2 → 3)
+        self.assertEqual(scraper.enrich_reserve_requests(cfg, {"enrich_usage": {"month": "2027-01", "requests": 18}}, date(2027, 1, 1)), 42)
+
+
 class RollingBudgetTests(unittest.TestCase):
     def test_month_reset_keeps_daily_counts(self):
         state = {"usage": {"month": "2026-12", "requests": 161, "daily": {"2026-12-30": 10}}}

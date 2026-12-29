@@ -4,14 +4,43 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BizzRadar – business deal radar</title>
-  <meta name="description" content="BizzRadar – osobný radar na business letenky z Viedne, Budapešti, Prahy a Košíc. Dobré ceny, ktoré stoja za to.">
+  <meta name="description" content="BizzRadar – radar na výhodné business class letenky z Viedne, Budapešti, Prahy a Košíc. Watchlist cien, batožina a tarify, cenový kontext.">
+  <link rel="canonical" href="https://renchomova.github.io/bizzradar/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://renchomova.github.io/bizzradar/">
+  <meta property="og:site_name" content="BizzRadar">
+  <meta property="og:locale" content="sk_SK">
   <meta property="og:title" content="BizzRadar – business deal radar">
   <meta property="og:description" content="Business trieda na radare: sledované business letenky a watchlist cien z VIE, BUD, PRG, KSC.">
+  <meta property="og:image" content="https://renchomova.github.io/bizzradar/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BizzRadar – business deal radar">
+  <meta name="twitter:description" content="Business trieda na radare: sledované business letenky a watchlist cien z VIE, BUD, PRG, KSC.">
+  <meta name="twitter:image" content="https://renchomova.github.io/bizzradar/og.png">
   <meta name="theme-color" content="#070d1a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BizzRadar">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="stylesheet" href="./style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "BizzRadar",
+    "url": "https://renchomova.github.io/bizzradar/",
+    "description": "Radar na výhodné business class letenky z Viedne, Budapešti, Prahy a Košíc – watchlist cien, batožina a tarify, cenový kontext.",
+    "applicationCategory": "TravelApplication",
+    "operatingSystem": "Any",
+    "inLanguage": "sk",
+    "isAccessibleForFree": true,
+    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}
+  }
+  </script>
 </head>
 <body>
   <header class="site-header">
@@ -48,7 +77,7 @@
     <section class="hero">
       <div class="eyebrow">Business trieda · VIE · BUD · PRG · KSC</div>
       <h1>Business letenky, ktoré <span>stojia za to.</span></h1>
-      <p>BizzRadar 2× denne prejde Google Flights deals (VIE, BUD a PRG sa striedajú) a watchlist destinácií kontroluje cenu každé ráno. Pri každej ponuke vidíš typ lietadla, layout kabíny a v detaile aj batožinu a tarify.</p>
+      <p>BizzRadar 2× denne prejde Google Flights deals (VIE, BUD a PRG sa striedajú) a watchlist destinácií kontroluje cenu každé ráno. Pri každej ponuke vidíš typ lietadla a layout kabíny; pri top ponukách aj batožinu, tarify a spiatočnú cestu.</p>
 
       <div class="stats" id="stats" aria-live="polite">
         <div class="stat accent"><div class="stat-label">Aktívne ponuky</div><div class="stat-value" id="stat-deals">–</div></div>
@@ -71,6 +100,10 @@
         <span>Filtre</span><span class="filters-count" id="filters-count" hidden></span>
         <span class="filters-caret" aria-hidden="true">⌄</span>
       </button>
+      <div class="filters-active" id="filters-active" hidden>
+        <span class="filters-active-text" id="filters-active-text"></span>
+        <button type="button" class="btn-reset btn-reset-sm" id="reset-filters-top">Zrušiť filtre</button>
+      </div>
 
       <div class="filters-panel" id="filters-panel">
       <div class="chips-row">
@@ -217,9 +250,9 @@
     </section>
 
     <footer class="site-footer">
-      <span>BizzRadar · osobný radar na business deals</span>
+      <span>BizzRadar · radar na business deals</span>
       <span id="usage-line"></span>
-      <span>Dáta: Google Flights cez SerpApi · <a href="https://github.com/renchomova/bizzradar" target="_blank" rel="noopener">GitHub</a></span>
+      <span>Dáta: Google Flights cez SerpApi · <button type="button" class="link-btn" id="share-app">Zdieľať aplikáciu</button> · <a href="https://github.com/renchomova/bizzradar" target="_blank" rel="noopener">GitHub</a></span>
     </footer>
   </main>
 
@@ -237,6 +270,8 @@
       <span>Info</span>
     </button>
   </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <div class="modal" id="modal" hidden>
     <div class="modal-backdrop" data-close></div>

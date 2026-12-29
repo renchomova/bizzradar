@@ -546,6 +546,16 @@
     var n = activeFilterCount();
     el.textContent = n ? String(n) : '';
     el.hidden = !n;
+    var bar = $('filters-active');
+    var txt = $('filters-active-text');
+    var topBtn = $('reset-filters-top');
+    var emptyBtn = $('reset-filters');
+    if (bar) bar.hidden = !n;
+    if (txt && n) {
+      txt.textContent = n === 1 ? '1 aktívny filter' : (n >= 5 ? n + ' aktívnych filtrov' : n + ' aktívne filtre');
+    }
+    if (topBtn) topBtn.textContent = n ? 'Zrušiť filtre (' + n + ')' : 'Zrušiť filtre';
+    if (emptyBtn) emptyBtn.textContent = n ? 'Zrušiť filtre (' + n + ')' : 'Zrušiť filtre';
   }
 
   function resetFilters() {
@@ -1051,6 +1061,7 @@
         '<div class="modal-sub">' + esc(item.origin) + ' → ' + esc(item.destination) + ' · ' +
           esc(fmtDate(item.out_date)) + (item.ret_date ? ' – ' + esc(fmtDate(item.ret_date)) : '') +
           (item.nights ? ' · ' + esc(nightsLabel(item.nights)) : '') + '</div>' +
+        '<button type="button" class="modal-share-inline" id="modal-share-inline" aria-label="Zdieľať túto ponuku">Zdieľať ponuku</button>' +
       '</div>';
 
     var priceBlock = '' +
@@ -1177,10 +1188,73 @@
   }
 
   var lastFocus = null;
+  var currentModalItem = null;
+
+  function appShareUrl() { return location.origin + location.pathname; }
+
+  function showToast(msg) {
+    var t = $('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { t.hidden = true; }, 2400);
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    showToast(ok ? 'Skopírované do schránky' : 'Odkaz: ' + appShareUrl());
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        function () { showToast('Skopírované do schránky'); },
+        function () { fallbackCopy(text); }
+      );
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function shareLink(title, text, url) {
+    // vždy najprv skopírujeme (fallback pre desktop aj staršie prehliadače) + toast
+    copyText(text + ' ' + url);
+    if (navigator.share) {
+      try { navigator.share({ title: title, text: text, url: url }).catch(function () {}); } catch (e) {}
+    }
+  }
+
+  function shareApp() {
+    shareLink('BizzRadar – business deal radar',
+      'BizzRadar – výhodné business class letenky z VIE/BUD/PRG/KSC, watchlist cien a batožina/tarify.',
+      appShareUrl());
+  }
+
+  function shareCurrentItem() {
+    var it = currentModalItem;
+    if (!it) return;
+    var city = it.city || it.label || it.destination || '';
+    var route = (it.origin || '') + ' → ' + (it.destination || '');
+    var when = (it.out_date ? fmtDate(it.out_date) : '') + (it.ret_date ? ' – ' + fmtDate(it.ret_date) : '');
+    var text = city + ' · ' + fmtPrice(it.price) + ' · ' + route +
+      (when ? ' · ' + when : '') + (it.airline ? ' · ' + it.airline : '');
+    shareLink('BizzRadar – ' + city, text, appShareUrl());
+  }
 
   function openModal(item, isWatch) {
     var modal = $('modal');
     lastFocus = document.activeElement;
+    currentModalItem = item;
     $('modal-content').innerHTML = detailHtml(item, isWatch);
     modal.hidden = false;
     document.body.classList.add('modal-open');
@@ -1192,6 +1266,7 @@
     var modal = $('modal');
     if (modal.hidden) return;
     modal.hidden = true;
+    currentModalItem = null;
     document.body.classList.remove('modal-open');
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
@@ -1251,6 +1326,12 @@
     if (aliasesCache[q]) {
       push(findByIata(list, aliasesCache[q]), capFirst(q));
     }
+    // prefix aliasov (napr. „bal“ → Bali/DPS) má prednosť pred IATA kódom BAL (Batman)
+    Object.keys(aliasesCache).sort().forEach(function (k) {
+      if (k.length > q.length && k.indexOf(q) === 0) {
+        push(findByIata(list, aliasesCache[k]), capFirst(k));
+      }
+    });
     if (/^[a-z]{3}$/.test(q)) {
       push(findByIata(list, q.toUpperCase()), null);
     }
@@ -1482,6 +1563,10 @@
     });
     var resetBtn = $('reset-filters');
     if (resetBtn) resetBtn.addEventListener('click', resetFilters);
+    var resetTop = $('reset-filters-top');
+    if (resetTop) resetTop.addEventListener('click', resetFilters);
+    var shareAppBtn = $('share-app');
+    if (shareAppBtn) shareAppBtn.addEventListener('click', shareApp);
 
     var moreBtn = $('load-more');
     if (moreBtn) moreBtn.addEventListener('click', function () {
@@ -1504,6 +1589,10 @@
 
     var modal = $('modal');
     modal.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('#modal-share-inline')) {
+        shareCurrentItem();
+        return;
+      }
       var rm = e.target.closest ? e.target.closest('[data-remove]') : null;
       if (rm) {
         var rw = findWatch(rm.getAttribute('data-remove'));

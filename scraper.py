@@ -1028,11 +1028,27 @@ def _apply_price_insights(item: dict, insights: dict | None) -> None:
     item["error_fare"] = is_error_fare(item)
 
 
+def _detail_has_booking(detail: dict | None) -> bool:
+    d = detail or {}
+    return bool(d.get("fare_options") or d.get("baggage_prices") or d.get("baggage"))
+
+
+def enrich_reserve_requests(cfg: dict, state: dict, today: date) -> int:
+    """Koľko requestov ešte treba tento mesiac rezervovať na enrich (detaily/batožina)."""
+    enrich_max = int(cfg.get("budget", {}).get("enrich_monthly", 0) or 0)
+    if enrich_max <= 0:
+        return 0
+    eu = state.get("enrich_usage") or {}
+    used = int(eu.get("requests", 0)) if eu.get("month") == today.strftime("%Y-%m") else 0
+    return max(0, enrich_max - used)
+
+
 def enrich_deals(deals: list, cfg: dict, state: dict, today: date,
                  slots: int | None = None) -> int:
-    """Doplní k dealom detail letu (úseky, typ lietadla) cez 1 google_flights request.
+    """Doplní k dealom detail letu (úseky, typ lietadla) + Booking options (batožina/tarify).
 
-    Cache drží state['enrichment'] podľa id dealu, takže každý deal sa dopĺňa len raz.
+    Cache drží state['enrichment'] podľa id dealu; staršie detaily bez batožiny/taríf
+    skúsi doplniť znova najviac raz za 14 dní.
     """
     dcfg = cfg.get("deals", {})
     if slots is None:
@@ -1060,7 +1076,12 @@ def enrich_deals(deals: list, cfg: dict, state: dict, today: date,
             deal["aircraft_summary"] = detail.get("aircraft_summary", "")
             _apply_itinerary_airlines(deal, detail["airlines"])
             _apply_price_insights(deal, detail.get("price_insights"))
-            continue
+            # staršie detaily bez Booking options (batožina/tarify) skús doplniť znova (max 1×/14 dní)
+            if _detail_has_booking(detail):
+                continue
+            attempted = detail.get("booking_attempted_at")
+            if attempted and _age_days(attempted) < 14:
+                continue
         if done >= slots:
             continue
         if int(eusage.get("requests", 0)) >= enrich_max:
@@ -1096,6 +1117,7 @@ def enrich_deals(deals: list, cfg: dict, state: dict, today: date,
         if ins:
             detail["price_insights"] = ins
         extra = attach_booking_details(option, params, cfg, state, today, detail)
+        detail["booking_attempted_at"] = iso_now()
         cache[deal["id"]] = {"detail": detail}
         deal["detail"] = detail
         deal["aircraft_summary"] = detail.get("aircraft_summary", "")
@@ -1250,7 +1272,7 @@ def plan_deal_origins(cfg: dict, state: dict, today: date,
     runs_per_day = max(1, int(dcfg.get("runs_per_day", 3)))
     days_left = days_in_month(today) - today.day + 1
     runs_left = max(1, days_left * runs_per_day)
-    reserve = watch_reserve_requests(cfg, today)
+    reserve = watch_reserve_requests(cfg, today) + enrich_reserve_requests(cfg, state, today)
     avail = cap - used - reserve
     per_run = avail / runs_left
     k = int(per_run)
