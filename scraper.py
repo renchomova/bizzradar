@@ -783,6 +783,103 @@ def parse_baggage_summary(bp: dict | None) -> dict:
     return out
 
 
+def cabin_key(value: str | None) -> str:
+    c = str(value or "").lower()
+    if "business" in c:
+        return "business"
+    if "premium" in c:
+        return "premium_economy"
+    if "first" in c:
+        return "first"
+    if "economy" in c or "coach" in c:
+        return "economy"
+    return ""
+
+
+def classify_cabin_mix(segments: list) -> dict:
+    """Klasifikuje mix kabín v itinerári (Economy prípoj + Business long-haul a pod.).
+
+    segments: zoznam dictov s travel_class, duration (min) a voliteľne _dir ('out'/'ret').
+    """
+    items = []
+    for s in segments or []:
+        key = cabin_key(s.get("travel_class"))
+        if not key:
+            continue
+        items.append({"key": key, "dur": _int(s.get("duration")) or 0, "dir": s.get("_dir") or ""})
+    if not items:
+        return {}
+    total = sum(x["dur"] for x in items)
+    mins = {k: sum(x["dur"] for x in items if x["key"] == k)
+            for k in ("business", "economy", "premium_economy", "first")}
+    lower = [x for x in items if x["key"] in ("economy", "premium_economy")]
+    longest = max(items, key=lambda x: x["dur"])["key"]
+    eco_segs = [x for x in items if x["key"] == "economy"]
+    eco_short = bool(eco_segs) and all(
+        x["dur"] <= 180 or (total and x["dur"] / total <= 0.25) for x in eco_segs)
+    typ = "pure_business"
+    if lower:
+        if (longest == "business" and mins["economy"] > 0 and eco_short
+                and mins["economy"] >= mins["premium_economy"]):
+            typ = "eco_feeder_business"
+        elif longest == "business" and mins["premium_economy"] > 0:
+            typ = "premium_mix"
+        elif longest == "economy":
+            typ = "long_eco_mix"
+        else:
+            typ = "mixed_other"
+    elif mins["business"] == 0 and mins["first"] > 0 and longest == "first":
+        typ = "pure_first"
+    return {
+        "type": typ,
+        "business_minutes": mins["business"],
+        "economy_minutes": mins["economy"],
+        "premium_minutes": mins["premium_economy"],
+        "total_minutes": total,
+        "lower_classes": sorted({x["key"] for x in lower}),
+        "outbound_mixed": any(x["dir"] == "out" for x in lower),
+        "return_mixed": any(x["dir"] == "ret" for x in lower),
+    }
+
+
+def cabin_mix_from_detail(detail: dict | None) -> dict:
+    d = detail or {}
+    segs = []
+    for s in d.get("segments") or []:
+        segs.append(dict(s, _dir="out"))
+    for s in d.get("return_segments") or []:
+        segs.append(dict(s, _dir="ret"))
+    return classify_cabin_mix(segs)
+
+
+def record_cabin_mix_prices(state: dict, scope: str, data: dict, today: date) -> None:
+    """Zmeria ceny mixed vs pure business v jednej odpovedi Google Flights (0 extra requestov)."""
+    stats = state.setdefault("cabin_mix_stats", {})
+    if scope not in stats and len(stats) >= 200:
+        return
+    month = today.strftime("%Y-%m")
+    bucket = stats.setdefault(scope, {}).setdefault(month, {})
+    options = list(data.get("best_flights") or []) + list(data.get("other_flights") or [])
+    for o in options:
+        price = _int(o.get("price"))
+        if not price:
+            continue
+        segs = [{"travel_class": f.get("travel_class"), "duration": f.get("duration")}
+                for f in (o.get("flights") or [])]
+        mix = classify_cabin_mix(segs)
+        if not mix.get("type"):
+            continue
+        b = bucket.get(mix["type"]) or {"n": 0, "sum": 0, "min": price}
+        b["n"] += 1
+        b["sum"] += price
+        b["min"] = min(b.get("min") or price, price)
+        bucket[mix["type"]] = b
+    # drž len posledných 6 mesiacov na scope
+    if len(bucket) > 6:
+        for m in sorted(bucket)[:-6]:
+            bucket.pop(m, None)
+
+
 def _apply_booking_options(detail: dict, bo: dict) -> None:
     """Uloží booking_options (predajcovia, ceny, batožina, tarifné podmienky) do detailu."""
     bps = bo.get("baggage_prices") or {}
@@ -1076,6 +1173,8 @@ def enrich_deals(deals: list, cfg: dict, state: dict, today: date,
             deal["aircraft_summary"] = detail.get("aircraft_summary", "")
             _apply_itinerary_airlines(deal, detail["airlines"])
             _apply_price_insights(deal, detail.get("price_insights"))
+            detail["cabin_mix"] = detail.get("cabin_mix") or cabin_mix_from_detail(detail)
+            deal["cabin_mix"] = detail["cabin_mix"]
             # staršie detaily bez Booking options (batožina/tarify) skús doplniť znova (max 1×/14 dní)
             if _detail_has_booking(detail):
                 continue
@@ -1118,6 +1217,9 @@ def enrich_deals(deals: list, cfg: dict, state: dict, today: date,
             detail["price_insights"] = ins
         extra = attach_booking_details(option, params, cfg, state, today, detail)
         detail["booking_attempted_at"] = iso_now()
+        detail["cabin_mix"] = cabin_mix_from_detail(detail)
+        deal["cabin_mix"] = detail["cabin_mix"]
+        record_cabin_mix_prices(state, f"{deal['origin']}-{deal['destination']}", data, today)
         cache[deal["id"]] = {"detail": detail}
         deal["detail"] = detail
         deal["aircraft_summary"] = detail.get("aircraft_summary", "")
@@ -1441,6 +1543,8 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
                                                     or prev_detail.get("fetched_at") or "")
             else:
                 attach_booking_details(option, make_params(dep, ret), cfg, state, today, detail)
+            detail["cabin_mix"] = cabin_mix_from_detail(detail)
+            record_cabin_mix_prices(state, f"watch-{route.get('id')}", data, today)
             typical = insights.get("typical_price_range") or [None, None]
             low = _int(typical[0]) if typical else None
             high = _int(typical[1]) if len(typical) > 1 else None
@@ -1476,6 +1580,7 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
                 "stops": stops,
                 "flight_minutes": minutes,
                 "aircraft_summary": detail.get("aircraft_summary", ""),
+                "cabin_mix": detail.get("cabin_mix") or {},
                 "detail": detail,
                 "typical_low": low,
                 "typical_high": high,
@@ -1630,6 +1735,7 @@ def watch_rows(cfg: dict, state: dict) -> list:
             "stops": saved.get("stops"),
             "aircraft_summary": saved.get("aircraft_summary") or "",
             "detail": saved.get("detail") or {},
+            "cabin_mix": saved.get("cabin_mix") or cabin_mix_from_detail(saved.get("detail")),
             "typical_low": saved.get("typical_low"),
             "typical_high": saved.get("typical_high"),
             "avg_price": saved.get("avg_price"),

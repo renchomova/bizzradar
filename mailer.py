@@ -40,6 +40,14 @@ def _row(item: dict, currency: str) -> str:
     nights = item.get("nights")
     nights_txt = f"{nights} nocí" if nights else ""
     meta_parts = [item.get("airline") or "", item.get("aircraft_summary") or "", stops_txt, nights_txt]
+    mix = item.get("cabin_mix") or (item.get("detail") or {}).get("cabin_mix") or {}
+    mix_type = mix.get("type") if isinstance(mix, dict) else ""
+    mix_txt = {"eco_feeder_business": "Economy prípoj + Business",
+               "premium_mix": "Mix s Premium Economy",
+               "long_eco_mix": "Hlavný let Economy",
+               "mixed_other": "Mixed cabin"}.get(mix_type or "")
+    if mix_txt:
+        meta_parts.append("⚠ " + mix_txt)
     if item.get("picked_preferred") and item.get("cheapest_airline"):
         meta_parts.append("najlacnejšie celkovo: " + str(item.get("cheapest_airline")) + " "
                           + _fmt_price(item.get("cheapest_price"), currency))

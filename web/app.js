@@ -19,7 +19,8 @@
     sort: 'score',
     verdict: 'any',
     airline: 'any',
-    alliance: 'any'
+    alliance: 'any',
+    cabinMix: 'any'
   };
 
   var PAGE_SIZE = 12;
@@ -215,6 +216,122 @@
   function cabinLabel(cabin) {
     var map = { business: 'Business', economy: 'Economy', premium_economy: 'Premium economy', first: 'First' };
     return map[cabinKey(cabin)] || (cabin ? String(cabin) : 'Business');
+  }
+
+  var CABIN_MIX_LABELS = {
+    eco_feeder_business: 'Economy prípoj + Business',
+    premium_mix: 'Mix s Premium Economy',
+    long_eco_mix: 'Hlavný let Economy',
+    mixed_other: 'Mixed cabin'
+  };
+  var CABIN_MIX_SHORT = {
+    eco_feeder_business: 'BUSINESS + ECONOMY PRÍPOJ',
+    premium_mix: 'BUSINESS + PREMIUM ECONOMY',
+    long_eco_mix: 'ECONOMY + BUSINESS',
+    mixed_other: 'MIX KABÍN'
+  };
+
+  function cabinKeyOfClass(ts) {
+    var c = String(ts || '').toLowerCase();
+    if (c.indexOf('business') !== -1) return 'business';
+    if (c.indexOf('premium') !== -1) return 'premium_economy';
+    if (c.indexOf('first') !== -1) return 'first';
+    if (c.indexOf('economy') !== -1 || c.indexOf('coach') !== -1) return 'economy';
+    return '';
+  }
+
+  function classifyCabinMix(segs) {
+    var items = [];
+    (segs || []).forEach(function (s) {
+      var k = cabinKeyOfClass(s.travel_class || s.travelClass || s.cabin);
+      if (k) items.push({ key: k, dur: Number(s.duration) || 0, dir: s.dir || '' });
+    });
+    if (!items.length) return null;
+    var total = 0, mins = { business: 0, economy: 0, premium_economy: 0, first: 0 };
+    items.forEach(function (x) { total += x.dur; mins[x.key] += x.dur; });
+    var lower = items.filter(function (x) { return x.key === 'economy' || x.key === 'premium_economy'; });
+    var longestKey = items.slice().sort(function (a, b) { return b.dur - a.dur; })[0].key;
+    var ecoSegs = items.filter(function (x) { return x.key === 'economy'; });
+    var ecoShort = ecoSegs.length > 0 && ecoSegs.every(function (x) {
+      return x.dur <= 180 || (total && x.dur / total <= 0.25);
+    });
+    var typ = 'pure_business';
+    if (lower.length) {
+      if (longestKey === 'business' && mins.economy > 0 && ecoShort && mins.economy >= mins.premium_economy) {
+        typ = 'eco_feeder_business';
+      } else if (longestKey === 'business' && mins.premium_economy > 0) {
+        typ = 'premium_mix';
+      } else if (longestKey === 'economy') {
+        typ = 'long_eco_mix';
+      } else {
+        typ = 'mixed_other';
+      }
+    } else if (!mins.business && mins.first > 0 && longestKey === 'first') {
+      typ = 'pure_first';
+    }
+    var lowerKeys = [];
+    lower.forEach(function (x) { if (lowerKeys.indexOf(x.key) === -1) lowerKeys.push(x.key); });
+    return {
+      type: typ,
+      business_minutes: mins.business,
+      economy_minutes: mins.economy,
+      premium_minutes: mins.premium_economy,
+      total_minutes: total,
+      lower_classes: lowerKeys,
+      outbound_mixed: lower.some(function (x) { return x.dir === 'out'; }),
+      return_mixed: lower.some(function (x) { return x.dir === 'ret'; })
+    };
+  }
+
+  function cabinMixOf(item) {
+    var detail = (item && item.detail) || {};
+    if (detail.cabin_mix && detail.cabin_mix.type) return detail.cabin_mix;
+    if (item && item.cabin_mix && item.cabin_mix.type) return item.cabin_mix;
+    var segs = [];
+    (detail.segments || []).forEach(function (s) {
+      segs.push({ travel_class: s.travel_class, duration: s.duration, dir: 'out' });
+    });
+    (detail.return_segments || []).forEach(function (s) {
+      segs.push({ travel_class: s.travel_class, duration: s.duration, dir: 'ret' });
+    });
+    if (!segs.length) return null;
+    return classifyCabinMix(segs);
+  }
+
+  function isMixedCabin(mix) {
+    return !!mix && mix.type && mix.type !== 'pure_business' && mix.type !== 'pure_first';
+  }
+
+  function mixTitle(m) {
+    if (!m) return '';
+    if (m.type === 'eco_feeder_business') return 'Dlhý let v Business, krátky prípoj v Economy';
+    if (m.type === 'premium_mix') return 'Časť letu je v Premium Economy';
+    if (m.type === 'long_eco_mix') return 'Hlavný let je v Economy, len kratší úsek v Business';
+    return 'Kombinácia kabín';
+  }
+
+  function cabinWarnHtml(mix) {
+    if (!isMixedCabin(mix)) return '';
+    var dirs = [];
+    if (mix.outbound_mixed) dirs.push('tam');
+    if (mix.return_mixed) dirs.push('späť');
+    var where = dirs.length ? ' (' + dirs.join(' a ') + ')' : '';
+    if (mix.type === 'eco_feeder_business') {
+      return '<div class="cabin-warn cabin-warn-mix">⚠ <b>Mix kabín:</b> dlhý let v Business (' +
+        esc(fmtDuration(mix.business_minutes)) + ') + krátky úsek v Economy (' +
+        esc(fmtDuration(mix.economy_minutes)) + ')' + esc(where) +
+        '. Cena je nižšia než čistý business – over batožinu a služby na economy úseku.</div>';
+    }
+    if (mix.type === 'premium_mix') {
+      return '<div class="cabin-warn cabin-warn-mix">⚠ <b>Mix kabín:</b> časť letu je v Premium Economy' +
+        esc(where) + ' – over batožinu a služby.</div>';
+    }
+    if (mix.type === 'long_eco_mix') {
+      return '<div class="cabin-warn cabin-warn-danger">⚠ <b>Pozor:</b> hlavný let je v Economy, len kratší úsek je Business' +
+        esc(where) + ' – nejde o plnohodnotnú business letenku.</div>';
+    }
+    return '<div class="cabin-warn cabin-warn-mix">⚠ <b>Mix kabín:</b> časť letu je v nižšej kabíne' +
+      esc(where) + ' – over podmienky, kým zaplatíš.</div>';
   }
 
   var ALLIANCES = {
@@ -431,6 +548,17 @@
         var al = allianceOf(d.airline);
         if (state.alliance === 'none' ? al !== '' : al !== state.alliance) return false;
       }
+      if (state.cabinMix !== 'any') {
+        var mx = cabinMixOf(d);
+        var mt = mx ? mx.type : '';
+        if (state.cabinMix === 'pure') {
+          if (mt !== 'pure_business') return false;
+        } else if (state.cabinMix === 'eco_feeder') {
+          if (mt !== 'eco_feeder_business') return false;
+        } else if (state.cabinMix === 'mixed') {
+          if (!mt || mt === 'pure_business' || mt === 'pure_first') return false;
+        }
+      }
       if (q0) {
         var hay = normText([d.city, d.country, continentLabel(continentOf(d)), d.destination, d.origin, d.airline, d.aircraft_summary].join(' '));
         if (hay.indexOf(q0) === -1 && (!qAlias || hay.indexOf(qAlias) === -1)) return false;
@@ -468,6 +596,16 @@
     if (d.typical_low && d.typical_high) meta.push('<span class="typ">typicky ' + fmtPrice(d.typical_low) + '–' + fmtPrice(d.typical_high) + '</span>');
 
     var verdict = verdictOf(d);
+    var mix = cabinMixOf(d);
+    var mixBadge = '';
+    if (isMixedCabin(mix)) {
+      mixBadge = '<div class="deal-mix mix-' + esc(mix.type) + '" title="' + esc(mixTitle(mix)) + '">⚠ ' +
+        esc(CABIN_MIX_LABELS[mix.type] || 'Mixed cabin') +
+        (mix.return_mixed && !mix.outbound_mixed ? ' (spiatočná)' : '') + '</div>';
+    }
+    var routeCabin = isMixedCabin(mix)
+      ? esc(CABIN_MIX_SHORT[mix.type] || 'MIX KABÍN')
+      : esc(cabinLabel(d.cabin).toUpperCase());
     var aircraft = d.aircraft_summary
       ? '<div class="deal-aircraft">' + PLANE_SVG + '<span>' + esc(d.aircraft_summary) + '</span></div>'
       : '';
@@ -492,7 +630,8 @@
           '<div class="deal-dates">' + esc(fmtDate(d.out_date)) + (d.ret_date ? ' – ' + esc(fmtDate(d.ret_date)) : '') + '</div>' +
           '<div class="deal-meta">' + meta.join('') + '</div>' +
           aircraft +
-          '<div class="deal-route">' + esc(d.origin) + ' → ' + esc(d.destination) + ' · ' + esc(cabinLabel(d.cabin).toUpperCase()) + '</div>' +
+          mixBadge +
+          '<div class="deal-route">' + esc(d.origin) + ' → ' + esc(d.destination) + ' · ' + routeCabin + '</div>' +
           '<div class="deal-actions">' +
             '<button type="button" class="deal-btn secondary" data-detail="' + esc(d.id) + '">Detaily letu</button>' +
             '<a class="deal-btn" href="' + esc(d.link || '#') + '" target="_blank" rel="noopener">Google Flights ↗</a>' +
@@ -537,6 +676,7 @@
     if (state.stops !== 'any') n++;
     if (state.maxPrice !== null && state.maxPrice < PRICE_CEIL) n++;
     if (state.sort !== 'score') n++;
+    if (state.cabinMix !== 'any') n++;
     return n;
   }
 
@@ -568,12 +708,14 @@
     state.verdict = 'any';
     state.airline = 'any';
     state.alliance = 'any';
+    state.cabinMix = 'any';
     $('search').value = '';
     $('stops').value = 'any';
     $('sort').value = 'score';
     $('verdict').value = 'any';
     $('airline').value = 'any';
     $('alliance').value = 'any';
+    if ($('cabin-mix')) $('cabin-mix').value = 'any';
     $('price-range').value = PRICE_CEIL;
     renderOriginChips();
     renderContinentChips();
@@ -673,6 +815,10 @@
       ? '<div class="watch-cheapest">najlacnejšie z dát: ' + esc(fmtDate(datesList[0].out_date)) + ' · ' + fmtPrice(datesList[0].price) +
         (datesList.length > 1 ? ' <span>· ' + datesList.length + ' dátumy v mriežke</span>' : '') + '</div>'
       : '';
+    var wMix = cabinMixOf(w);
+    var wMixHtml = isMixedCabin(wMix)
+      ? '<div class="deal-mix mix-' + esc(wMix.type) + '">⚠ ' + esc(CABIN_MIX_LABELS[wMix.type] || 'Mixed cabin') + '</div>'
+      : '';
     return '' +
       '<div class="watch-row' + (w.hit ? ' hit' : '') + '">' +
         '<div>' +
@@ -682,7 +828,7 @@
             (wv ? ' <span class="vbadge v-' + esc(wv.code) + '">' + esc(wv.label) + '</span>' : '') +
             (w.error_fare ? ' <span class="err-tag" title="Podozrivo nízka cena oproti typickej – možná chybná cena">🔥 chybná cena?</span>' : '') + '</div>' +
           '<div class="watch-label">' + esc(w.label || '') + ' · ' + esc(dates) + '</div>' +
-          aircraft + altsHtml + cheapest +
+          aircraft + wMixHtml + altsHtml + cheapest +
         '</div>' +
         '<div class="watch-price-block">' + priceHtml +
           '<div class="watch-target">cieľ <b>≤ ' + fmtPrice(w.max_price) + '</b>' + (w.hit ? ' · <span style="color:var(--good);font-weight:700;">pod prahom</span>' : '') + '</div>' +
@@ -1038,7 +1184,7 @@
           '<div class="seg-track" aria-hidden="true"><span></span></div>' +
           '<div class="seg-airline">' + esc(seg.airline || '') + (seg.flight_number ? ' · ' + esc(seg.flight_number) : '') + '</div>' +
           (seg.airplane ? '<div class="seg-plane">' + PLANE_SVG + esc(seg.airplane) + '</div>' : '') +
-          (cls ? '<div class="seg-class">' + esc(cabinLabel(cls)) + '</div>' : '') +
+          (cls ? '<div class="seg-class' + (cabinKeyOfClass(cls) && cabinKeyOfClass(cls) !== 'business' ? ' lower' : '') + '">' + esc(cabinLabel(cls)) + '</div>' : '') +
           seatLink +
         '</div>' +
         '<div class="seg-col right">' +
@@ -1053,9 +1199,12 @@
     var detail = item.detail || {};
     var segs = detail.segments || [];
     var layovers = detail.layovers || [];
+    var mix = cabinMixOf(item);
+    var mixed = isMixedCabin(mix);
     var header = '' +
       '<div class="modal-head">' +
-        '<div class="modal-eyebrow">' + (isWatch ? 'Watchlist · ' : 'Deal radar · ') + esc(cabinLabel(item.cabin)) + ' trieda</div>' +
+        '<div class="modal-eyebrow">' + (isWatch ? 'Watchlist · ' : 'Deal radar · ') +
+          (mixed ? esc(CABIN_MIX_LABELS[mix.type] || 'Mix kabín') : esc(cabinLabel(item.cabin)) + ' trieda') + '</div>' +
         '<h3 id="modal-title">' + esc(item.city || item.label || item.destination) +
           (item.country ? ' <span>' + esc(item.country) + '</span>' : '') + '</h3>' +
         '<div class="modal-sub">' + esc(item.origin) + ' → ' + esc(item.destination) + ' · ' +
@@ -1075,14 +1224,6 @@
       '</div>';
 
     var body = '';
-    var lowerCabin = [];
-    segs.forEach(function (s) {
-      var key = cabinKey(s.travel_class);
-      if (key && item.cabin === 'business' && key !== 'business') {
-        var lbl = cabinLabel(key);
-        if (lowerCabin.indexOf(lbl) === -1) lowerCabin.push(lbl);
-      }
-    });
     if (segs.length) {
       var timeline = [];
       for (var i = 0; i < segs.length; i++) {
@@ -1127,13 +1268,12 @@
     if (detail.total_duration) meta.push('<span>spolu ' + esc(fmtDuration(detail.total_duration)) + '</span>');
     if (detail.carbon_kg) meta.push('<span>CO₂ ' + esc(detail.carbon_kg) + ' kg</span>');
 
-    var cabinNote = '<div class="cabin-note">' +
-      '<strong>Business trieda</strong> – pohodlné sedadlo, prioritný nástup a batožina podľa tarify. ' +
-      'Podmienky (batožina, zmena, refundácia) skontroluj pri rezervácii.</div>';
-    var cabinWarn = lowerCabin.length
-      ? '<div class="cabin-warn">⚠ Pozor: časť letu je v nižšej kabíne (' + esc(lowerCabin.join(', ')) +
-        ') – over podmienky, kým zaplatíš.</div>'
-      : '';
+    var cabinNote = mixed
+      ? '<div class="cabin-note"><strong>Mix kabín</strong> – business je len na vybraných úsekoch, na nižšej kabíne platia iné pravidlá (batožina, zmena, sedadlo). Podmienky skontroluj pri rezervácii.</div>'
+      : '<div class="cabin-note">' +
+        '<strong>Business trieda</strong> – pohodlné sedadlo, prioritný nástup a batožina podľa tarify. ' +
+        'Podmienky (batožina, zmena, refundácia) skontroluj pri rezervácii.</div>';
+    var cabinWarn = cabinWarnHtml(mix);
 
     var v = verdictOf(item);
     var verdictBlock = v
@@ -1170,10 +1310,10 @@
       }
     }
 
-    return header + priceBlock + verdictBlock + pickNote +
+    return header + priceBlock + verdictBlock + cabinWarn + pickNote +
       insightsBlock(item) +
       '<div class="modal-meta">' + meta.join('') + '</div>' +
-      cabinNote + cabinWarn +
+      cabinNote +
       body +
       fareInfoHtml(detail) +
       altsBlock +
@@ -1540,6 +1680,8 @@
     search.addEventListener('input', function () { state.q = search.value; renderDeals(); });
 
     $('stops').addEventListener('change', function (e) { state.stops = e.target.value; renderDeals(); });
+    var mixSel = $('cabin-mix');
+    if (mixSel) mixSel.addEventListener('change', function (e) { state.cabinMix = e.target.value; renderDeals(); });
     $('sort').addEventListener('change', function (e) { state.sort = e.target.value; renderDeals(); });
     $('verdict').addEventListener('change', function (e) { state.verdict = e.target.value; renderDeals(); });
     $('airline').addEventListener('change', function (e) { state.airline = e.target.value; renderDeals(); });

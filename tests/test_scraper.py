@@ -1162,6 +1162,71 @@ class BookingOptionsTests(unittest.TestCase):
         self.assertEqual(d2["baggage"]["together"]["carry_on"]["state"], "included")
 
 
+class CabinMixTests(unittest.TestCase):
+    def test_pure_business(self):
+        m = scraper.classify_cabin_mix([
+            {"travel_class": "Business Class", "duration": 300},
+            {"travel_class": "Business Class", "duration": 120},
+        ])
+        self.assertEqual(m["type"], "pure_business")
+        self.assertFalse(m["outbound_mixed"])
+        self.assertFalse(m["return_mixed"])
+
+    def test_eco_feeder_long_business(self):
+        m = scraper.classify_cabin_mix([
+            {"travel_class": "Business Class", "duration": 645},
+            {"travel_class": "Economy Class", "duration": 130},
+        ])
+        self.assertEqual(m["type"], "eco_feeder_business")
+        self.assertEqual(m["business_minutes"], 645)
+        self.assertEqual(m["economy_minutes"], 130)
+        self.assertEqual(m["lower_classes"], ["economy"])
+
+    def test_short_biz_plus_short_eco_still_feeder(self):
+        m = scraper.classify_cabin_mix([
+            {"travel_class": "Business Class", "duration": 145},
+            {"travel_class": "Economy", "duration": 110},
+        ])
+        self.assertEqual(m["type"], "eco_feeder_business")
+
+    def test_premium_mix(self):
+        m = scraper.classify_cabin_mix([
+            {"travel_class": "Business", "duration": 200},
+            {"travel_class": "Premium Economy", "duration": 180},
+        ])
+        self.assertEqual(m["type"], "premium_mix")
+        self.assertEqual(m["lower_classes"], ["premium_economy"])
+
+    def test_long_economy_reverse(self):
+        m = scraper.classify_cabin_mix([
+            {"travel_class": "Business", "duration": 120},
+            {"travel_class": "Economy", "duration": 600},
+        ])
+        self.assertEqual(m["type"], "long_eco_mix")
+
+    def test_return_mixed_detected(self):
+        d = {"segments": [{"travel_class": "Business", "duration": 600}],
+             "return_segments": [{"travel_class": "Business", "duration": 300},
+                                 {"travel_class": "Economy", "duration": 90}]}
+        m = scraper.cabin_mix_from_detail(d)
+        self.assertEqual(m["type"], "eco_feeder_business")
+        self.assertTrue(m["return_mixed"])
+        self.assertFalse(m["outbound_mixed"])
+
+    def test_record_prices_zero_extra_calls(self):
+        state = {}
+        data = {"best_flights": [
+            {"price": 1753, "flights": [{"travel_class": "Business", "duration": 645}, {"travel_class": "Economy", "duration": 130}]},
+            {"price": 2400, "flights": [{"travel_class": "Business", "duration": 700}, {"travel_class": "Business", "duration": 100}]},
+        ], "other_flights": [
+            {"price": 2100, "flights": [{"travel_class": "Business", "duration": 700}, {"travel_class": "Economy", "duration": 140}]},
+        ]}
+        scraper.record_cabin_mix_prices(state, "BUD-CKG", data, date(2026, 12, 29))
+        b = state["cabin_mix_stats"]["BUD-CKG"]["2026-12"]
+        self.assertEqual(b["eco_feeder_business"], {"n": 2, "sum": 3853, "min": 1753})
+        self.assertEqual(b["pure_business"], {"n": 1, "sum": 2400, "min": 2400})
+
+
 class EnrichRefreshTests(unittest.TestCase):
     def test_enrich_refreshes_old_detail_without_booking_once(self):
         from unittest import mock
