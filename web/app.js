@@ -772,6 +772,50 @@
       '</svg>';
   }
 
+  function variantPrice(v) {
+    return v && Number(v.price) ? Number(v.price) : null;
+  }
+
+  function variantDay(v) {
+    return v && v.at ? fmtDate(String(v.at).slice(0, 10)) : '';
+  }
+
+  function variantLinksHtml(val) {
+    var links = val && val.links ? val.links : null;
+    if (links && (links.outbound || links.return)) {
+      var out = [];
+      if (links.outbound) out.push('<a href="' + esc(links.outbound) + '" target="_blank" rel="noopener">tam ↗</a>');
+      if (links.return) out.push('<a href="' + esc(links.return) + '" target="_blank" rel="noopener">späť ↗</a>');
+      return '<span class="var-links">' + out.join(' ') + '</span>';
+    }
+    if (val && val.link) {
+      return '<a class="var-link" href="' + esc(val.link) + '" target="_blank" rel="noopener">Google Flights ↗</a>';
+    }
+    return '';
+  }
+
+  function watchVariantsBlock(item) {
+    var wv = item.variants || {};
+    var has = variantPrice(wv.business_ow) || variantPrice(wv.business_economy) || variantPrice(wv.business_premium);
+    if (!has) return '';
+    function row(label, sub, val) {
+      var p = variantPrice(val);
+      var at = val && val.at ? ' · overené ' + variantDay(val) : '';
+      return '<div class="var-row' + (p ? '' : ' empty') + '">' +
+        '<div class="var-info"><b>' + esc(label) + '</b><span>' + esc(sub) + esc(at) + '</span></div>' +
+        '<div class="var-right"><b class="var-price">' + (p ? fmtPrice(p) : '—') + '</b>' +
+          (p ? variantLinksHtml(val) : '') + '</div>' +
+      '</div>';
+    }
+    return '<div class="dates-block variants-block"><div class="dates-title">Cenové varianty (business tam + iná kabína späť)</div>' +
+      row('Business tam + späť', 'roundtrip, hlavná ponuka', { price: item.price, at: item.checked_at, link: item.link }) +
+      row('Business tam + Economy späť', 'dve samostatné jednosmerné letenky', wv.business_economy) +
+      row('Business tam + Premium economy späť', 'dve samostatné jednosmerné letenky', wv.business_premium) +
+      row('Len tam Business', 'one-way, bez spiatočnej cesty', wv.business_ow) +
+      '<div class="var-note">Varianty sú orientačné (Google Flights, jedna trieda na úsek). Pri kombinácii ide o súčet dvoch jednosmerných leteniek – over dostupnosť a podmienky pri rezervácii.</div>' +
+      '</div>';
+  }
+
   function watchRow(w) {
     var key = w.origin + '>' + w.destination + '|' + (w.cabin || 'business');
     var entry = HISTORY[key] || {};
@@ -819,6 +863,27 @@
     var wMixHtml = isMixedCabin(wMix)
       ? '<div class="deal-mix mix-' + esc(wMix.type) + '">⚠ ' + esc(CABIN_MIX_LABELS[wMix.type] || 'Mixed cabin') + '</div>'
       : '';
+    var wVar = w.variants || {};
+    var hasVars = !!(variantPrice(wVar.business_ow) || variantPrice(wVar.business_economy) || variantPrice(wVar.business_premium));
+    var wVarsHtml = '';
+    if (hasVars) {
+      function vcell(label, val, active, title) {
+        var p = variantPrice(val);
+        return '<div class="wv-cell' + (active ? ' active' : '') + (p ? '' : ' empty') + '" title="' + esc(title || '') + '">' +
+          '<span class="wv-label">' + esc(label) + '</span>' +
+          '<b class="wv-price">' + (p ? fmtPrice(p) : '—') + '</b>' +
+        '</div>';
+      }
+      function vtitle(base, val) {
+        return base + (val && val.at ? ' · overené ' + variantDay(val) : '');
+      }
+      wVarsHtml = '<div class="watch-variants" aria-label="Cenové varianty">' +
+        vcell('Business tam+späť', { price: w.price, at: w.checked_at }, true, vtitle('Roundtrip business tam aj späť', { at: w.checked_at })) +
+        vcell('Business tam + Economy späť', wVar.business_economy, false, vtitle('Business tam + Economy späť (dve jednosmerné letenky)', wVar.business_economy)) +
+        vcell('Business tam + Premium späť', wVar.business_premium, false, vtitle('Business tam + Premium economy späť (dve jednosmerné letenky)', wVar.business_premium)) +
+        vcell('Len tam Business', wVar.business_ow, false, vtitle('Jednosmerná business letenka tam', wVar.business_ow)) +
+      '</div>';
+    }
     return '' +
       '<div class="watch-row' + (w.hit ? ' hit' : '') + '">' +
         '<div>' +
@@ -844,6 +909,7 @@
           '<button type="button" class="watch-remove" data-remove="' + esc(w.id) + '" title="Odstrániť destináciu z watchlistu" aria-label="Odstrániť destináciu z watchlistu">✕<span class="rm-label"> Odstrániť</span></button>' +
           (checked ? '<span class="watch-checked">' + esc(checked) + '</span>' : '') +
         '</div>' +
+        wVarsHtml +
       '</div>';
   }
 
@@ -1297,6 +1363,7 @@
     var verdictBlock = v
       ? '<div class="modal-verdict mv-' + esc(v.code) + '"><b>' + esc(v.label) + '</b>' + (v.reason ? ' · ' + esc(v.reason) : '') + '</div>'
       : '';
+    var variantsBlock = isWatch ? watchVariantsBlock(item) : '';
     var pickNote = (isWatch && item.picked_preferred && item.cheapest_airline)
       ? '<div class="pick-note"><span class="star" aria-hidden="true">★</span> Hlavná ponuka je najlacnejšia preferovaná aerolinka (jedna spoločnosť). Najlacnejšie celkovo: ' +
         esc(item.cheapest_airline) + ' ' + fmtPrice(item.cheapest_price) + '.</div>'
@@ -1328,7 +1395,7 @@
       }
     }
 
-    return header + priceBlock + verdictBlock + cabinWarn + pickNote +
+    return header + priceBlock + verdictBlock + cabinWarn + pickNote + variantsBlock +
       insightsBlock(item) +
       '<div class="modal-meta">' + meta.join('') + '</div>' +
       cabinNote +

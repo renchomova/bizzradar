@@ -748,6 +748,101 @@ class WatchDatesStateTests(unittest.TestCase):
         self.assertIn("/travel/flights/search?tfs=", rows[0]["link"])  # business + dátumy, nie economy q=
 
 
+class WatchVariantTests(unittest.TestCase):
+    @staticmethod
+    def _resp(price, frm, to, cls="Business"):
+        return {"best_flights": [{
+            "price": price, "total_duration": 300,
+            "flights": [{
+                "airline": "Turkish Airlines", "flight_number": "TK 1", "airplane": "Airbus A321neo",
+                "departure_airport": {"id": frm, "name": frm, "time": "2027-03-10 10:20"},
+                "arrival_airport": {"id": to, "name": to, "time": "2027-03-10 14:45"},
+                "duration": 300, "travel_class": cls,
+            }],
+        }], "other_flights": [], "price_insights": {}}
+
+    def _cfg_route(self):
+        cfg = test_cfg()
+        cfg["watch_variants"] = {"enabled": True, "days": {2: "business_ow", 4: "economy_return", 6: "premium_return"}}
+        cfg["watch_samples_per_run"] = 1
+        route = {"id": "vie-bkk", "label": "Bangkok", "origin": "VIE", "destination": "BKK",
+                 "cabin": "business", "max_price": 1450, "trip_nights": [10, 14],
+                 "months_ahead": [2], "weekday": 2}
+        cfg["watchlist"] = [route]
+        return cfg, route
+
+    def test_variant_day_schedule(self):
+        cfg, _ = self._cfg_route()
+        self.assertIsNone(scraper.watch_variant_for_day(cfg, date(2027, 1, 4)))   # pondelok = roundtrip
+        self.assertEqual(scraper.watch_variant_for_day(cfg, date(2027, 1, 6)), "business_ow")
+        self.assertEqual(scraper.watch_variant_for_day(cfg, date(2027, 1, 8)), "economy_return")
+        self.assertEqual(scraper.watch_variant_for_day(cfg, date(2027, 1, 10)), "premium_return")
+
+    def test_week_of_variants_builds_combos_without_extra_requests(self):
+        from unittest import mock
+        cfg, route = self._cfg_route()
+        dep, ret = scraper.sample_dates(route, date(2027, 1, 6))[0]
+        state = {"watch": {"vie-bkk": {"price": 1990, "out_date": dep, "ret_date": ret,
+                                       "detail": {}, "checked_at": "2027-01-06T06:30:00Z"}}}
+        # streda – business one-way tam
+        with mock.patch.object(scraper, "serpapi_search", return_value=self._resp(1200, "VIE", "BKK")) as m:
+            scraper.fetch_watchlist(cfg, state, {}, date(2027, 1, 6), price_only=True)
+        params = m.call_args[0][0]
+        self.assertEqual(params["type"], 2)
+        self.assertEqual(params["travel_class"], 3)
+        self.assertEqual(params["departure_id"], "VIE")
+        self.assertEqual(params["arrival_id"], "BKK")
+        self.assertEqual(params["outbound_date"], dep)
+        self.assertNotIn("return_date", params)
+        self.assertEqual(m.call_count, 1)
+        self.assertEqual(state["watch"]["vie-bkk"]["price"], 1990)  # hlavná cena sa nezmenila
+        self.assertEqual(state["watch_variants"]["vie-bkk"]["business_ow"]["price"], 1200)
+        self.assertNotIn("business_economy", state["watch_variants"]["vie-bkk"])
+
+        # piatok – economy one-way späť → combo business + economy
+        with mock.patch.object(scraper, "serpapi_search", return_value=self._resp(350, "BKK", "VIE", "Economy")) as m:
+            scraper.fetch_watchlist(cfg, state, {}, date(2027, 1, 8), price_only=True)
+        params = m.call_args[0][0]
+        self.assertEqual(params["type"], 2)
+        self.assertEqual(params["travel_class"], 1)
+        self.assertEqual(params["departure_id"], "BKK")
+        self.assertEqual(params["arrival_id"], "VIE")
+        self.assertEqual(params["outbound_date"], ret)
+        self.assertEqual(m.call_count, 1)
+        v = state["watch_variants"]["vie-bkk"]
+        self.assertEqual(v["business_economy"]["price"], 1550)
+        self.assertEqual(v["business_economy"]["parts"], {"outbound": 1200, "return": 350})
+        self.assertNotIn("business_premium", v)
+
+        # nedeľa – premium economy one-way späť → combo business + premium
+        with mock.patch.object(scraper, "serpapi_search", return_value=self._resp(480, "BKK", "VIE", "Premium economy")) as m:
+            scraper.fetch_watchlist(cfg, state, {}, date(2027, 1, 10), price_only=True)
+        params = m.call_args[0][0]
+        self.assertEqual(params["travel_class"], 2)
+        v = state["watch_variants"]["vie-bkk"]
+        self.assertEqual(v["business_premium"]["price"], 1680)
+        self.assertEqual(v["business_premium"]["links"]["outbound"], v["business_ow"]["link"])
+
+        rows = scraper.watch_rows(cfg, state)
+        variants = rows[0]["variants"]
+        self.assertEqual(set(variants), {"business_ow", "business_economy", "business_premium"})
+        self.assertEqual(variants["business_economy"]["price"], 1550)
+        self.assertEqual(rows[0]["price"], 1990)
+
+    def test_variants_hidden_when_dates_change_until_refreshed(self):
+        cfg, route = self._cfg_route()
+        dep, ret = scraper.sample_dates(route, date(2027, 1, 6))[0]
+        state = {"watch": {"vie-bkk": {"price": 1990, "out_date": dep, "ret_date": ret, "detail": {}}}}
+        from unittest import mock
+        with mock.patch.object(scraper, "serpapi_search", return_value=self._resp(1200, "VIE", "BKK")):
+            scraper.fetch_watchlist(cfg, state, {}, date(2027, 1, 6), price_only=True)
+        self.assertIn("business_ow", scraper.watch_rows(cfg, state)[0]["variants"])
+        # nový týždeň = nový pár dátumov → staré varianty sa nezobrazia
+        state["watch"]["vie-bkk"]["out_date"] = "2027-05-12"
+        state["watch"]["vie-bkk"]["ret_date"] = "2027-05-22"
+        self.assertEqual(scraper.watch_rows(cfg, state)[0]["variants"], {})
+
+
 class MixedAirlineWatchTests(unittest.TestCase):
     def test_watchlist_labels_mixed_airlines(self):
         from unittest import mock

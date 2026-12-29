@@ -610,6 +610,22 @@ def fetch_deals(cfg: dict, state: dict, history: dict, today: date,
 # --------------------------------------------------------------------------- #
 # Watchlist
 # --------------------------------------------------------------------------- #
+WATCH_VARIANT_KINDS = ("business_ow", "economy_return", "premium_return")
+
+
+def watch_variant_for_day(cfg: dict, today: date) -> str | None:
+    """Ak je dnes deň variantu ceny (business one-way / economy return / premium return), vráti jeho typ."""
+    wv = cfg.get("watch_variants") or {}
+    if not wv.get("enabled", False):
+        return None
+    days = wv.get("days") or {}
+    val = days.get(today.weekday())
+    if val is None:
+        val = days.get(str(today.weekday()))
+    val = str(val or "").strip()
+    return val if val in WATCH_VARIANT_KINDS else None
+
+
 def sample_dates(route: dict, today: date) -> list:
     """Vráti zoznam (odlet, návrat) pre sledovanú trasu.
 
@@ -1410,6 +1426,8 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
     """Skontroluje watchlist; vráti zoznam 'watch' kandidátov (aj neúspešných kvôli UI)."""
     watch_state = state.setdefault("watch", {})
     watch_dates = state.setdefault("watch_dates", {})
+    watch_variants = state.setdefault("watch_variants", {})
+    variant_kind = watch_variant_for_day(cfg, today)
     hits = []
     for route in cfg.get("watchlist", []):
         if only_route:
@@ -1475,6 +1493,81 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
                 "gl": cfg.get("gl", "sk"),
                 "stops": STOPS_PARAM.get(int(cfg.get("deals", {}).get("max_stops", 1)), 2),
             }
+
+        def make_oneway_params(frm: str, to: str, day: str, travel_class: int) -> dict:
+            return {
+                "engine": "google_flights",
+                "departure_id": frm,
+                "arrival_id": to,
+                "outbound_date": day,
+                "type": 2,
+                "travel_class": travel_class,
+                "currency": cfg.get("currency", "EUR"),
+                "hl": cfg.get("hl", "en"),
+                "gl": cfg.get("gl", "sk"),
+                "stops": STOPS_PARAM.get(int(cfg.get("deals", {}).get("max_stops", 1)), 2),
+            }
+
+        # Variantový deň (1 request/trasa/deň, bez roundtrip business kontroly):
+        # utorok/... podľa configu → business one-way tam, economy return, premium return.
+        # Roundtrip business cena sa kontroluje v ostatné dni; varianty sa skladajú pre rovnaký pár dátumov.
+        if variant_kind and picks and (watch_state.get(route.get("id")) or {}).get("price") is not None:
+            dep, ret = picks[0]
+            pool_str = ",".join(departures)
+            if variant_kind == "business_ow":
+                vparams = make_oneway_params(pool_str, destination, dep, CABIN_TO_CLASS["business"])
+                return_cabin = "business"
+            else:
+                vcls = CABIN_TO_CLASS["premium_economy" if variant_kind == "premium_return" else "economy"]
+                vparams = make_oneway_params(destination, pool_str, ret, vcls)
+                return_cabin = "premium_economy" if variant_kind == "premium_return" else "economy"
+            try:
+                vdata = serpapi_search(vparams, state, cfg, today)
+            except BudgetExceeded:
+                print("! watchlist varianty: vyčerpaný mesačný rozpočet, preskakujem zvyšok", file=sys.stderr)
+                break
+            vprice, voption = _option_price(vdata)
+            if vprice is not None:
+                vfl = (voption or {}).get("flights") or []
+                vnames = airlines_of(vfl)
+                vat = iso_now()
+                if variant_kind == "business_ow":
+                    actual_from = ((vfl[0].get("departure_airport") or {}).get("id") if vfl else "") or (departures[0] if departures else "")
+                    vlink = google_flights_link(actual_from, destination, dep, "", "business")
+                else:
+                    actual_to = ((vfl[-1].get("arrival_airport") or {}).get("id") if vfl else "") or (departures[0] if departures else "")
+                    vlink = google_flights_link(destination, actual_to, ret, "", return_cabin)
+                vpair = f"{dep}|{ret}"
+                vrow = {
+                    "price": vprice,
+                    "airline": join_airlines(vnames),
+                    "stops": max(0, len(vfl) - 1),
+                    "out_date": dep,
+                    "ret_date": ret,
+                    "pair": vpair,
+                    "at": vat,
+                    "link": vlink,
+                }
+                rvars = watch_variants.setdefault(route.get("id"), {})
+                rvars[variant_kind] = vrow
+                # kombinácie: business tam (one-way) + economy/premium späť (one-way), iba pre rovnaký pár dátumov
+                outbound = rvars.get("business_ow")
+                for ret_key, combo_key in (("economy_return", "business_economy"),
+                                           ("premium_return", "business_premium")):
+                    back = rvars.get(ret_key)
+                    if outbound and back and outbound.get("pair") == vpair and back.get("pair") == vpair:
+                        rvars[combo_key] = {
+                            "price": int(outbound["price"]) + int(back["price"]),
+                            "out_date": dep,
+                            "ret_date": ret,
+                            "pair": vpair,
+                            "at": vat,
+                            "parts": {"outbound": outbound["price"], "return": back["price"]},
+                            "links": {"outbound": outbound.get("link") or "", "return": back.get("link") or ""},
+                        }
+                print(f"watch {origin}→{destination} variant {variant_kind}: "
+                      f"{join_airlines(vnames) or '?'} {vprice} €")
+            continue
 
         for dep, ret in picks:
             params = make_params(dep, ret)
@@ -1711,6 +1804,13 @@ def watch_rows(cfg: dict, state: dict) -> list:
         pool = [str(o).upper() for o in cfg.get("watchlist_origins", ["VIE", "BUD", "PRG", "KSC"])]
         dates_map = dates_all.get(rid) or {}
         dates_list = sorted(dates_map.values(), key=lambda x: (x.get("price") or 10 ** 9))[:8]
+        all_variants = (state.get("watch_variants") or {}).get(rid) or {}
+        cur_pair = f"{saved.get('out_date') or ''}|{saved.get('ret_date') or ''}"
+        variants = {
+            k: v for k, v in all_variants.items()
+            if k in ("business_ow", "business_economy", "business_premium")
+            and isinstance(v, dict) and v.get("price") and v.get("pair") == cur_pair
+        }
         row = {
             "id": rid,
             "label": route.get("label", route.get("destination")),
@@ -1756,6 +1856,7 @@ def watch_rows(cfg: dict, state: dict) -> list:
             "hit": bool(saved.get("price") and int(saved["price"]) <= int(route.get("max_price", 10 ** 9))),
             "verdict": saved.get("verdict") or {},
             "dates": dates_list,
+            "variants": variants,
         }
         rows.append(row)
     return rows

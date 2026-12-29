@@ -71,6 +71,19 @@ watch_week_parity: 0
 watch_price_only: true        # denne len cena (outbound); žiadne departure_token/booking_token requesty
 watch_samples_per_run: 1      # 1 vzorka na trasu a beh
 watch_requests_per_itinerary: 1  # rezerva v plánovači: 1 request na vzorku (price-only)
+
+# Cenové varianty watchlistu (stále 1 request/trasa/deň = 0 extra requestov):
+# v tieto dni sa namiesto roundtrip business ceny skontroluje jeden variant;
+# ostatné dni (Po, Ut, Št, So) beží roundtrip business cena:
+#   streda = business one-way tam (A), piatok = economy one-way späť (B),
+#   nedeľa = premium economy one-way späť (C).
+# Kombinácie: B+E = A+B (business tam + economy späť), B+PE = A+C (business tam + premium späť).
+watch_variants:
+  enabled: true
+  days:
+    2: business_ow      # streda – len tam Business (one-way)
+    4: economy_return   # piatok – Economy späť (one-way)
+    6: premium_return   # nedeľa – Premium economy späť (one-way)
 booking_cache_days: 30        # cache booking options (batožina/tarify) pre rovnaký itinerár = 0 requestov
 watch_prefer_max_premium: 15  # ak je najlacnejšia jednoduchá preferovaná aerolinka do +15 % nad najlacnejšou, vyberieme ju
 
