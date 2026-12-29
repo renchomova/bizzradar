@@ -1,10 +1,11 @@
 {
  "usage": {
   "month": "2026-12",
-  "requests": 238,
+  "requests": 244,
   "daily": {
    "2026-12-27": 21,
-   "2026-12-28": 56
+   "2026-12-28": 56,
+   "2026-12-29": 6
   }
  },
  "watch": {
@@ -13,7 +14,7 @@
    "any_origin": true,
    "origins_pool": "VIE,BUD,PRG,KSC",
    "destination": "BKK",
-   "price": 2203,
+   "price": 2198,
    "out_date": "2027-02-10",
    "ret_date": "2027-02-20",
    "nights": 10,
@@ -26,7 +27,7 @@
    "airline_options": [
     {
      "airline": "Turkish Airlines",
-     "price": 2203,
+     "price": 2198,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -62,7 +63,7 @@
     },
     {
      "airline": "Lufthansa",
-     "price": 2774,
+     "price": 2767,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -80,7 +81,7 @@
     },
     {
      "airline": "Austrian",
-     "price": 3587,
+     "price": 3589,
      "stops": 0,
      "mixed": false,
      "preferred": true,
@@ -89,7 +90,7 @@
     },
     {
      "airline": "EVA Air",
-     "price": 4134,
+     "price": 4067,
      "stops": 0,
      "mixed": false,
      "preferred": true,
@@ -98,7 +99,7 @@
     }
    ],
    "picked_preferred": false,
-   "cheapest_price": 2203,
+   "cheapest_price": 2198,
    "cheapest_airline": "Turkish Airlines",
    "stops": 1,
    "flight_minutes": 825,
@@ -187,7 +188,7 @@
     ],
     "airline_label": "Turkish Airlines",
     "total_duration": 825,
-    "price": 2203,
+    "price": 2198,
     "carbon_kg": 2401,
     "aircraft": [
      "Airbus A321neo",
@@ -207,7 +208,7 @@
      "self_transfer": false,
      "fare_conditions_vary": false
     },
-    "fetched_at": "2026-12-28T09:34:30Z",
+    "fetched_at": "2026-12-29T07:50:33Z",
     "return_segments": [
      {
       "airline": "Turkish Airlines",
@@ -287,6 +288,29 @@
      }
     ],
     "return_duration": 1110,
+    "baggage_prices": {
+     "together": [
+      "1 free carry-on",
+      "1st checked bag free"
+     ]
+    },
+    "baggage": {
+     "together": {
+      "personal": {
+       "state": "unknown",
+       "count": null
+      },
+      "carry_on": {
+       "state": "included",
+       "count": 1
+      },
+      "checked": {
+       "state": "included",
+       "count": 1
+      },
+      "checked_fee_text": ""
+     }
+    },
     "fare_options": [
      {
       "seller": "Turkish Airlines",
@@ -358,30 +382,9 @@
       "separate_tickets": false
      }
     ],
-    "baggage_prices": {
-     "together": [
-      "1 free carry-on",
-      "1st checked bag free"
-     ]
-    },
-    "baggage": {
-     "together": {
-      "personal": {
-       "state": "unknown",
-       "count": null
-      },
-      "carry_on": {
-       "state": "included",
-       "count": 1
-      },
-      "checked": {
-       "state": "included",
-       "count": 1
-      },
-      "checked_fee_text": ""
-     }
-    },
-    "fare_brand": "Business Fly"
+    "fare_brand": "Business Fly",
+    "booking_stale": true,
+    "booking_fetched_at": "2026-12-28T09:34:30Z"
    },
    "typical_low": null,
    "typical_high": null,
@@ -391,7 +394,7 @@
    "google_lowest": null,
    "price_history": [],
    "error_fare": false,
-   "checked_at": "2026-12-28T09:34:30Z",
+   "checked_at": "2026-12-29T07:50:33Z",
    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDUFJHcgUSA0JLSxoaEgoyMDI3LTAyLTIwagUSA0JLS3IFEgNQUkdCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": false,
    "verdict": {
@@ -553,7 +556,7 @@
    "any_origin": true,
    "origins_pool": "VIE,BUD,PRG,KSC",
    "destination": "JFK",
-   "price": 2260,
+   "price": 2255,
    "out_date": "2027-02-10",
    "ret_date": "2027-02-16",
    "nights": 6,
@@ -566,7 +569,7 @@
    "airline_options": [
     {
      "airline": "Tap Air Portugal",
-     "price": 2260,
+     "price": 2255,
      "stops": 1,
      "mixed": false,
      "preferred": false,
@@ -575,7 +578,7 @@
     },
     {
      "airline": "Aer Lingus",
-     "price": 2792,
+     "price": 2786,
      "stops": 1,
      "mixed": false,
      "preferred": false,
@@ -593,7 +596,7 @@
     },
     {
      "airline": "Turkish Airlines",
-     "price": 3061,
+     "price": 3063,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -602,7 +605,7 @@
     },
     {
      "airline": "Finnair",
-     "price": 3253,
+     "price": 3255,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -611,7 +614,7 @@
     },
     {
      "airline": "Iberia",
-     "price": 3261,
+     "price": 3263,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -620,7 +623,7 @@
     },
     {
      "airline": "British Airways",
-     "price": 3287,
+     "price": 3289,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -629,7 +632,7 @@
     },
     {
      "airline": "British Airways + American",
-     "price": 3287,
+     "price": 3289,
      "stops": 1,
      "mixed": true,
      "preferred": true,
@@ -638,7 +641,7 @@
     }
    ],
    "picked_preferred": false,
-   "cheapest_price": 2260,
+   "cheapest_price": 2255,
    "cheapest_airline": "Tap Air Portugal",
    "stops": 1,
    "flight_minutes": 815,
@@ -726,7 +729,7 @@
     ],
     "airline_label": "Tap Air Portugal",
     "total_duration": 815,
-    "price": 2260,
+    "price": 2255,
     "carbon_kg": 1123,
     "aircraft": [
      "Airbus A320neo",
@@ -746,7 +749,7 @@
      "self_transfer": false,
      "fare_conditions_vary": false
     },
-    "fetched_at": "2026-12-28T09:34:30Z",
+    "fetched_at": "2026-12-29T07:50:56Z",
     "return_segments": [
      {
       "airline": "Tap Air Portugal",
@@ -825,6 +828,29 @@
      }
     ],
     "return_duration": 2305,
+    "baggage_prices": {
+     "together": [
+      "1 free carry-on",
+      "2 free checked bags"
+     ]
+    },
+    "baggage": {
+     "together": {
+      "personal": {
+       "state": "unknown",
+       "count": null
+      },
+      "carry_on": {
+       "state": "included",
+       "count": 1
+      },
+      "checked": {
+       "state": "included",
+       "count": 2
+      },
+      "checked_fee_text": ""
+     }
+    },
     "fare_options": [
      {
       "seller": "Tap Air Portugal",
@@ -863,29 +889,8 @@
       "separate_tickets": false
      }
     ],
-    "baggage_prices": {
-     "together": [
-      "1 free carry-on",
-      "2 free checked bags"
-     ]
-    },
-    "baggage": {
-     "together": {
-      "personal": {
-       "state": "unknown",
-       "count": null
-      },
-      "carry_on": {
-       "state": "included",
-       "count": 1
-      },
-      "checked": {
-       "state": "included",
-       "count": 2
-      },
-      "checked_fee_text": ""
-     }
-    }
+    "booking_stale": true,
+    "booking_fetched_at": "2026-12-28T09:34:30Z"
    },
    "typical_low": null,
    "typical_high": null,
@@ -895,7 +900,7 @@
    "google_lowest": null,
    "price_history": [],
    "error_fare": false,
-   "checked_at": "2026-12-28T09:34:30Z",
+   "checked_at": "2026-12-29T07:50:56Z",
    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDUFJHcgUSA0pGSxoaEgoyMDI3LTAyLTE2agUSA0pGS3IFEgNQUkdCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": false,
    "verdict": {
@@ -930,17 +935,17 @@
      "ret_date": "2027-03-21"
     },
     {
-     "airline": "STARLUX Airlines",
-     "price": 3491,
+     "airline": "Emirates",
+     "price": 3509,
      "stops": 1,
      "mixed": false,
-     "preferred": false,
+     "preferred": true,
      "out_date": "2027-03-11",
      "ret_date": "2027-03-21"
     },
     {
-     "airline": "Emirates",
-     "price": 3509,
+     "airline": "EVA Air",
+     "price": 3540,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -958,7 +963,7 @@
     },
     {
      "airline": "Turkish Airlines",
-     "price": 3612,
+     "price": 3603,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -967,7 +972,7 @@
     },
     {
      "airline": "flydubai + Emirates",
-     "price": 4528,
+     "price": 4530,
      "stops": 1,
      "mixed": true,
      "preferred": true,
@@ -1085,7 +1090,7 @@
      "self_transfer": false,
      "fare_conditions_vary": false
     },
-    "fetched_at": "2026-12-28T09:34:31Z",
+    "fetched_at": "2026-12-29T07:51:08Z",
     "return_segments": [
      {
       "airline": "Etihad",
@@ -1166,6 +1171,28 @@
      }
     ],
     "return_duration": 1095,
+    "baggage_prices": {
+     "together": [
+      "1 free carry-on"
+     ]
+    },
+    "baggage": {
+     "together": {
+      "personal": {
+       "state": "unknown",
+       "count": null
+      },
+      "carry_on": {
+       "state": "included",
+       "count": 1
+      },
+      "checked": {
+       "state": "unknown",
+       "count": null
+      },
+      "checked_fee_text": ""
+     }
+    },
     "fare_options": [
      {
       "seller": "Etihad",
@@ -1248,28 +1275,8 @@
       "separate_tickets": false
      }
     ],
-    "baggage_prices": {
-     "together": [
-      "1 free carry-on"
-     ]
-    },
-    "baggage": {
-     "together": {
-      "personal": {
-       "state": "unknown",
-       "count": null
-      },
-      "carry_on": {
-       "state": "included",
-       "count": 1
-      },
-      "checked": {
-       "state": "unknown",
-       "count": null
-      },
-      "checked_fee_text": ""
-     }
-    }
+    "booking_stale": true,
+    "booking_fetched_at": "2026-12-28T09:34:31Z"
    },
    "typical_low": null,
    "typical_high": null,
@@ -1279,7 +1286,7 @@
    "google_lowest": null,
    "price_history": [],
    "error_fare": false,
-   "checked_at": "2026-12-28T09:34:31Z",
+   "checked_at": "2026-12-29T07:51:08Z",
    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDMtMTFqBRIDVklFcgUSA0RQUxoaEgoyMDI3LTAzLTIxagUSA0RQU3IFEgNWSUVCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": false,
    "verdict": {
@@ -1293,7 +1300,7 @@
    "any_origin": true,
    "origins_pool": "VIE,BUD,PRG,KSC",
    "destination": "SIN",
-   "price": 2610,
+   "price": 2611,
    "out_date": "2027-02-10",
    "ret_date": "2027-02-18",
    "nights": 8,
@@ -1306,7 +1313,7 @@
    "airline_options": [
     {
      "airline": "Turkish Airlines",
-     "price": 2610,
+     "price": 2611,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -1315,25 +1322,7 @@
     },
     {
      "airline": "Qatar Airways",
-     "price": 2617,
-     "stops": 1,
-     "mixed": false,
-     "preferred": true,
-     "out_date": "2027-02-10",
-     "ret_date": "2027-02-18"
-    },
-    {
-     "airline": "Lufthansa",
-     "price": 3267,
-     "stops": 1,
-     "mixed": false,
-     "preferred": true,
-     "out_date": "2027-02-10",
-     "ret_date": "2027-02-18"
-    },
-    {
-     "airline": "SWISS",
-     "price": 3271,
+     "price": 2618,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -1351,7 +1340,7 @@
     },
     {
      "airline": "Austrian + SWISS",
-     "price": 3338,
+     "price": 3328,
      "stops": 1,
      "mixed": true,
      "preferred": true,
@@ -1360,7 +1349,7 @@
     },
     {
      "airline": "China Airlines",
-     "price": 3430,
+     "price": 3422,
      "stops": 1,
      "mixed": false,
      "preferred": false,
@@ -1369,7 +1358,7 @@
     },
     {
      "airline": "Emirates",
-     "price": 3661,
+     "price": 3662,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -1378,7 +1367,7 @@
     }
    ],
    "picked_preferred": false,
-   "cheapest_price": 2610,
+   "cheapest_price": 2611,
    "cheapest_airline": "Turkish Airlines",
    "stops": 1,
    "flight_minutes": 880,
@@ -1467,7 +1456,7 @@
     ],
     "airline_label": "Turkish Airlines",
     "total_duration": 880,
-    "price": 2610,
+    "price": 2611,
     "carbon_kg": 2650,
     "aircraft": [
      "Airbus A321neo",
@@ -1487,7 +1476,7 @@
      "self_transfer": false,
      "fare_conditions_vary": false
     },
-    "fetched_at": "2026-12-28T09:34:31Z",
+    "fetched_at": "2026-12-29T07:51:17Z",
     "return_segments": [
      {
       "airline": "Turkish Airlines",
@@ -1568,6 +1557,28 @@
      }
     ],
     "return_duration": 945,
+    "baggage_prices": {
+     "together": [
+      "1 free carry-on"
+     ]
+    },
+    "baggage": {
+     "together": {
+      "personal": {
+       "state": "unknown",
+       "count": null
+      },
+      "carry_on": {
+       "state": "included",
+       "count": 1
+      },
+      "checked": {
+       "state": "unknown",
+       "count": null
+      },
+      "checked_fee_text": ""
+     }
+    },
     "fare_options": [
      {
       "seller": "Turkish Airlines",
@@ -1642,29 +1653,9 @@
       "separate_tickets": false
      }
     ],
-    "baggage_prices": {
-     "together": [
-      "1 free carry-on"
-     ]
-    },
-    "baggage": {
-     "together": {
-      "personal": {
-       "state": "unknown",
-       "count": null
-      },
-      "carry_on": {
-       "state": "included",
-       "count": 1
-      },
-      "checked": {
-       "state": "unknown",
-       "count": null
-      },
-      "checked_fee_text": ""
-     }
-    },
-    "fare_brand": "Primefly"
+    "fare_brand": "Primefly",
+    "booking_stale": true,
+    "booking_fetched_at": "2026-12-28T09:34:31Z"
    },
    "typical_low": null,
    "typical_high": null,
@@ -1674,7 +1665,7 @@
    "google_lowest": null,
    "price_history": [],
    "error_fare": false,
-   "checked_at": "2026-12-28T09:34:31Z",
+   "checked_at": "2026-12-29T07:51:17Z",
    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDQlVEcgUSA1NJThoaEgoyMDI3LTAyLTE4agUSA1NJTnIFEgNCVURCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": false,
    "verdict": {
@@ -1812,7 +1803,7 @@
    "any_origin": true,
    "origins_pool": "VIE,BUD,PRG,KSC",
    "destination": "DXB",
-   "price": 1598,
+   "price": 1600,
    "out_date": "2027-02-10",
    "ret_date": "2027-02-14",
    "nights": 4,
@@ -1825,7 +1816,7 @@
    "airline_options": [
     {
      "airline": "Turkish Airlines",
-     "price": 1598,
+     "price": 1600,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -1852,7 +1843,7 @@
     },
     {
      "airline": "Air France",
-     "price": 2130,
+     "price": 2132,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -1861,7 +1852,7 @@
     },
     {
      "airline": "flydubai",
-     "price": 2401,
+     "price": 2403,
      "stops": 0,
      "mixed": false,
      "preferred": false,
@@ -1870,7 +1861,7 @@
     },
     {
      "airline": "Emirates",
-     "price": 2793,
+     "price": 2795,
      "stops": 0,
      "mixed": false,
      "preferred": true,
@@ -1879,7 +1870,7 @@
     }
    ],
    "picked_preferred": false,
-   "cheapest_price": 1598,
+   "cheapest_price": 1600,
    "cheapest_airline": "Turkish Airlines",
    "stops": 1,
    "flight_minutes": 470,
@@ -1968,7 +1959,7 @@
     ],
     "airline_label": "Turkish Airlines",
     "total_duration": 470,
-    "price": 1598,
+    "price": 1600,
     "carbon_kg": 1114,
     "aircraft": [
      "Airbus A321neo",
@@ -1988,7 +1979,7 @@
      "self_transfer": false,
      "fare_conditions_vary": false
     },
-    "fetched_at": "2026-12-28T09:34:39Z",
+    "fetched_at": "2026-12-29T07:51:30Z",
     "return_segments": [
      {
       "airline": "Turkish Airlines",
@@ -2069,6 +2060,28 @@
      }
     ],
     "return_duration": 505,
+    "baggage_prices": {
+     "together": [
+      "1 free carry-on"
+     ]
+    },
+    "baggage": {
+     "together": {
+      "personal": {
+       "state": "unknown",
+       "count": null
+      },
+      "carry_on": {
+       "state": "included",
+       "count": 1
+      },
+      "checked": {
+       "state": "unknown",
+       "count": null
+      },
+      "checked_fee_text": ""
+     }
+    },
     "fare_options": [
      {
       "seller": "Turkish Airlines",
@@ -2165,29 +2178,9 @@
       "separate_tickets": false
      }
     ],
-    "baggage_prices": {
-     "together": [
-      "1 free carry-on"
-     ]
-    },
-    "baggage": {
-     "together": {
-      "personal": {
-       "state": "unknown",
-       "count": null
-      },
-      "carry_on": {
-       "state": "included",
-       "count": 1
-      },
-      "checked": {
-       "state": "unknown",
-       "count": null
-      },
-      "checked_fee_text": ""
-     }
-    },
-    "fare_brand": "Primefly"
+    "fare_brand": "Primefly",
+    "booking_stale": true,
+    "booking_fetched_at": "2026-12-28T09:34:39Z"
    },
    "typical_low": null,
    "typical_high": null,
@@ -2197,7 +2190,7 @@
    "google_lowest": null,
    "price_history": [],
    "error_fare": false,
-   "checked_at": "2026-12-28T09:34:39Z",
+   "checked_at": "2026-12-29T07:51:30Z",
    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDQlVEcgUSA0RYQhoaEgoyMDI3LTAyLTE0agUSA0RYQnIFEgNCVURCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": true,
    "verdict": {
@@ -2211,7 +2204,7 @@
    "any_origin": true,
    "origins_pool": "VIE,BUD,PRG,KSC",
    "destination": "HND",
-   "price": 2970,
+   "price": 2963,
    "out_date": "2027-02-10",
    "ret_date": "2027-02-18",
    "nights": 8,
@@ -2224,7 +2217,7 @@
    "airline_options": [
     {
      "airline": "Turkish Airlines",
-     "price": 2970,
+     "price": 2963,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -2233,7 +2226,7 @@
     },
     {
      "airline": "Lufthansa",
-     "price": 3148,
+     "price": 3157,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -2251,7 +2244,7 @@
     },
     {
      "airline": "Air France",
-     "price": 3180,
+     "price": 3182,
      "stops": 1,
      "mixed": false,
      "preferred": true,
@@ -2260,7 +2253,7 @@
     },
     {
      "airline": "Finnair + JAL",
-     "price": 3212,
+     "price": 3213,
      "stops": 1,
      "mixed": true,
      "preferred": true,
@@ -2268,17 +2261,8 @@
      "ret_date": "2027-02-18"
     },
     {
-     "airline": "Qatar Airways",
-     "price": 3301,
-     "stops": 1,
-     "mixed": false,
-     "preferred": true,
-     "out_date": "2027-02-10",
-     "ret_date": "2027-02-18"
-    },
-    {
      "airline": "Lufthansa + ANA",
-     "price": 4262,
+     "price": 4275,
      "stops": 1,
      "mixed": true,
      "preferred": true,
@@ -2287,7 +2271,7 @@
     }
    ],
    "picked_preferred": false,
-   "cheapest_price": 2970,
+   "cheapest_price": 2963,
    "cheapest_airline": "Turkish Airlines",
    "stops": 1,
    "flight_minutes": 985,
@@ -2376,7 +2360,7 @@
     ],
     "airline_label": "Turkish Airlines",
     "total_duration": 985,
-    "price": 2970,
+    "price": 2963,
     "carbon_kg": 3278,
     "aircraft": [
      "Airbus A321neo",
@@ -2396,7 +2380,7 @@
      "self_transfer": false,
      "fare_conditions_vary": false
     },
-    "fetched_at": "2026-12-28T09:34:54Z",
+    "fetched_at": "2026-12-29T07:51:34Z",
     "return_segments": [
      {
       "airline": "Turkish Airlines",
@@ -2477,6 +2461,28 @@
      }
     ],
     "return_duration": 1110,
+    "baggage_prices": {
+     "together": [
+      "1 free carry-on"
+     ]
+    },
+    "baggage": {
+     "together": {
+      "personal": {
+       "state": "unknown",
+       "count": null
+      },
+      "carry_on": {
+       "state": "included",
+       "count": 1
+      },
+      "checked": {
+       "state": "unknown",
+       "count": null
+      },
+      "checked_fee_text": ""
+     }
+    },
     "fare_options": [
      {
       "seller": "Turkish Airlines",
@@ -2540,29 +2546,9 @@
       "separate_tickets": false
      }
     ],
-    "baggage_prices": {
-     "together": [
-      "1 free carry-on"
-     ]
-    },
-    "baggage": {
-     "together": {
-      "personal": {
-       "state": "unknown",
-       "count": null
-      },
-      "carry_on": {
-       "state": "included",
-       "count": 1
-      },
-      "checked": {
-       "state": "unknown",
-       "count": null
-      },
-      "checked_fee_text": ""
-     }
-    },
-    "fare_brand": "Primefly"
+    "fare_brand": "Primefly",
+    "booking_stale": true,
+    "booking_fetched_at": "2026-12-28T09:34:54Z"
    },
    "typical_low": null,
    "typical_high": null,
@@ -2572,7 +2558,7 @@
    "google_lowest": null,
    "price_history": [],
    "error_fare": false,
-   "checked_at": "2026-12-28T09:34:54Z",
+   "checked_at": "2026-12-29T07:51:34Z",
    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDUFJHcgUSA0hORBoaEgoyMDI3LTAyLTE4agUSA0hORHIFEgNQUkdCAQFIA5gBAQ==&hl=en&curr=EUR",
    "hit": false,
    "verdict": {
@@ -2582,10 +2568,10 @@
    }
   }
  },
- "last_run_at": "2026-12-28T19:22:58Z",
+ "last_run_at": "2026-12-29T07:51:34Z",
  "last_modes": {
   "deals": true,
-  "watch": false
+  "watch": true
  },
  "last_debug": {
   "deals_raw": 30,
@@ -6728,8 +6714,8 @@
    "2027-02-10": {
     "out_date": "2027-02-10",
     "ret_date": "2027-02-20",
-    "price": 2203,
-    "at": "2026-12-28T09:34:30Z"
+    "price": 2198,
+    "at": "2026-12-29T07:50:33Z"
    },
    "2027-05-12": {
     "out_date": "2027-05-12",
@@ -6756,8 +6742,8 @@
    "2027-02-10": {
     "out_date": "2027-02-10",
     "ret_date": "2027-02-16",
-    "price": 2260,
-    "at": "2026-12-28T09:34:30Z"
+    "price": 2255,
+    "at": "2026-12-29T07:50:56Z"
    },
    "2027-05-12": {
     "out_date": "2027-05-12",
@@ -6771,7 +6757,7 @@
     "out_date": "2027-03-11",
     "ret_date": "2027-03-21",
     "price": 3375,
-    "at": "2026-12-28T09:34:31Z"
+    "at": "2026-12-29T07:51:08Z"
    },
    "2027-06-10": {
     "out_date": "2027-06-10",
@@ -6784,8 +6770,8 @@
    "2027-02-10": {
     "out_date": "2027-02-10",
     "ret_date": "2027-02-18",
-    "price": 2610,
-    "at": "2026-12-28T09:34:31Z"
+    "price": 2611,
+    "at": "2026-12-29T07:51:17Z"
    },
    "2027-05-12": {
     "out_date": "2027-05-12",
@@ -6812,8 +6798,8 @@
    "2027-02-10": {
     "out_date": "2027-02-10",
     "ret_date": "2027-02-14",
-    "price": 1598,
-    "at": "2026-12-28T09:34:39Z"
+    "price": 1600,
+    "at": "2026-12-29T07:51:30Z"
    },
    "2027-05-12": {
     "out_date": "2027-05-12",
@@ -6826,8 +6812,8 @@
    "2027-02-10": {
     "out_date": "2027-02-10",
     "ret_date": "2027-02-18",
-    "price": 2970,
-    "at": "2026-12-28T09:34:54Z"
+    "price": 2963,
+    "at": "2026-12-29T07:51:34Z"
    },
    "2027-05-12": {
     "out_date": "2027-05-12",
