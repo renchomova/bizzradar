@@ -937,19 +937,32 @@
     return '';
   }
 
-  function seatmapsLink(airline, airplane) {
+  function seatmapsLink(airline, airplane, cabin) {
     var data = window.SEATMAPS_LINKS || {};
     var airlines = data.airlines || {};
     var fleet = data.fleet || {};
     var hashes = data.business_hashes || {};
+    var ck = cabinKeyOfClass(cabin) || 'business';
+    var cabinHashes = (ck === 'premium_economy' && data.premium_hashes) ||
+      (ck === 'economy' && data.economy_hashes) || hashes;
     var first = String(airline || '').split('+')[0].trim();
     var path = airlines[normText(first)];
     if (!path) return null;
     var base = 'https://seatmaps.com/airlines/' + path + '/';
     var slug = matchAircraftSlug(airplane, fleet[path] || []);
-    if (!slug) return { href: base, business: false };
-    var hash = hashes[path + '/' + slug] || '';
-    return { href: base + slug + '/' + (hash ? '#' + hash : ''), business: !!hash };
+    if (!slug) return { href: base, business: false, matched: false, cabin: ck, label: 'Seat mapa na SeatMaps.com ↗' };
+    var hash = cabinHashes[path + '/' + slug] || hashes[path + '/' + slug] || '';
+    var label = ck === 'premium_economy'
+      ? 'Premium economy seat mapa ↗'
+      : (ck === 'economy' ? 'Economy seat mapa ↗' : 'Business seat mapa ↗');
+    if (!hash) label = 'Seat mapa na SeatMaps.com ↗';
+    return {
+      href: base + slug + '/' + (hash ? '#' + hash : ''),
+      business: ck === 'business' && !!hash,
+      matched: !!hash,
+      cabin: ck,
+      label: label
+    };
   }
 
   var BAG_ICONS = {
@@ -1160,16 +1173,21 @@
 
   function segmentHtml(seg) {
     var cls = seg.travel_class ? String(seg.travel_class) : '';
-    var layout = seatLayout(seg.airline, seg.airplane);
-    var sm = seg.airplane ? seatmapsLink(seg.airline, seg.airplane) : null;
-    var seatQuery = encodeURIComponent([seg.airline || '', seg.airplane || '', 'business', 'seat map'].join(' ').trim());
+    var ck = cabinKeyOfClass(cls) || 'business';
+    var isBusiness = ck === 'business';
+    // náš orientačný layout je len pre business; pre economy/premium economy ho neukazujeme
+    var layout = isBusiness ? seatLayout(seg.airline, seg.airplane) : null;
+    var sm = seg.airplane ? seatmapsLink(seg.airline, seg.airplane, ck) : null;
+    var seatCabinQuery = isBusiness ? 'business' : (ck === 'premium_economy' ? 'premium economy' : 'economy');
+    var seatQuery = encodeURIComponent([seg.airline || '', seg.airplane || '', seatCabinQuery, 'seat map'].join(' ').trim());
     var seatHref = (sm && sm.href) || ('https://www.google.com/search?q=' + seatQuery);
-    var seatLabel = sm ? (sm.business ? 'Business seat mapa ↗' : 'Seat mapa na SeatMaps.com ↗') : 'Seat mapa ↗';
-    var seatTitle = sm ? 'SeatMaps.com – otvorí verziu lietadla s business kabínou' : 'Hľadať seat mapu';
+    var seatFallbackLabel = isBusiness ? 'Business seat mapa ↗' : (ck === 'premium_economy' ? 'Premium economy seat mapa ↗' : 'Economy seat mapa ↗');
+    var seatLabel = sm ? sm.label : seatFallbackLabel;
+    var seatTitle = sm ? ('SeatMaps.com – otvorí verziu lietadla' + (sm.matched ? ' s kabínou ' + cabinLabel(ck) : '')) : 'Hľadať seat mapu';
     var seatLink = seg.airplane
       ? '<div class="seg-seatrow">' +
           (layout ? '<span class="seg-layout">Layout ' + esc(layout.label) + ' <em>orientačne</em></span>' : '') +
-          '<a class="seg-seatlink" href="' + esc(seatHref) + '" target="_blank" rel="noopener" title="' + seatTitle + '">' + seatLabel + '</a>' +
+          '<a class="seg-seatlink" href="' + esc(seatHref) + '" target="_blank" rel="noopener" title="' + esc(seatTitle) + '">' + esc(seatLabel) + '</a>' +
         '</div>' + (layout ? seatMapHtml(layout) : '')
       : '';
     return '' +
