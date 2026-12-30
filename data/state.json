@@ -1,11 +1,12 @@
 {
  "usage": {
   "month": "2026-12",
-  "requests": 244,
+  "requests": 245,
   "daily": {
    "2026-12-27": 21,
    "2026-12-28": 56,
-   "2026-12-29": 6
+   "2026-12-29": 6,
+   "2026-12-30": 1
   }
  },
  "watch": {
@@ -2568,10 +2569,10 @@
    }
   }
  },
- "last_run_at": "2026-12-29T19:27:01Z",
+ "last_run_at": "2026-12-30T07:43:18Z",
  "last_modes": {
   "deals": true,
-  "watch": false
+  "watch": true
  },
  "last_debug": {
   "deals_raw": 30,
@@ -7887,6 +7888,20 @@
     }
    ],
    "fare_brand": "Primefly"
+  }
+ },
+ "watch_variants": {
+  "vie-bkk": {
+   "business_ow": {
+    "price": 1673,
+    "airline": "Finnair",
+    "stops": 1,
+    "out_date": "2027-02-10",
+    "ret_date": "2027-02-20",
+    "pair": "2027-02-10|2027-02-20",
+    "at": "2026-12-30T07:43:18Z",
+    "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDQlVEcgUSA0JLS0IBAUgDmAEC&hl=en&curr=EUR"
+   }
   }
  }
 }
