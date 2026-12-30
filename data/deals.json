@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-30T07:43:18Z",
+ "updated_at": "2026-12-30T19:25:44Z",
  "currency": "EUR",
  "demo": false,
  "cabin": "business",
@@ -126,94 +126,6 @@
    "error_fare": false,
    "first_seen": "2026-12-28T09:33:28Z",
    "prev_price": 481
-  },
-  {
-   "id": "deal:BUD:DOH:2026-12-29:2027-01-09:business",
-   "kind": "deal",
-   "cabin": "business",
-   "origin": "BUD",
-   "destination": "DOH",
-   "city": "Doha",
-   "country": "Qatar",
-   "price": 1101,
-   "avg_price": 4384,
-   "discount": 75,
-   "airline": "EgyptAir",
-   "stops": 1,
-   "flight_minutes": 1140,
-   "out_date": "2026-12-29",
-   "ret_date": "2027-01-09",
-   "nights": 11,
-   "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI2LTEyLTI5KAFqBwgBEgNCVURyDAgCEggvbS8wZjJ5dxolEgoyMDI3LTAxLTA5KAFqDAgCEggvbS8wZjJ5d3IHCAESA0JVREABSANSA0VVUmCgH3p8Q2pSSU9YbFlPWFJLZDJ3elpEQkJWMmhMTTBGQ1J5MHRMUzB0TFc5cmRHMHhNaTF1TWtGQlFVRkJSM041Um0xVlRsQnRiRkZCRWhKRVpXRnNRMjl1YzNSeVlXbHVkSE13TFRBYUN3am4yd1lRQWhvRFJWVlNPRGh3aHBZSA&curr=EUR&hl=en-US&gl=SK&gsas=1",
-   "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzPfPfb2p8crKViKcjZWx89e0qRbneH5hC6xtcziInnC37FRio7-btrf82Gkrth_19OIv00A",
-   "description": "Capital city on Doha Bay with a waterfront promenade, the Museum of Islamic Art & Souq Waqif market.",
-   "found_at": "2026-12-28T07:57:23Z",
-   "score": 78,
-   "verdict": {
-    "code": "buy",
-    "label": "kúpiť teraz",
-    "reason": "75 % pod bežnou cenou"
-   },
-   "preferred": false,
-   "detail": {
-    "segments": [
-     {
-      "airline": "EgyptAir",
-      "flight_number": "MS 752",
-      "airplane": "Airbus A320neo",
-      "from": "BUD",
-      "from_name": "Budapest Ferenc Liszt International Airport",
-      "to": "CAI",
-      "to_name": "Cairo International Airport",
-      "departure": "2026-12-29 16:00",
-      "arrival": "2026-12-29 20:20",
-      "duration": 200,
-      "travel_class": "Business Class"
-     },
-     {
-      "airline": "EgyptAir",
-      "flight_number": "MS 937",
-      "airplane": "Boeing 737MAX 8 Passenger",
-      "from": "CAI",
-      "from_name": "Cairo International Airport",
-      "to": "DOH",
-      "to_name": "Hamad International Airport",
-      "departure": "2026-12-29 23:20",
-      "arrival": "2026-12-30 03:20",
-      "duration": 180,
-      "travel_class": "Premium Economy"
-     }
-    ],
-    "layovers": [
-     {
-      "id": "CAI",
-      "name": "Cairo International Airport",
-      "duration": 180,
-      "overnight": false
-     }
-    ],
-    "total_duration": 560,
-    "price": 1107,
-    "carbon_kg": 479,
-    "aircraft": [
-     "Airbus A320neo",
-     "Boeing 737MAX 8 Passenger"
-    ],
-    "aircraft_summary": "Airbus A320neo · Boeing 737MAX 8 Passenger",
-    "fetched_at": "2026-12-27T21:07:02Z",
-    "airlines": [
-     "EgyptAir"
-    ],
-    "airline_label": "EgyptAir"
-   },
-   "aircraft_summary": "Airbus A320neo · Boeing 737MAX 8 Passenger",
-   "airlines": [
-    "EgyptAir"
-   ],
-   "airline_main": "EgyptAir",
-   "first_seen": "2026-12-27T21:12:02Z",
-   "prev_price": 1101,
-   "error_fare": true
   },
   {
    "id": "deal:PRG:NQZ:2027-01-23:2027-01-29:business",
@@ -2621,38 +2533,6 @@
    "prev_price": 1419
   },
   {
-   "id": "deal:PRG:DOH:2026-12-29:2027-01-04:business",
-   "kind": "deal",
-   "cabin": "business",
-   "origin": "PRG",
-   "destination": "DOH",
-   "city": "Doha",
-   "country": "Qatar",
-   "price": 1696,
-   "avg_price": 2492,
-   "discount": 32,
-   "airline": "EgyptAir",
-   "stops": 1,
-   "flight_minutes": 1170,
-   "out_date": "2026-12-29",
-   "ret_date": "2027-01-04",
-   "nights": 6,
-   "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI2LTEyLTI5KAFqBwgBEgNQUkdyDAgCEggvbS8wZjJ5dxolEgoyMDI3LTAxLTA0KAFqDAgCEggvbS8wZjJ5d3IHCAESA1BSR0ABSANSA0VVUmCgH3qAAUNqUklXVEZGWW1aVldVdE5jMVZCVjFSWGVXZENSeTB0TFMwdExTMHRMUzF2YTNkbE1rRkJRVUZCUjNONVRFOXZRbVpuZVhkQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURTVHZ3NJeHF3S0VBSWFBMFZWVWpnNGNOdUdDdz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
-   "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzPfPfb2p8crKViKcjZWx89e0qRbneH5hC6xtcziInnC37FRio7-btrf82Gkrth_19OIv00A",
-   "description": "Capital city on Doha Bay with a waterfront promenade, the Museum of Islamic Art & Souq Waqif market.",
-   "found_at": "2026-12-28T09:33:28Z",
-   "score": 49,
-   "verdict": {
-    "code": "watch",
-    "label": "sledovať",
-    "reason": "32 % pod bežnou cenou"
-   },
-   "preferred": false,
-   "error_fare": false,
-   "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": 1696
-  },
-  {
    "id": "deal:BUD:CFU:2027-05-04:2027-05-12:business",
    "kind": "deal",
    "cabin": "business",
@@ -3130,6 +3010,7 @@
     "business_minutes": 1530,
     "economy_minutes": 0,
     "premium_minutes": 0,
+    "first_minutes": 0,
     "total_minutes": 1530,
     "lower_classes": [],
     "outbound_mixed": false,
@@ -3176,391 +3057,6 @@
      "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDQlVEcgUSA0JLS0IBAUgDmAEC&hl=en&curr=EUR"
     }
    }
-  },
-  {
-   "id": "vie-jfk",
-   "label": "New York (JFK)",
-   "origin": "PRG",
-   "any_origin": true,
-   "origins_pool": "VIE,BUD,PRG,KSC",
-   "destination": "JFK",
-   "cabin": "business",
-   "max_price": 2000,
-   "price": 2255,
-   "out_date": "2027-02-10",
-   "ret_date": "2027-02-16",
-   "nights": 6,
-   "airline": "Tap Air Portugal",
-   "airlines": [
-    "Tap Air Portugal"
-   ],
-   "airline_main": "Tap Air Portugal",
-   "mixed_airlines": false,
-   "airline_options": [
-    {
-     "airline": "Tap Air Portugal",
-     "price": 2255,
-     "stops": 1,
-     "mixed": false,
-     "preferred": false,
-     "out_date": "2027-02-10",
-     "ret_date": "2027-02-16"
-    },
-    {
-     "airline": "Aer Lingus",
-     "price": 2786,
-     "stops": 1,
-     "mixed": false,
-     "preferred": false,
-     "out_date": "2027-02-10",
-     "ret_date": "2027-02-16"
-    },
-    {
-     "airline": "Austrian + ITA",
-     "price": 2943,
-     "stops": 1,
-     "mixed": true,
-     "preferred": true,
-     "out_date": "2027-02-10",
-     "ret_date": "2027-02-16"
-    },
-    {
-     "airline": "Turkish Airlines",
-     "price": 3063,
-     "stops": 1,
-     "mixed": false,
-     "preferred": true,
-     "out_date": "2027-02-10",
-     "ret_date": "2027-02-16"
-    },
-    {
-     "airline": "Finnair",
-     "price": 3255,
-     "stops": 1,
-     "mixed": false,
-     "preferred": true,
-     "out_date": "2027-02-10",
-     "ret_date": "2027-02-16"
-    },
-    {
-     "airline": "Iberia",
-     "price": 3263,
-     "stops": 1,
-     "mixed": false,
-     "preferred": true,
-     "out_date": "2027-02-10",
-     "ret_date": "2027-02-16"
-    },
-    {
-     "airline": "British Airways",
-     "price": 3289,
-     "stops": 1,
-     "mixed": false,
-     "preferred": true,
-     "out_date": "2027-02-10",
-     "ret_date": "2027-02-16"
-    },
-    {
-     "airline": "British Airways + American",
-     "price": 3289,
-     "stops": 1,
-     "mixed": true,
-     "preferred": true,
-     "out_date": "2027-02-10",
-     "ret_date": "2027-02-16"
-    }
-   ],
-   "picked_preferred": false,
-   "cheapest_price": 2255,
-   "cheapest_airline": "Tap Air Portugal",
-   "stops": 1,
-   "aircraft_summary": "Airbus A320neo · Airbus A321neo",
-   "detail": {
-    "segments": [
-     {
-      "airline": "Tap Air Portugal",
-      "flight_number": "TP 1241",
-      "airplane": "Airbus A320neo",
-      "from": "PRG",
-      "from_name": "Letiště Václava Havla Praha",
-      "to": "LIS",
-      "to_name": "Lisbon Airport",
-      "departure": "2027-02-10 12:30",
-      "arrival": "2027-02-10 15:10",
-      "duration": 220,
-      "travel_class": "Business Class",
-      "extensions": [
-       "Average legroom (33 in)",
-       "In-seat power & USB outlets",
-       "Carbon emissions estimate: 303 kg"
-      ],
-      "bags": {
-       "personal": {
-        "state": "unknown",
-        "count": null
-       },
-       "carry_on": {
-        "state": "unknown",
-        "count": null
-       },
-       "checked": {
-        "state": "unknown",
-        "count": null
-       }
-      }
-     },
-     {
-      "airline": "Tap Air Portugal",
-      "flight_number": "TP 209",
-      "airplane": "Airbus A321neo",
-      "from": "LIS",
-      "from_name": "Lisbon Airport",
-      "to": "JFK",
-      "to_name": "John F. Kennedy International Airport",
-      "departure": "2027-02-10 16:35",
-      "arrival": "2027-02-10 20:05",
-      "duration": 510,
-      "travel_class": "Business Class",
-      "extensions": [
-       "Lie flat seat",
-       "Wi-Fi for a fee",
-       "In-seat power & USB outlets",
-       "On-demand video",
-       "Carbon emissions estimate: 820 kg"
-      ],
-      "bags": {
-       "personal": {
-        "state": "unknown",
-        "count": null
-       },
-       "carry_on": {
-        "state": "unknown",
-        "count": null
-       },
-       "checked": {
-        "state": "unknown",
-        "count": null
-       }
-      }
-     }
-    ],
-    "layovers": [
-     {
-      "id": "LIS",
-      "name": "Lisbon Airport",
-      "duration": 85,
-      "overnight": false,
-      "separate_ticket": false
-     }
-    ],
-    "airlines": [
-     "Tap Air Portugal"
-    ],
-    "airline_label": "Tap Air Portugal",
-    "total_duration": 815,
-    "price": 2255,
-    "carbon_kg": 1123,
-    "aircraft": [
-     "Airbus A320neo",
-     "Airbus A321neo"
-    ],
-    "aircraft_summary": "Airbus A320neo · Airbus A321neo",
-    "extensions": [
-     "Average legroom (33 in)",
-     "In-seat power & USB outlets",
-     "Carbon emissions estimate: 303 kg",
-     "Lie flat seat",
-     "Wi-Fi for a fee",
-     "On-demand video",
-     "Carbon emissions estimate: 820 kg"
-    ],
-    "flags": {
-     "self_transfer": false,
-     "fare_conditions_vary": false
-    },
-    "fetched_at": "2026-12-29T07:50:56Z",
-    "return_segments": [
-     {
-      "airline": "Tap Air Portugal",
-      "flight_number": "TP 210",
-      "airplane": "Airbus A321neo",
-      "from": "JFK",
-      "from_name": "John F. Kennedy International Airport",
-      "to": "LIS",
-      "to_name": "Lisbon Airport",
-      "departure": "2027-02-16 22:00",
-      "arrival": "2027-02-17 10:05",
-      "duration": 425,
-      "travel_class": "Business Class",
-      "extensions": [
-       "Lie flat seat",
-       "Wi-Fi for a fee",
-       "In-seat power & USB outlets",
-       "On-demand video",
-       "Carbon emissions estimate: 718 kg"
-      ],
-      "bags": {
-       "personal": {
-        "state": "unknown",
-        "count": null
-       },
-       "carry_on": {
-        "state": "unknown",
-        "count": null
-       },
-       "checked": {
-        "state": "unknown",
-        "count": null
-       }
-      }
-     },
-     {
-      "airline": "Tap Air Portugal",
-      "flight_number": "TP 1242",
-      "airplane": "Airbus A320",
-      "from": "LIS",
-      "from_name": "Lisbon Airport",
-      "to": "PRG",
-      "to_name": "Letiště Václava Havla Praha",
-      "departure": "2027-02-18 13:55",
-      "arrival": "2027-02-18 18:25",
-      "duration": 210,
-      "travel_class": "Business Class",
-      "extensions": [
-       "Average legroom (33 in)",
-       "In-seat power & USB outlets",
-       "Carbon emissions estimate: 336 kg"
-      ],
-      "bags": {
-       "personal": {
-        "state": "unknown",
-        "count": null
-       },
-       "carry_on": {
-        "state": "unknown",
-        "count": null
-       },
-       "checked": {
-        "state": "unknown",
-        "count": null
-       }
-      }
-     }
-    ],
-    "return_layovers": [
-     {
-      "id": "LIS",
-      "name": "Lisbon Airport",
-      "duration": 1670,
-      "overnight": false,
-      "separate_ticket": false
-     }
-    ],
-    "return_duration": 2305,
-    "baggage_prices": {
-     "together": [
-      "1 free carry-on",
-      "2 free checked bags"
-     ]
-    },
-    "baggage": {
-     "together": {
-      "personal": {
-       "state": "unknown",
-       "count": null
-      },
-      "carry_on": {
-       "state": "included",
-       "count": 1
-      },
-      "checked": {
-       "state": "included",
-       "count": 2
-      },
-      "checked_fee_text": ""
-     }
-    },
-    "fare_options": [
-     {
-      "seller": "Tap Air Portugal",
-      "airline": true,
-      "price": 2260,
-      "title": "",
-      "extensions": [],
-      "baggage_prices": [
-       "1 free carry-on",
-       "2 free checked bags"
-      ],
-      "separate_tickets": false
-     },
-     {
-      "seller": "Student Agency",
-      "airline": false,
-      "price": 2265,
-      "title": "",
-      "extensions": [],
-      "baggage_prices": [
-       "1 free carry-on",
-       "2 free checked bags"
-      ],
-      "separate_tickets": false
-     },
-     {
-      "seller": "Gotogate",
-      "airline": false,
-      "price": 2280,
-      "title": "",
-      "extensions": [],
-      "baggage_prices": [
-       "1 free carry-on",
-       "2 free checked bags"
-      ],
-      "separate_tickets": false
-     }
-    ],
-    "booking_stale": true,
-    "booking_fetched_at": "2026-12-28T09:34:30Z"
-   },
-   "cabin_mix": {
-    "type": "pure_business",
-    "business_minutes": 1365,
-    "economy_minutes": 0,
-    "premium_minutes": 0,
-    "total_minutes": 1365,
-    "lower_classes": [],
-    "outbound_mixed": false,
-    "return_mixed": false
-   },
-   "typical_low": null,
-   "typical_high": null,
-   "avg_price": null,
-   "level": "",
-   "google_lowest": null,
-   "price_history": [],
-   "error_fare": false,
-   "checked_at": "2026-12-29T07:50:56Z",
-   "link": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDUFJHcgUSA0pGSxoaEgoyMDI3LTAyLTE2agUSA0pGS3IFEgNQUkdCAQFIA5gBAQ==&hl=en&curr=EUR",
-   "hit": false,
-   "verdict": {
-    "code": "watch",
-    "label": "sledovať",
-    "reason": "primeraná cena"
-   },
-   "dates": [
-    {
-     "out_date": "2027-05-12",
-     "ret_date": "2027-05-18",
-     "price": 2249,
-     "at": "2026-12-27T22:18:18Z"
-    },
-    {
-     "out_date": "2027-02-10",
-     "ret_date": "2027-02-16",
-     "price": 2255,
-     "at": "2026-12-29T07:50:56Z"
-    }
-   ],
-   "variants": {}
   },
   {
    "id": "bud-dps",
@@ -3939,6 +3435,7 @@
     "business_minutes": 1830,
     "economy_minutes": 0,
     "premium_minutes": 0,
+    "first_minutes": 0,
     "total_minutes": 1830,
     "lower_classes": [],
     "outbound_mixed": false,
@@ -4345,6 +3842,7 @@
     "business_minutes": 1595,
     "economy_minutes": 0,
     "premium_minutes": 0,
+    "first_minutes": 0,
     "total_minutes": 1595,
     "lower_classes": [],
     "outbound_mixed": false,
@@ -4773,6 +4271,7 @@
     "business_minutes": 825,
     "economy_minutes": 0,
     "premium_minutes": 0,
+    "first_minutes": 0,
     "total_minutes": 825,
     "lower_classes": [],
     "outbound_mixed": false,
@@ -5168,6 +4667,7 @@
     "business_minutes": 1815,
     "economy_minutes": 0,
     "premium_minutes": 0,
+    "first_minutes": 0,
     "total_minutes": 1815,
     "lower_classes": [],
     "outbound_mixed": false,
@@ -5202,6 +4702,45 @@
      "at": "2026-12-27T22:18:26Z"
     }
    ],
+   "variants": {}
+  },
+  {
+   "id": "any-auh",
+   "label": "Abu dhabi",
+   "origin": "ANY",
+   "any_origin": true,
+   "origins_pool": "VIE,BUD,PRG,KSC",
+   "destination": "AUH",
+   "cabin": "business",
+   "max_price": 2000,
+   "price": null,
+   "out_date": null,
+   "ret_date": null,
+   "nights": null,
+   "airline": "",
+   "airlines": [],
+   "airline_main": "",
+   "mixed_airlines": false,
+   "airline_options": [],
+   "picked_preferred": false,
+   "cheapest_price": null,
+   "cheapest_airline": "",
+   "stops": null,
+   "aircraft_summary": "",
+   "detail": {},
+   "cabin_mix": {},
+   "typical_low": null,
+   "typical_high": null,
+   "avg_price": null,
+   "level": "",
+   "google_lowest": null,
+   "price_history": [],
+   "error_fare": false,
+   "checked_at": null,
+   "link": "https://www.google.com/travel/flights?q=Flights+from+ANY+to+AUH&curr=EUR&hl=en",
+   "hit": false,
+   "verdict": {},
+   "dates": [],
    "variants": {}
   }
  ],
@@ -6220,10 +5759,10 @@
   ]
  },
  "stats": {
-  "deals": 45,
+  "deals": 43,
   "watch": 6,
   "watch_hits": 1,
-  "best_discount": 75,
+  "best_discount": 63,
   "cheapest": 448,
   "origins": [
    "BUD",

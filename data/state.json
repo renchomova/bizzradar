@@ -2569,10 +2569,10 @@
    }
   }
  },
- "last_run_at": "2026-12-30T07:43:18Z",
+ "last_run_at": "2026-12-30T19:25:44Z",
  "last_modes": {
   "deals": true,
-  "watch": true
+  "watch": false
  },
  "last_debug": {
   "deals_raw": 30,
@@ -4726,91 +4726,6 @@
    "fetched_at": "2026-12-28T07:57:43Z",
    "deals": [
     {
-     "id": "deal:BUD:DOH:2026-12-29:2027-01-09:business",
-     "kind": "deal",
-     "cabin": "business",
-     "origin": "BUD",
-     "destination": "DOH",
-     "city": "Doha",
-     "country": "Qatar",
-     "price": 1101,
-     "avg_price": 4384,
-     "discount": 75,
-     "airline": "EgyptAir",
-     "stops": 1,
-     "flight_minutes": 1140,
-     "out_date": "2026-12-29",
-     "ret_date": "2027-01-09",
-     "nights": 11,
-     "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI2LTEyLTI5KAFqBwgBEgNCVURyDAgCEggvbS8wZjJ5dxolEgoyMDI3LTAxLTA5KAFqDAgCEggvbS8wZjJ5d3IHCAESA0JVREABSANSA0VVUmCgH3p8Q2pSSU9YbFlPWFJLZDJ3elpEQkJWMmhMTTBGQ1J5MHRMUzB0TFc5cmRHMHhNaTF1TWtGQlFVRkJSM041Um0xVlRsQnRiRkZCRWhKRVpXRnNRMjl1YzNSeVlXbHVkSE13TFRBYUN3am4yd1lRQWhvRFJWVlNPRGh3aHBZSA&curr=EUR&hl=en-US&gl=SK&gsas=1",
-     "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzPfPfb2p8crKViKcjZWx89e0qRbneH5hC6xtcziInnC37FRio7-btrf82Gkrth_19OIv00A",
-     "description": "Capital city on Doha Bay with a waterfront promenade, the Museum of Islamic Art & Souq Waqif market.",
-     "found_at": "2026-12-28T07:57:23Z",
-     "score": 78,
-     "verdict": {
-      "code": "buy",
-      "label": "kúpiť teraz",
-      "reason": "75 % pod bežnou cenou"
-     },
-     "preferred": false,
-     "detail": {
-      "segments": [
-       {
-        "airline": "EgyptAir",
-        "flight_number": "MS 752",
-        "airplane": "Airbus A320neo",
-        "from": "BUD",
-        "from_name": "Budapest Ferenc Liszt International Airport",
-        "to": "CAI",
-        "to_name": "Cairo International Airport",
-        "departure": "2026-12-29 16:00",
-        "arrival": "2026-12-29 20:20",
-        "duration": 200,
-        "travel_class": "Business Class"
-       },
-       {
-        "airline": "EgyptAir",
-        "flight_number": "MS 937",
-        "airplane": "Boeing 737MAX 8 Passenger",
-        "from": "CAI",
-        "from_name": "Cairo International Airport",
-        "to": "DOH",
-        "to_name": "Hamad International Airport",
-        "departure": "2026-12-29 23:20",
-        "arrival": "2026-12-30 03:20",
-        "duration": 180,
-        "travel_class": "Premium Economy"
-       }
-      ],
-      "layovers": [
-       {
-        "id": "CAI",
-        "name": "Cairo International Airport",
-        "duration": 180,
-        "overnight": false
-       }
-      ],
-      "total_duration": 560,
-      "price": 1107,
-      "carbon_kg": 479,
-      "aircraft": [
-       "Airbus A320neo",
-       "Boeing 737MAX 8 Passenger"
-      ],
-      "aircraft_summary": "Airbus A320neo · Boeing 737MAX 8 Passenger",
-      "fetched_at": "2026-12-27T21:07:02Z",
-      "airlines": [
-       "EgyptAir"
-      ],
-      "airline_label": "EgyptAir"
-     },
-     "aircraft_summary": "Airbus A320neo · Boeing 737MAX 8 Passenger",
-     "airlines": [
-      "EgyptAir"
-     ],
-     "airline_main": "EgyptAir"
-    },
-    {
      "id": "deal:BUD:HER:2027-03-05:2027-03-12:business",
      "kind": "deal",
      "cabin": "business",
@@ -6673,36 +6588,6 @@
       "code": "watch",
       "label": "sledovať",
       "reason": "33 % pod bežnou cenou"
-     },
-     "preferred": false,
-     "error_fare": false
-    },
-    {
-     "id": "deal:PRG:DOH:2026-12-29:2027-01-04:business",
-     "kind": "deal",
-     "cabin": "business",
-     "origin": "PRG",
-     "destination": "DOH",
-     "city": "Doha",
-     "country": "Qatar",
-     "price": 1696,
-     "avg_price": 2492,
-     "discount": 32,
-     "airline": "EgyptAir",
-     "stops": 1,
-     "flight_minutes": 1170,
-     "out_date": "2026-12-29",
-     "ret_date": "2027-01-04",
-     "nights": 6,
-     "link": "https://www.google.com/travel/flights?tfs=CCoQAholEgoyMDI2LTEyLTI5KAFqBwgBEgNQUkdyDAgCEggvbS8wZjJ5dxolEgoyMDI3LTAxLTA0KAFqDAgCEggvbS8wZjJ5d3IHCAESA1BSR0ABSANSA0VVUmCgH3qAAUNqUklXVEZGWW1aVldVdE5jMVZCVjFSWGVXZENSeTB0TFMwdExTMHRMUzF2YTNkbE1rRkJRVUZCUjNONVRFOXZRbVpuZVhkQkVoTkVaV0ZzUTI5dWMzUnlZV2x1ZEhNd0xURTVHZ3NJeHF3S0VBSWFBMFZWVWpnNGNOdUdDdz09&curr=EUR&hl=en-US&gl=SK&gsas=1",
-     "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzPfPfb2p8crKViKcjZWx89e0qRbneH5hC6xtcziInnC37FRio7-btrf82Gkrth_19OIv00A",
-     "description": "Capital city on Doha Bay with a waterfront promenade, the Museum of Islamic Art & Souq Waqif market.",
-     "found_at": "2026-12-28T09:33:28Z",
-     "score": 49,
-     "verdict": {
-      "code": "watch",
-      "label": "sledovať",
-      "reason": "32 % pod bežnou cenou"
      },
      "preferred": false,
      "error_fare": false
