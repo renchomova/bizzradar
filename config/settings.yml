@@ -24,6 +24,7 @@ deals:
   window_days: 180            # okno odletu od dnes (flexibilné dátumy aj dĺžka 5–16 nocí)
   trip_length: "5,16"         # min,max nocí
   max_stops: 1                # 0 = len priame, 1 = max 1 prestup
+  min_lead_days: 1            # odlet aspoň o 1 deň po dnešku (dnes/v minulosti = neplatná letenka)
   min_flight_minutes: 300     # let pod 5 h pri business nemá zmysel
   min_discount: 15            # % pod bežnou cenou (nižšie = prejde aj miernejšia zľava dobrých aeroliniek)
   max_price: 4000            # € strop pre deal

@@ -3,7 +3,7 @@
   'use strict';
 
   var DATA = window.LETENKY_DATA || {};
-  var DEALS = Array.isArray(DATA.deals) ? DATA.deals.slice() : [];
+  var DEALS = (Array.isArray(DATA.deals) ? DATA.deals : []).filter(function (d) { return isDealValid(d); });
   var WATCH = Array.isArray(DATA.watch) ? DATA.watch.slice() : [];
   var HISTORY = DATA.history || {};
   var CURRENCY = DATA.currency || 'EUR';
@@ -202,6 +202,19 @@
     if (nights === 1) return '1 noc';
     if (nights >= 2 && nights <= 4) return nights + ' noci';
     return nights + ' nocí';
+  }
+
+  function todayIso() {
+    var n = new Date();
+    return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+  }
+
+  function isDealValid(d) {
+    if (!d || !d.out_date) return false;
+    // odlet dnes alebo v minulosti = už neplatná letenka
+    if (String(d.out_date) <= todayIso()) return false;
+    if (d.ret_date && String(d.ret_date) <= String(d.out_date)) return false;
+    return true;
   }
 
   function initials(city, dest) {
@@ -529,6 +542,7 @@
     var q0 = normText(state.q.trim());
     var qAlias = COUNTRY_ALIASES[q0] || '';
     var list = DEALS.filter(function (d) {
+      if (!isDealValid(d)) return false;
       if (state.origin !== 'all' && d.origin !== state.origin) return false;
       if (state.continent !== 'any') {
         var cont = continentOf(d);
@@ -796,7 +810,8 @@
 
   function watchVariantsBlock(item) {
     var wv = item.variants || {};
-    var has = variantPrice(wv.business_ow) || variantPrice(wv.business_economy) || variantPrice(wv.business_premium);
+    var has = !(item.out_date && String(item.out_date) <= todayIso()) &&
+      (variantPrice(wv.business_ow) || variantPrice(wv.business_economy) || variantPrice(wv.business_premium));
     if (!has) return '';
     function row(label, sub, val) {
       var p = variantPrice(val);
@@ -854,7 +869,9 @@
         '</div>'
       : '';
     var wv = verdictOf(w);
-    var datesList = Array.isArray(w.dates) ? w.dates : [];
+    var datesList = (Array.isArray(w.dates) ? w.dates : []).filter(function (x) {
+      return x && x.out_date && String(x.out_date) > todayIso();
+    });
     var cheapest = datesList.length
       ? '<div class="watch-cheapest">najlacnejšie z dát: ' + esc(fmtDate(datesList[0].out_date)) + ' · ' + fmtPrice(datesList[0].price) +
         (datesList.length > 1 ? ' <span>· ' + datesList.length + ' dátumy v mriežke</span>' : '') + '</div>'
@@ -864,7 +881,8 @@
       ? '<div class="deal-mix mix-' + esc(wMix.type) + '">⚠ ' + esc(CABIN_MIX_LABELS[wMix.type] || 'Mixed cabin') + '</div>'
       : '';
     var wVar = w.variants || {};
-    var hasVars = !!(variantPrice(wVar.business_ow) || variantPrice(wVar.business_economy) || variantPrice(wVar.business_premium));
+    var wExpired = !!w.out_date && String(w.out_date) <= todayIso();
+    var hasVars = !wExpired && !!(variantPrice(wVar.business_ow) || variantPrice(wVar.business_economy) || variantPrice(wVar.business_premium));
     var wVarsHtml = '';
     if (hasVars) {
       function vcell(label, val, active, title) {
@@ -1370,12 +1388,15 @@
       : '';
     var datesHtml = '';
     if (isWatch && Array.isArray(item.dates) && item.dates.length) {
-      var drows = item.dates.map(function (x) {
-        var nn = nightsBetween(x.out_date, x.ret_date);
-        return '<div class="drow"><span>' + esc(fmtDate(x.out_date)) + ' – ' + esc(fmtDate(x.ret_date)) +
-          (nn ? ' · ' + esc(nightsLabel(nn)) : '') + '</span><b>' + fmtPrice(x.price) + '</b></div>';
-      }).join('');
-      datesHtml = '<div class="dates-block"><div class="dates-title">Cenová mriežka – najlacnejšie dátumy z našich kontrol</div>' + drows + '</div>';
+      var wdates = item.dates.filter(function (x) { return x && x.out_date && String(x.out_date) > todayIso(); });
+      if (wdates.length) {
+        var drows = wdates.map(function (x) {
+          var nn = nightsBetween(x.out_date, x.ret_date);
+          return '<div class="drow"><span>' + esc(fmtDate(x.out_date)) + ' – ' + esc(fmtDate(x.ret_date)) +
+            (nn ? ' · ' + esc(nightsLabel(nn)) : '') + '</span><b>' + fmtPrice(x.price) + '</b></div>';
+        }).join('');
+        datesHtml = '<div class="dates-block"><div class="dates-title">Cenová mriežka – najlacnejšie dátumy z našich kontrol</div>' + drows + '</div>';
+      }
     }
     var altsBlock = '';
     if (isWatch && Array.isArray(item.airline_options) && item.airline_options.length) {

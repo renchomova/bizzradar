@@ -748,6 +748,55 @@ class WatchDatesStateTests(unittest.TestCase):
         self.assertIn("/travel/flights/search?tfs=", rows[0]["link"])  # business + dátumy, nie economy q=
 
 
+class DealValidityTests(unittest.TestCase):
+    def _raw(self, out="2026-12-30", ret="2027-01-05"):
+        return {"departure_airport_code": "VIE", "arrival_airport_code": "VXE", "price": 468,
+                "average_price": 2000, "discount_percentage": 77, "name": "VXE", "country": "",
+                "airline": "Austrian Airlines", "stops": 0, "flight_duration": 400,
+                "outbound_date": out, "return_date": ret}
+
+    def test_departure_today_or_past_is_invalid(self):
+        cfg = test_cfg()
+        self.assertFalse(scraper.deal_is_valid({"out_date": "2026-12-30", "ret_date": "2027-01-05"}, date(2026, 12, 30), cfg))
+        self.assertFalse(scraper.deal_is_valid({"out_date": "2026-12-29", "ret_date": "2027-01-05"}, date(2026, 12, 30), cfg))
+        self.assertTrue(scraper.deal_is_valid({"out_date": "2026-12-31", "ret_date": "2027-01-05"}, date(2026, 12, 30), cfg))
+        self.assertFalse(scraper.deal_is_valid({"out_date": "2027-01-05", "ret_date": "2027-01-05"}, date(2026, 12, 30), cfg))
+
+    def test_filter_deals_drops_today_departure(self):
+        cfg = test_cfg()
+        debug = {}
+        res = scraper.filter_deals([self._raw()], cfg, {}, {}, "2026-12-30T06:30:00Z",
+                                   debug=debug, today=date(2026, 12, 30))
+        self.assertEqual(res, [])
+        self.assertEqual(debug.get("departs_too_soon"), 1)
+        res2 = scraper.filter_deals([self._raw("2027-02-10", "2027-02-20")], cfg, {}, {},
+                                    "2026-12-30T06:30:00Z", today=date(2026, 12, 30))
+        self.assertEqual(len(res2), 1)
+
+    def test_merge_deal_buckets_prunes_expired(self):
+        cfg = test_cfg()
+        buckets = {"VIE": {"deals": [
+            {"out_date": "2026-12-29", "ret_date": "2027-01-05", "score": 80, "price": 1000},
+            {"out_date": "2027-02-10", "ret_date": "2027-02-20", "score": 70, "price": 1200},
+        ]}}
+        merged = scraper.merge_deal_buckets(cfg, buckets, date(2026, 12, 30))
+        self.assertEqual(len(merged), 1)
+        self.assertEqual(merged[0]["out_date"], "2027-02-10")
+
+    def test_watch_rows_filters_past_dates(self):
+        cfg = test_cfg()
+        cfg["watchlist"] = [{"id": "vie-bkk", "label": "Bangkok", "origin": "VIE", "destination": "BKK",
+                             "cabin": "business", "max_price": 2000}]
+        state = {"watch": {"vie-bkk": {"price": 2000, "out_date": "2027-02-10", "ret_date": "2027-02-20",
+                                       "detail": {}, "checked_at": "2026-12-30T06:30:00Z"}},
+                 "watch_dates": {"vie-bkk": {
+                     "2026-12-29": {"out_date": "2026-12-29", "ret_date": "2027-01-08", "price": 1500, "at": "2026-12-29T06:30:00Z"},
+                     "2027-02-10": {"out_date": "2027-02-10", "ret_date": "2027-02-20", "price": 2000, "at": "2026-12-30T06:30:00Z"},
+                 }}}
+        rows = scraper.watch_rows(cfg, state, date(2026, 12, 30))
+        self.assertEqual([d["out_date"] for d in rows[0]["dates"]], ["2027-02-10"])
+
+
 class WatchVariantTests(unittest.TestCase):
     @staticmethod
     def _resp(price, frm, to, cls="Business"):

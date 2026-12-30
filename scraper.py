@@ -433,9 +433,26 @@ def record_history(history: dict, origin: str, destination: str, cabin: str,
     entry["points"] = points[-180:]
 
 
+def deal_is_valid(deal: dict, today: date, cfg: dict | None = None) -> bool:
+    """Platná letenka: odlet musí byť aspoň o min_lead_days po dnešku (nie dnes ani v minulosti)."""
+    out_dt = _parse_day(deal.get("out_date"))
+    if out_dt is None:
+        return False
+    lead = int((cfg or {}).get("deals", {}).get("min_lead_days", 1) or 0)
+    if out_dt < today + timedelta(days=lead):
+        return False
+    ret_dt = _parse_day(deal.get("ret_date"))
+    if ret_dt is not None and ret_dt <= out_dt:
+        return False
+    return True
+
+
 def filter_deals(raw_deals: list, cfg: dict, history: dict, discovered: dict,
-                 found_at: str, debug: dict | None = None) -> list:
+                 found_at: str, debug: dict | None = None,
+                 today: date | None = None) -> list:
     """Prefiltruje a ohodnotí deals; vráti najlepšie ponuky (max keep_per_origin na letisko)."""
+    if today is None:
+        today = _parse_day(str(found_at or "")[:10]) or date.today()
     def bump(reason: str) -> None:
         if debug is not None:
             debug[reason] = debug.get(reason, 0) + 1
@@ -478,6 +495,9 @@ def filter_deals(raw_deals: list, cfg: dict, history: dict, discovered: dict,
                 continue
             if deal["price"] > max_price:
                 bump("too_expensive")
+                continue
+            if not deal_is_valid(deal, today, cfg):
+                bump("departs_too_soon")
                 continue
             if deal["discount"] < min_discount:
                 bump("low_discount")
@@ -601,7 +621,7 @@ def fetch_deals(cfg: dict, state: dict, history: dict, today: date,
                       "| −", raw.get("discount_percentage"), "% | stops", raw.get("stops"),
                       "| min", raw.get("flight_duration"))
     debug: dict = {}
-    result = filter_deals(all_deals, cfg, history, {}, found_at, debug=debug)
+    result = filter_deals(all_deals, cfg, history, {}, found_at, debug=debug, today=today)
     state["last_debug"] = {"deals_raw": raw_total, "deal_filter": debug}
     print("deals filter:", json.dumps(debug, ensure_ascii=False))
     return result
@@ -1587,10 +1607,12 @@ def fetch_watchlist(cfg: dict, state: dict, history: dict, today: date,
             if best is None or price < best[0]:
                 best = (price, option, dep, ret, data.get("price_insights") or {})
 
-        # orež mriežku na 12 najnovších dátumov
+        # orež mriežku na 12 najnovších dátumov a zahoď už odletané dátumy
         if route.get("id") in watch_dates:
             ordered = sorted(watch_dates[route.get("id")].values(),
-                             key=lambda x: x.get("at") or "", reverse=True)[:12]
+                             key=lambda x: x.get("at") or "", reverse=True)
+            ordered = [x for x in ordered
+                       if (_parse_day(x.get("out_date")) or today) >= today + timedelta(days=1)][:12]
             watch_dates[route.get("id")] = {x["out_date"]: x for x in ordered}
 
         threshold = int(route.get("max_price", 10 ** 9))
@@ -1791,7 +1813,7 @@ def _safe_dt(value: Any) -> datetime | None:
 # --------------------------------------------------------------------------- #
 # Zostavenie payloadu pre web + email
 # --------------------------------------------------------------------------- #
-def watch_rows(cfg: dict, state: dict) -> list:
+def watch_rows(cfg: dict, state: dict, today: date | None = None) -> list:
     rows = []
     dates_all = state.get("watch_dates") or {}
     for route in cfg.get("watchlist", []):
@@ -1803,7 +1825,11 @@ def watch_rows(cfg: dict, state: dict) -> list:
                       if any_origin and saved.get("origin") else route_origin)
         pool = [str(o).upper() for o in cfg.get("watchlist_origins", ["VIE", "BUD", "PRG", "KSC"])]
         dates_map = dates_all.get(rid) or {}
-        dates_list = sorted(dates_map.values(), key=lambda x: (x.get("price") or 10 ** 9))[:8]
+        dates_list = sorted(dates_map.values(), key=lambda x: (x.get("price") or 10 ** 9))
+        if today is not None:
+            dates_list = [x for x in dates_list
+                          if (_parse_day(x.get("out_date")) or today) >= today + timedelta(days=1)]
+        dates_list = dates_list[:8]
         all_variants = (state.get("watch_variants") or {}).get(rid) or {}
         cur_pair = f"{saved.get('out_date') or ''}|{saved.get('ret_date') or ''}"
         variants = {
@@ -1877,12 +1903,14 @@ def carry_over_fields(deals: list, prev_payload: dict) -> None:
             deal["prev_price"] = None
 
 
-def merge_deal_buckets(cfg: dict, buckets: dict) -> list:
+def merge_deal_buckets(cfg: dict, buckets: dict, today: date | None = None) -> list:
     """Spojí posledné snapshoty deals po letiskách (rotácia behov zachová všetky letiská)."""
     out = []
     for origin in [str(o).upper() for o in cfg.get("deals", {}).get("origins", [])]:
         bucket = buckets.get(origin) or {}
         for deal in bucket.get("deals") or []:
+            if today is not None and not deal_is_valid(deal, today, cfg):
+                continue
             out.append(dict(deal))
     out.sort(key=lambda d: (-d.get("score", 0), d.get("price", 0)))
     return out
@@ -2026,7 +2054,7 @@ def main(argv: list | None = None) -> int:
                 for origin in origins_plan:
                     buckets[origin] = {"fetched_at": fetched_at,
                                        "deals": [d for d in fresh_deals if d["origin"] == origin]}
-                deals = merge_deal_buckets(cfg, buckets)
+                deals = merge_deal_buckets(cfg, buckets, today)
             else:
                 deals = prev_deals
             prune_enrichment(state, deals)
@@ -2066,10 +2094,17 @@ def main(argv: list | None = None) -> int:
     max_items = int(cfg.get("notifications", {}).get("max_items", 8))
     alerts_to_send = alerts[:max_items]
 
+    # vyčisti staré letenky (odlet dnes/v minulosti) z bucketov aj z payloadu
+    for bucket in (state.get("deals_by_origin") or {}).values():
+        if isinstance(bucket, dict):
+            bucket["deals"] = [d for d in (bucket.get("deals") or [])
+                               if isinstance(d, dict) and deal_is_valid(d, today, cfg)]
+    deals = [d for d in deals if deal_is_valid(d, today, cfg)]
+
     carry_over_fields(deals, prev_payload)
     for d in deals:
         d["error_fare"] = is_error_fare(d)
-    payload = build_payload(deals, watch_rows(cfg, state), history, state, cfg, usage)
+    payload = build_payload(deals, watch_rows(cfg, state, today), history, state, cfg, usage)
     # alerty neukladáme do payloadu (sú to len novinky tohto behu)
 
     state["last_run_at"] = iso_now()
