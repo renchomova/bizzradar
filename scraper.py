@@ -1431,6 +1431,90 @@ def deal_cabin_for_run(cfg: dict, today: date, now: datetime | None = None) -> s
     return "first" if idx % every == 0 else "business"
 
 
+def deal_monthly_budget(cfg: dict, today: date) -> int:
+    """Koľko deals requestov sa zmestí do mesiaca po odpočítaní watchlistu a enrichu."""
+    cap = int(cfg.get("budget", {}).get("monthly_requests", 245))
+    month_start = today.replace(day=1)
+    watch = watch_reserve_requests(cfg, month_start)
+    enrich = int(cfg.get("budget", {}).get("enrich_monthly", 0) or 0)
+    return max(0, cap - watch - enrich)
+
+
+def first_class_days_in_month(cfg: dict, today: date) -> set:
+    """Dni v mesiaci, kedy sa popri dennom business behu spraví extra First class call."""
+    fc = cfg.get("deals", {}).get("first_class") or {}
+    if not fc.get("enabled", False):
+        return set()
+    days = days_in_month(today)
+    budget = deal_monthly_budget(cfg, today)
+    extra = max(0, budget - days)  # business 1× každý deň musí ostať
+    n = min(days, int(fc.get("max_calls_per_month", 4) or 0), extra)
+    if n <= 0:
+        return set()
+    return {max(1, min(days, int(round((i + 0.5) * days / n)))) for i in range(n)}
+
+
+def enrich_slot_today(cfg: dict, today: date) -> bool:
+    """Rozloží enrich (8 detailov × 3 req = 24/mes) rovnomerne do ~8 dní v mesiaci."""
+    dcfg = cfg.get("deals", {})
+    slots = int(dcfg.get("enrich_calls_per_month", 0) or 0)
+    if slots <= 0:
+        em = int(cfg.get("budget", {}).get("enrich_monthly", 0) or 0)
+        slots = em // 3 if em >= 3 else 0
+    if slots <= 0:
+        return False
+    days = days_in_month(today)
+    n = min(slots, days)
+    chosen = {max(1, min(days, int(round((i + 0.5) * days / n)))) for i in range(n)}
+    return today.day in chosen
+
+
+def plan_deal_run(cfg: dict, state: dict, today: date,
+                  now: datetime | None = None) -> tuple[str | None, list[str]]:
+    """Denný režim (šetrí requesty a drží čerstvé dáta každý deň):
+
+    - každý deň 1× business deals (rotácia VIE → BUD → PRG),
+    - pár dní v mesiaci (max_calls_per_month, napr. 4) extra First class call na 2. behu,
+    - celkový počet deals requestov = deal_monthly_budget (35 = 31 business + 4 first).
+    """
+    dcfg = cfg.get("deals", {})
+    if not dcfg.get("enabled", True):
+        return None, []
+    origins = [str(o).upper() for o in dcfg.get("origins", [])]
+    if not origins:
+        return None, []
+    cap = int(cfg.get("budget", {}).get("monthly_requests", 245))
+    used = int(_usage(state, today).get("requests", 0))
+    reserve_watch = watch_reserve_requests(cfg, today)
+    if state.get("watch_last_run_date") == today.isoformat():
+        per_day = len(cfg.get("watchlist") or []) * max(1, int(cfg.get("watch_samples_per_run", 0) or 1))
+        reserve_watch = max(0, reserve_watch - per_day)
+    reserve = reserve_watch + enrich_reserve_requests(cfg, state, today)
+    avail = cap - used - reserve
+    if avail <= 0:
+        return None, []
+    now = now or now_utc()
+    runs_per_day = max(1, int(dcfg.get("runs_per_day", 2)))
+    run_idx = (0 if now.hour < 12 else 1) if runs_per_day >= 2 else 0
+    fc = dcfg.get("first_class") or {}
+    first_days = first_class_days_in_month(cfg, today)
+    cabin = "business"
+    if run_idx == 1:
+        if fc.get("enabled", False) and today.day in first_days:
+            cabin = "first"
+        else:
+            return None, []
+    elif runs_per_day == 1 and fc.get("enabled", False) and today.day in first_days:
+        cabin = "first"
+    if cabin == "first":
+        cur = int(state.get("first_class_cursor") or 0)
+        origin = origins[cur % len(origins)]
+        state["first_class_cursor"] = cur + 1
+        return cabin, [origin]
+    slot = (today.toordinal() - 1) % len(origins)
+    return cabin, [origins[slot]]
+
+
 def plan_deal_origins(cfg: dict, state: dict, today: date,
                       now: datetime | None = None) -> list:
     """Rozdelí mesačný rozpočet medzi behy; pri tesnom rozpočte rotuje letiská podľa slotu."""
@@ -2072,7 +2156,14 @@ def main(argv: list | None = None) -> int:
     deals = [] if do_deals else prev_deals
     watch_hits = []
     if do_deals:
-        origins_plan = plan_deal_origins(cfg, state, today)
+        origins_plan = []
+        deal_cabin = None
+        if cfg.get("deals", {}).get("daily_fresh", False):
+            deal_cabin, origins_plan = plan_deal_run(cfg, state, today)
+        else:
+            origins_plan = plan_deal_origins(cfg, state, today)
+            if origins_plan:
+                deal_cabin = deal_cabin_for_run(cfg, today)
         all_origins = [str(o).upper() for o in cfg.get("deals", {}).get("origins", [])]
         if not origins_plan:
             print("deals: rozpočet na tento mesiac je vyčerpaný – preskakujem")
@@ -2081,13 +2172,9 @@ def main(argv: list | None = None) -> int:
             print(f"deals: rozpočet je tesný → tento beh letiská: {','.join(origins_plan)}")
         try:
             if origins_plan:
-                deal_cabin = deal_cabin_for_run(cfg, today)
                 fresh_deals = fetch_deals(cfg, state, history, today, origins=origins_plan, cabin=deal_cabin)
                 print(f"deals: {len(fresh_deals)} ponúk z {','.join(origins_plan)} [{deal_cabin}] "
                       f"(requesty celkovo: {usage.get('requests')})")
-                if fresh_deals:
-                    enriched = enrich_deals(fresh_deals, cfg, state, today)
-                    print(f"enrich: {enriched} nových detailov (requesty celkovo: {usage.get('requests')})")
                 # verdikt s Google price insights (hladina ceny) + vlastnou históriou
                 for d in fresh_deals:
                     key = route_key(d["origin"], d["destination"], d.get("cabin", "business"))
@@ -2121,6 +2208,7 @@ def main(argv: list | None = None) -> int:
                 cfg, state, history, today, only_route=args.route,
                 price_only=bool(cfg.get("watch_price_only", False)) and args.mode == "auto" and not args.route,
             )
+            state["watch_last_run_date"] = today.isoformat()
             print(f"watchlist: {len(watch_hits)} hitov (requesty celkovo: {usage.get('requests')})")
         except BudgetExceeded as exc:
             print(f"! watchlist: {exc}", file=sys.stderr)
@@ -2141,6 +2229,15 @@ def main(argv: list | None = None) -> int:
     alerts.sort(key=lambda x: (-x.get("score", 0), x["price"]))
     max_items = int(cfg.get("notifications", {}).get("max_items", 8))
     alerts_to_send = alerts[:max_items]
+
+    # enrich (detaily/batožina) len v enrich slot dňoch – rozložené cez mesiac, nie na začiatku
+    if deals and enrich_slot_today(cfg, today):
+        try:
+            enriched = enrich_deals(deals, cfg, state, today)
+            if enriched:
+                print(f"enrich: {enriched} nových detailov (requesty celkovo: {usage.get('requests')})")
+        except BudgetExceeded as exc:
+            print(f"! enrich: {exc}", file=sys.stderr)
 
     # vyčisti staré letenky (odlet dnes/v minulosti) z bucketov aj z payloadu
     for bucket in (state.get("deals_by_origin") or {}).values():

@@ -833,6 +833,72 @@ class FirstClassTests(unittest.TestCase):
         self.assertEqual(len(merged), 2)
 
 
+class DailyFreshPlanTests(unittest.TestCase):
+    def test_month_budget_and_days(self):
+        cfg = test_cfg()
+        cfg["budget"]["monthly_requests"] = 245
+        cfg["budget"]["enrich_monthly"] = 24
+        self.assertEqual(scraper.deal_monthly_budget(cfg, date(2027, 1, 1)), 35)
+        self.assertEqual(scraper.first_class_days_in_month(cfg, date(2027, 1, 1)), {4, 12, 19, 27})
+        enrich_days = [d for d in range(1, 32) if scraper.enrich_slot_today(cfg, date(2027, 1, d))]
+        self.assertEqual(enrich_days, [2, 6, 10, 14, 17, 21, 25, 29])
+
+    def test_daily_business_every_day_plus_first_and_stays_in_cap(self):
+        from datetime import timedelta
+        cfg = test_cfg()
+        cfg["budget"]["monthly_requests"] = 245
+        cfg["budget"]["enrich_monthly"] = 24
+        state = {}
+        business = first = 0
+        business_days = set()
+        today = date(2027, 1, 1)
+        while today <= date(2027, 1, 31):
+            morning = datetime(today.year, today.month, today.day, 6, 30, tzinfo=timezone.utc)
+            cab, origins = scraper.plan_deal_run(cfg, state, today, morning)
+            if cab:
+                self.assertEqual(len(origins), 1)
+                scraper._usage(state, today)["requests"] += 1
+                if cab == "business":
+                    business += 1
+                    business_days.add(today.day)
+                else:
+                    first += 1
+            # watch 6 requestov
+            scraper._usage(state, today)["requests"] += 6
+            state["watch_last_run_date"] = today.isoformat()
+            if scraper.enrich_slot_today(cfg, today):
+                eu = state.setdefault("enrich_usage", {})
+                if eu.get("month") != "2027-01":
+                    eu.clear(); eu["month"] = "2027-01"; eu["requests"] = 0
+                eu["requests"] = eu.get("requests", 0) + 3
+                scraper._usage(state, today)["requests"] += 3
+            evening = datetime(today.year, today.month, today.day, 18, 30, tzinfo=timezone.utc)
+            cab, origins = scraper.plan_deal_run(cfg, state, today, evening)
+            if cab:
+                scraper._usage(state, today)["requests"] += 1
+                if cab == "business":
+                    business += 1; business_days.add(today.day)
+                else:
+                    first += 1
+            today += timedelta(days=1)
+        self.assertEqual(len(business_days), 31)   # business deals čerstvé každý deň
+        self.assertEqual(business, 31)
+        self.assertEqual(first, 4)
+        self.assertEqual(state["usage"]["requests"], 245)
+
+    def test_first_disabled_means_business_only_daily(self):
+        cfg = test_cfg()
+        cfg["budget"]["monthly_requests"] = 245
+        cfg["budget"]["enrich_monthly"] = 24
+        cfg["deals"]["first_class"]["enabled"] = False
+        state = {}
+        self.assertEqual(scraper.first_class_days_in_month(cfg, date(2027, 1, 1)), set())
+        cab, origins = scraper.plan_deal_run(cfg, state, date(2027, 1, 4),
+                                             datetime(2027, 1, 4, 18, 30, tzinfo=timezone.utc))
+        self.assertIsNone(cab)
+        self.assertEqual(origins, [])
+
+
 class DealValidityTests(unittest.TestCase):
     def _raw(self, out="2026-12-30", ret="2027-01-05"):
         return {"departure_airport_code": "VIE", "arrival_airport_code": "VXE", "price": 468,

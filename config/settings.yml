@@ -17,13 +17,15 @@ budget:
 deals:
   enabled: true
   cabins: [business]          # neskôr pridaj "economy" (pozor: každá kabína = +1 request/letisko)
-  # First class radar: každý n-tý deals beh skontroluje First namiesto Business (rovnaký 1 request/origin)
+  # First class radar: pár extra callov mesačne popri dennom business behu (žiadny extra rozpočet).
   # Zobrazí celú First letenku len v "super cene" okolo 3000 € (strop + min. zľava).
   first_class:
     enabled: true
-    every_n_runs: 3           # každý 3. beh = First class (1/3 deals requestov; business ostáva 2/3)
+    max_calls_per_month: 4   # extra First class call (2. beh dňa) ~4×/mes; business beží každý deň
     max_price: 3300           # € strop pre First class deal (super cena okolo 3000)
     min_discount: 20          # % pod bežnou cenou pre First class
+  daily_fresh: true           # 1 business deals call KAŽDÝ deň (rotácia VIE→BUD→PRG) + First extra dni
+  enrich_calls_per_month: 8   # enrich 1 detail (3 req) v 8 dňoch v mesiaci = 24 req rozložených cez mesiac
   origins: [VIE, BUD, PRG]    # KSC má len krátke lety (< 5 h) → v deals nemá zmysel
   runs_per_day: 2             # 2 behy denne (06:30 a 18:30 UTC) → rotácia VIE → BUD → PRG
   max_origins_per_run: 1      # strop requestov na beh – šetrí tokeny
