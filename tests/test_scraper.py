@@ -748,6 +748,91 @@ class WatchDatesStateTests(unittest.TestCase):
         self.assertIn("/travel/flights/search?tfs=", rows[0]["link"])  # business + dátumy, nie economy q=
 
 
+class FirstClassTests(unittest.TestCase):
+    def _raw(self, price=3100, avg=8000, disc=61, out="2027-03-10", ret="2027-03-20"):
+        return {"departure_airport_code": "VIE", "arrival_airport_code": "DXB", "price": price,
+                "average_price": avg, "discount_percentage": disc, "name": "Dubaj", "country": "UAE",
+                "airline": "Qatar Airways", "stops": 1, "flight_duration": 600,
+                "outbound_date": out, "return_date": ret}
+
+    def test_first_class_classification(self):
+        pure = scraper.classify_cabin_mix([
+            {"travel_class": "First Class", "duration": 600},
+            {"travel_class": "First Class", "duration": 120},
+        ])
+        self.assertEqual(pure["type"], "pure_first")
+        mix = scraper.cabin_mix_from_detail({"segments": [
+            {"travel_class": "First Class", "duration": 240},
+            {"travel_class": "Business Class", "duration": 600},
+        ]})
+        self.assertEqual(mix["type"], "first_mix")
+        self.assertTrue(mix["outbound_mixed"])
+        self.assertEqual(mix["first_minutes"], 240)
+        # First v návrate
+        d = {"segments": [{"travel_class": "Business", "duration": 600}],
+             "return_segments": [{"travel_class": "First", "duration": 400}]}
+        m = scraper.cabin_mix_from_detail(d)
+        self.assertEqual(m["type"], "first_mix")
+        self.assertTrue(m["return_mixed"])
+        self.assertFalse(m["outbound_mixed"])
+
+    def test_first_deal_filters_price_and_discount(self):
+        cfg = test_cfg()
+        cfg["deals"]["first_class"] = {"enabled": True, "max_price": 3300, "min_discount": 20}
+        ok = scraper.filter_deals([self._raw(price=3100, avg=8000, disc=61)], cfg, {}, {},
+                                  "2026-12-30T06:30:00Z", today=date(2026, 12, 30), cabins=["first"])
+        self.assertEqual(len(ok), 1)
+        self.assertEqual(ok[0]["cabin"], "first")
+        self.assertEqual(ok[0]["price"], 3100)
+        # 3500 € > strop 3300 pre first
+        too_expensive = scraper.filter_deals([self._raw(price=3500, avg=8000, disc=56)], cfg, {}, {},
+                                             "2026-12-30T06:30:00Z", today=date(2026, 12, 30), cabins=["first"])
+        self.assertEqual(too_expensive, [])
+        # malá zľava (<20 %) pre first
+        low_disc = scraper.filter_deals([self._raw(price=3100, avg=3500, disc=11)], cfg, {}, {},
+                                        "2026-12-30T06:30:00Z", today=date(2026, 12, 30), cabins=["first"])
+        self.assertEqual(low_disc, [])
+
+    def test_deal_cabin_rotation(self):
+        cfg = test_cfg()
+        cfg["deals"]["runs_per_day"] = 2
+        cfg["deals"]["first_class"] = {"enabled": True, "every_n_runs": 3}
+        from datetime import datetime, timezone
+        seq = []
+        for day in (1, 2, 3):
+            for hour in (6, 18):
+                seq.append(scraper.deal_cabin_for_run(cfg, date(2027, 1, day),
+                                                      datetime(2027, 1, day, hour, 30, tzinfo=timezone.utc)))
+        self.assertEqual(seq.count("first"), 2)   # 1/3 behov (6 behov → 2 first)
+        self.assertEqual(seq.count("business"), 4)
+
+    def test_fetch_deals_first_uses_travel_class_4(self):
+        from unittest import mock
+        cfg = test_cfg()
+        cfg["deals"]["first_class"] = {"enabled": True, "max_price": 3300, "min_discount": 20}
+        state = {}
+        with mock.patch.object(scraper, "serpapi_search", return_value={"deals": [self._raw()]}) as m:
+            deals = scraper.fetch_deals(cfg, state, {}, date(2026, 12, 30), origins=["VIE"], cabin="first")
+        params = m.call_args[0][0]
+        self.assertEqual(params["travel_class"], 4)
+        self.assertEqual(params["engine"], "google_flights_deals")
+        self.assertEqual(m.call_count, 1)
+        self.assertEqual(len(deals), 1)
+        self.assertEqual(deals[0]["cabin"], "first")
+
+    def test_merge_buckets_preserves_business_and_first(self):
+        cfg = test_cfg()
+        buckets = {
+            "VIE|business": {"origin": "VIE", "cabin": "business", "deals": [
+                {"out_date": "2027-03-10", "ret_date": "2027-03-20", "score": 60, "price": 1500, "cabin": "business"}]},
+            "VIE|first": {"origin": "VIE", "cabin": "first", "deals": [
+                {"out_date": "2027-03-10", "ret_date": "2027-03-20", "score": 70, "price": 3100, "cabin": "first"}]},
+        }
+        merged = scraper.merge_deal_buckets(cfg, buckets, date(2026, 12, 30))
+        self.assertEqual({d["cabin"] for d in merged}, {"business", "first"})
+        self.assertEqual(len(merged), 2)
+
+
 class DealValidityTests(unittest.TestCase):
     def _raw(self, out="2026-12-30", ret="2027-01-05"):
         return {"departure_airport_code": "VIE", "arrival_airport_code": "VXE", "price": 468,

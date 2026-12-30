@@ -234,15 +234,25 @@
   var CABIN_MIX_LABELS = {
     eco_feeder_business: 'Economy prípoj + Business',
     premium_mix: 'Mix s Premium Economy',
+    first_mix: 'First + Business',
     long_eco_mix: 'Hlavný let Economy',
     mixed_other: 'Mixed cabin'
   };
   var CABIN_MIX_SHORT = {
     eco_feeder_business: 'BUSINESS + ECONOMY PRÍPOJ',
     premium_mix: 'BUSINESS + PREMIUM ECONOMY',
+    first_mix: 'FIRST + BUSINESS',
     long_eco_mix: 'ECONOMY + BUSINESS',
     mixed_other: 'MIX KABÍN'
   };
+
+  function mixLabel(m) {
+    if (!m) return '';
+    if (m.type === 'first_mix') {
+      return (m.lower_classes && m.lower_classes.length) ? 'Mix s First' : 'First + Business';
+    }
+    return CABIN_MIX_LABELS[m.type] || 'Mixed cabin';
+  }
 
   function cabinKeyOfClass(ts) {
     var c = String(ts || '').toLowerCase();
@@ -269,7 +279,13 @@
       return x.dur <= 180 || (total && x.dur / total <= 0.25);
     });
     var typ = 'pure_business';
-    if (lower.length) {
+    var hasFirst = mins.first > 0;
+    var hasOther = (mins.business + mins.economy + mins.premium_economy) > 0;
+    if (hasFirst && !hasOther) {
+      typ = 'pure_first';
+    } else if (hasFirst) {
+      typ = 'first_mix';
+    } else if (lower.length) {
       if (longestKey === 'business' && mins.economy > 0 && ecoShort && mins.economy >= mins.premium_economy) {
         typ = 'eco_feeder_business';
       } else if (longestKey === 'business' && mins.premium_economy > 0) {
@@ -284,15 +300,17 @@
     }
     var lowerKeys = [];
     lower.forEach(function (x) { if (lowerKeys.indexOf(x.key) === -1) lowerKeys.push(x.key); });
+    var dirItems = lower.concat(hasFirst && hasOther ? items.filter(function (x) { return x.key === 'first'; }) : []);
     return {
       type: typ,
       business_minutes: mins.business,
       economy_minutes: mins.economy,
       premium_minutes: mins.premium_economy,
+      first_minutes: mins.first,
       total_minutes: total,
       lower_classes: lowerKeys,
-      outbound_mixed: lower.some(function (x) { return x.dir === 'out'; }),
-      return_mixed: lower.some(function (x) { return x.dir === 'ret'; })
+      outbound_mixed: dirItems.some(function (x) { return x.dir === 'out'; }),
+      return_mixed: dirItems.some(function (x) { return x.dir === 'ret'; })
     };
   }
 
@@ -319,6 +337,7 @@
     if (!m) return '';
     if (m.type === 'eco_feeder_business') return 'Dlhý let v Business, krátky prípoj v Economy';
     if (m.type === 'premium_mix') return 'Časť letu je v Premium Economy';
+    if (m.type === 'first_mix') return 'Časť letu je v First triede (vyššia kabína ako Business)';
     if (m.type === 'long_eco_mix') return 'Hlavný let je v Economy, len kratší úsek v Business';
     return 'Kombinácia kabín';
   }
@@ -338,6 +357,12 @@
     if (mix.type === 'premium_mix') {
       return '<div class="cabin-warn cabin-warn-mix">⚠ <b>Mix kabín:</b> časť letu je v Premium Economy' +
         esc(where) + ' – over batožinu a služby.</div>';
+    }
+    if (mix.type === 'first_mix') {
+      return '<div class="cabin-warn cabin-warn-first">✨ <b>First + Business:</b> časť letu je v First triede (' +
+        esc(fmtDuration(mix.first_minutes)) + ')' +
+        (mix.business_minutes ? ' + Business (' + esc(fmtDuration(mix.business_minutes)) + ')' : '') +
+        esc(where) + ' – vyššia kabína, over úseky pri rezervácii.</div>';
     }
     if (mix.type === 'long_eco_mix') {
       return '<div class="cabin-warn cabin-warn-danger">⚠ <b>Pozor:</b> hlavný let je v Economy, len kratší úsek je Business' +
@@ -569,6 +594,10 @@
           if (mt !== 'pure_business') return false;
         } else if (state.cabinMix === 'eco_feeder') {
           if (mt !== 'eco_feeder_business') return false;
+        } else if (state.cabinMix === 'first') {
+          if (mt !== 'pure_first' && !(d.cabin === 'first' && !mx)) return false;
+        } else if (state.cabinMix === 'first_mix') {
+          if (mt !== 'first_mix') return false;
         } else if (state.cabinMix === 'mixed') {
           if (!mt || mt === 'pure_business' || mt === 'pure_first') return false;
         }
@@ -611,15 +640,20 @@
 
     var verdict = verdictOf(d);
     var mix = cabinMixOf(d);
+    var isFirstDeal = (mix && mix.type === 'pure_first') || d.cabin === 'first';
     var mixBadge = '';
     if (isMixedCabin(mix)) {
-      mixBadge = '<div class="deal-mix mix-' + esc(mix.type) + '" title="' + esc(mixTitle(mix)) + '">⚠ ' +
-        esc(CABIN_MIX_LABELS[mix.type] || 'Mixed cabin') +
+      mixBadge = '<div class="deal-mix mix-' + esc(mix.type) + '" title="' + esc(mixTitle(mix)) + '">' +
+        (mix.type === 'first_mix' ? '✨ ' : '⚠ ') +
+        esc(mixLabel(mix)) +
         (mix.return_mixed && !mix.outbound_mixed ? ' (spiatočná)' : '') + '</div>';
     }
+    var firstBadge = isFirstDeal && !isMixedCabin(mix)
+      ? '<div class="deal-first" title="Celá letenka vo First triede">👑 First trieda</div>'
+      : '';
     var routeCabin = isMixedCabin(mix)
       ? esc(CABIN_MIX_SHORT[mix.type] || 'MIX KABÍN')
-      : esc(cabinLabel(d.cabin).toUpperCase());
+      : (isFirstDeal ? 'FIRST' : esc(cabinLabel(d.cabin).toUpperCase()));
     var aircraft = d.aircraft_summary
       ? '<div class="deal-aircraft">' + PLANE_SVG + '<span>' + esc(d.aircraft_summary) + '</span></div>'
       : '';
@@ -644,7 +678,7 @@
           '<div class="deal-dates">' + esc(fmtDate(d.out_date)) + (d.ret_date ? ' – ' + esc(fmtDate(d.ret_date)) : '') + '</div>' +
           '<div class="deal-meta">' + meta.join('') + '</div>' +
           aircraft +
-          mixBadge +
+          mixBadge + firstBadge +
           '<div class="deal-route">' + esc(d.origin) + ' → ' + esc(d.destination) + ' · ' + routeCabin + '</div>' +
           '<div class="deal-actions">' +
             '<button type="button" class="deal-btn secondary" data-detail="' + esc(d.id) + '">Detaily letu</button>' +
@@ -878,8 +912,9 @@
       : '';
     var wMix = cabinMixOf(w);
     var wMixHtml = isMixedCabin(wMix)
-      ? '<div class="deal-mix mix-' + esc(wMix.type) + '">⚠ ' + esc(CABIN_MIX_LABELS[wMix.type] || 'Mixed cabin') + '</div>'
-      : '';
+      ? '<div class="deal-mix mix-' + esc(wMix.type) + '">' + (wMix.type === 'first_mix' ? '✨ ' : '⚠ ') + esc(mixLabel(wMix)) + '</div>'
+      : ((wMix && wMix.type === 'pure_first') || w.cabin === 'first'
+        ? '<div class="deal-first">👑 First trieda</div>' : '');
     var wVar = w.variants || {};
     var wExpired = !!w.out_date && String(w.out_date) <= todayIso();
     var hasVars = !wExpired && !!(variantPrice(wVar.business_ow) || variantPrice(wVar.business_economy) || variantPrice(wVar.business_premium));
@@ -1038,7 +1073,8 @@
     var hash = cabinHashes[path + '/' + slug] || hashes[path + '/' + slug] || '';
     var label = ck === 'premium_economy'
       ? 'Premium economy seat mapa ↗'
-      : (ck === 'economy' ? 'Economy seat mapa ↗' : 'Business seat mapa ↗');
+      : (ck === 'economy' ? 'Economy seat mapa ↗'
+        : (ck === 'first' ? 'First seat mapa ↗' : 'Business seat mapa ↗'));
     if (!hash) label = 'Seat mapa na SeatMaps.com ↗';
     return {
       href: base + slug + '/' + (hash ? '#' + hash : ''),
@@ -1262,10 +1298,10 @@
     // náš orientačný layout je len pre business; pre economy/premium economy ho neukazujeme
     var layout = isBusiness ? seatLayout(seg.airline, seg.airplane) : null;
     var sm = seg.airplane ? seatmapsLink(seg.airline, seg.airplane, ck) : null;
-    var seatCabinQuery = isBusiness ? 'business' : (ck === 'premium_economy' ? 'premium economy' : 'economy');
+    var seatCabinQuery = isBusiness ? 'business' : (ck === 'premium_economy' ? 'premium economy' : (ck === 'first' ? 'first class' : 'economy'));
     var seatQuery = encodeURIComponent([seg.airline || '', seg.airplane || '', seatCabinQuery, 'seat map'].join(' ').trim());
     var seatHref = (sm && sm.href) || ('https://www.google.com/search?q=' + seatQuery);
-    var seatFallbackLabel = isBusiness ? 'Business seat mapa ↗' : (ck === 'premium_economy' ? 'Premium economy seat mapa ↗' : 'Economy seat mapa ↗');
+    var seatFallbackLabel = isBusiness ? 'Business seat mapa ↗' : (ck === 'premium_economy' ? 'Premium economy seat mapa ↗' : (ck === 'first' ? 'First seat mapa ↗' : 'Economy seat mapa ↗'));
     var seatLabel = sm ? sm.label : seatFallbackLabel;
     var seatTitle = sm ? ('SeatMaps.com – otvorí verziu lietadla' + (sm.matched ? ' s kabínou ' + cabinLabel(ck) : '')) : 'Hľadať seat mapu';
     var seatLink = seg.airplane
@@ -1306,7 +1342,8 @@
     var header = '' +
       '<div class="modal-head">' +
         '<div class="modal-eyebrow">' + (isWatch ? 'Watchlist · ' : 'Deal radar · ') +
-          (mixed ? esc(CABIN_MIX_LABELS[mix.type] || 'Mix kabín') : esc(cabinLabel(item.cabin)) + ' trieda') + '</div>' +
+          (mixed ? esc(mixLabel(mix)) : (item.cabin === 'first' || (mix && mix.type === 'pure_first')
+            ? 'First trieda' : esc(cabinLabel(item.cabin)) + ' trieda')) + '</div>' +
         '<h3 id="modal-title">' + esc(item.city || item.label || item.destination) +
           (item.country ? ' <span>' + esc(item.country) + '</span>' : '') + '</h3>' +
         '<div class="modal-sub">' + esc(item.origin) + ' → ' + esc(item.destination) + ' · ' +
@@ -1371,10 +1408,12 @@
     if (detail.carbon_kg) meta.push('<span>CO₂ ' + esc(detail.carbon_kg) + ' kg</span>');
 
     var cabinNote = mixed
-      ? '<div class="cabin-note"><strong>Mix kabín</strong> – business je len na vybraných úsekoch, na nižšej kabíne platia iné pravidlá (batožina, zmena, sedadlo). Podmienky skontroluj pri rezervácii.</div>'
-      : '<div class="cabin-note">' +
-        '<strong>Business trieda</strong> – pohodlné sedadlo, prioritný nástup a batožina podľa tarify. ' +
-        'Podmienky (batožina, zmena, refundácia) skontroluj pri rezervácii.</div>';
+      ? '<div class="cabin-note"><strong>Mix kabín</strong> – rôzne kabíny na úsekoch, na každej platia iné pravidlá (batožina, zmena, sedadlo). Podmienky skontroluj pri rezervácii.</div>'
+      : (item.cabin === 'first' || (mix && mix.type === 'pure_first')
+        ? '<div class="cabin-note"><strong>First trieda</strong> – najvyššia kabína na celom itinerári, spravidla najviac súkromia a služieb. Podmienky skontroluj pri rezervácii.</div>'
+        : '<div class="cabin-note">' +
+          '<strong>Business trieda</strong> – pohodlné sedadlo, prioritný nástup a batožina podľa tarify. ' +
+          'Podmienky (batožina, zmena, refundácia) skontroluj pri rezervácii.</div>');
     var cabinWarn = cabinWarnHtml(mix);
 
     var v = verdictOf(item);

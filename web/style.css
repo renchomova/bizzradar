@@ -1497,3 +1497,21 @@ button.watch-remove:hover { background: rgba(248, 113, 113, 0.2); border-color: 
 @media (max-width: 740px) {
   .variants-block .var-links a, .variants-block .var-link { min-width: 44px; justify-content: center; }
 }
+
+/* ---------- First class (celá letenka / mix s Business) ---------- */
+.deal-first {
+  display: inline-flex; align-items: center; gap: 4px; align-self: flex-start;
+  font-size: 10.5px; font-weight: 800; letter-spacing: 0.02em; line-height: 1.2;
+  padding: 4px 8px; border-radius: 999px;
+  border: 1px solid rgba(250, 204, 21, 0.55); background: rgba(250, 204, 21, 0.12); color: #fde68a;
+}
+.deal-mix.mix-first_mix {
+  border-color: rgba(250, 204, 21, 0.6); background: rgba(250, 204, 21, 0.13); color: #fde68a;
+}
+.cabin-warn-first {
+  border-color: rgba(250, 204, 21, 0.5) !important; background: rgba(250, 204, 21, 0.1) !important; color: #fde68a !important;
+}
+.watch-row .deal-first { margin-top: 4px; }
+@media (max-width: 740px) {
+  .deal-first { font-size: 10px; padding: 4px 7px; }
+}

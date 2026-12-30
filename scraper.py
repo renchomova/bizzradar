@@ -449,7 +449,7 @@ def deal_is_valid(deal: dict, today: date, cfg: dict | None = None) -> bool:
 
 def filter_deals(raw_deals: list, cfg: dict, history: dict, discovered: dict,
                  found_at: str, debug: dict | None = None,
-                 today: date | None = None) -> list:
+                 today: date | None = None, cabins: list | None = None) -> list:
     """Prefiltruje a ohodnotí deals; vráti najlepšie ponuky (max keep_per_origin na letisko)."""
     if today is None:
         today = _parse_day(str(found_at or "")[:10]) or date.today()
@@ -470,9 +470,20 @@ def filter_deals(raw_deals: list, cfg: dict, history: dict, discovered: dict,
     min_minutes = int(dcfg.get("min_flight_minutes", 0))
     min_score = int(dcfg.get("min_score", 0))
     prefer = {str(a).strip().lower() for a in dcfg.get("prefer_airlines", []) if str(a).strip()}
+    first_cfg = dcfg.get("first_class") or {}
+    cabins_use = [cabins] if isinstance(cabins, str) else (cabins or dcfg.get("cabins", ["business"]))
 
     best: dict = {}
-    for cabin in dcfg.get("cabins", ["business"]):
+    for cabin in cabins_use:
+        if cabin == "first":
+            max_price_c = int(first_cfg.get("max_price", 3300))
+            min_discount_c = float(first_cfg.get("min_discount", min_discount))
+            min_score_c = int(first_cfg.get("min_score", min_score))
+            max_stops_c = int(first_cfg.get("max_stops", max_stops))
+            min_minutes_c = int(first_cfg.get("min_flight_minutes", min_minutes))
+        else:
+            max_price_c, min_discount_c, min_score_c = max_price, min_discount, min_score
+            max_stops_c, min_minutes_c = max_stops, min_minutes
         for raw in raw_deals:
             deal = normalize_deal(raw, cabin, found_at)
             if not deal:
@@ -487,19 +498,19 @@ def filter_deals(raw_deals: list, cfg: dict, history: dict, discovered: dict,
             if deal["destination"] == deal["origin"]:
                 bump("same_origin_destination")
                 continue
-            if deal["stops"] > max_stops:
+            if deal["stops"] > max_stops_c:
                 bump("too_many_stops")
                 continue
-            if deal["flight_minutes"] and deal["flight_minutes"] < min_minutes:
+            if deal["flight_minutes"] and deal["flight_minutes"] < min_minutes_c:
                 bump("too_short")
                 continue
-            if deal["price"] > max_price:
+            if deal["price"] > max_price_c:
                 bump("too_expensive")
                 continue
             if not deal_is_valid(deal, today, cfg):
                 bump("departs_too_soon")
                 continue
-            if deal["discount"] < min_discount:
+            if deal["discount"] < min_discount_c:
                 bump("low_discount")
                 continue
             if deal["nights"] is not None and not (trip_min <= deal["nights"] <= trip_max):
@@ -511,10 +522,10 @@ def filter_deals(raw_deals: list, cfg: dict, history: dict, discovered: dict,
             deal["preferred"] = is_preferred(deal.get("airline"), prefer)
             if deal["preferred"]:
                 deal["score"] = min(100, deal["score"] + 8)
-            if deal["score"] < min_score:
+            if deal["score"] < min_score_c:
                 bump("low_score")
                 continue
-            pair = (deal["origin"], deal["destination"])
+            pair = (deal["origin"], deal["destination"], cabin)
             prev = best.get(pair)
             if prev is None or (deal["score"], -deal["price"]) > (prev["score"], -prev["price"]):
                 best[pair] = deal
@@ -581,16 +592,17 @@ def probe_deals(cfg: dict, state: dict, today: date) -> None:
 
 
 def fetch_deals(cfg: dict, state: dict, history: dict, today: date,
-                origins: list | None = None) -> list:
+                origins: list | None = None, cabin: str | None = None) -> list:
     dcfg = cfg.get("deals", {})
     if not dcfg.get("enabled", True):
         return []
     if origins is None:
         origins = dcfg.get("origins", [])
+    cabins = [cabin] if cabin else dcfg.get("cabins", ["business"])
     found_at = iso_now()
     all_deals: list = []
     raw_total = 0
-    for cabin in dcfg.get("cabins", ["business"]):
+    for cabin in cabins:
         # Poznámka: comma-separated viac letísk v departure_id vracia pre deals
         # nekvalitné výsledky (chýba average_price/discount, len krátke lety),
         # preto voláme deals pre každé letisko samostatne.
@@ -621,7 +633,7 @@ def fetch_deals(cfg: dict, state: dict, history: dict, today: date,
                       "| −", raw.get("discount_percentage"), "% | stops", raw.get("stops"),
                       "| min", raw.get("flight_duration"))
     debug: dict = {}
-    result = filter_deals(all_deals, cfg, history, {}, found_at, debug=debug, today=today)
+    result = filter_deals(all_deals, cfg, history, {}, found_at, debug=debug, today=today, cabins=cabins)
     state["last_debug"] = {"deals_raw": raw_total, "deal_filter": debug}
     print("deals filter:", json.dumps(debug, ensure_ascii=False))
     return result
@@ -833,7 +845,7 @@ def cabin_key(value: str | None) -> str:
 
 
 def classify_cabin_mix(segments: list) -> dict:
-    """Klasifikuje mix kabín v itinerári (Economy prípoj + Business long-haul a pod.).
+    """Klasifikuje mix kabín v itinerári (Economy prípoj + Business, First + Business a pod.).
 
     segments: zoznam dictov s travel_class, duration (min) a voliteľne _dir ('out'/'ret').
     """
@@ -853,8 +865,14 @@ def classify_cabin_mix(segments: list) -> dict:
     eco_segs = [x for x in items if x["key"] == "economy"]
     eco_short = bool(eco_segs) and all(
         x["dur"] <= 180 or (total and x["dur"] / total <= 0.25) for x in eco_segs)
+    has_first = mins["first"] > 0
+    has_other = (mins["business"] + mins["economy"] + mins["premium_economy"]) > 0
     typ = "pure_business"
-    if lower:
+    if has_first and not has_other:
+        typ = "pure_first"
+    elif has_first:
+        typ = "first_mix"
+    elif lower:
         if (longest == "business" and mins["economy"] > 0 and eco_short
                 and mins["economy"] >= mins["premium_economy"]):
             typ = "eco_feeder_business"
@@ -866,15 +884,17 @@ def classify_cabin_mix(segments: list) -> dict:
             typ = "mixed_other"
     elif mins["business"] == 0 and mins["first"] > 0 and longest == "first":
         typ = "pure_first"
+    dir_items = lower + ([x for x in items if x["key"] == "first"] if has_first and has_other else [])
     return {
         "type": typ,
         "business_minutes": mins["business"],
         "economy_minutes": mins["economy"],
         "premium_minutes": mins["premium_economy"],
+        "first_minutes": mins["first"],
         "total_minutes": total,
         "lower_classes": sorted({x["key"] for x in lower}),
-        "outbound_mixed": any(x["dir"] == "out" for x in lower),
-        "return_mixed": any(x["dir"] == "ret" for x in lower),
+        "outbound_mixed": any(x["dir"] == "out" for x in dir_items),
+        "return_mixed": any(x["dir"] == "ret" for x in dir_items),
     }
 
 
@@ -1397,6 +1417,20 @@ def watch_reserve_requests(cfg: dict, today: date) -> int:
     return total
 
 
+def deal_cabin_for_run(cfg: dict, today: date, now: datetime | None = None) -> str:
+    """Ktorú kabínu deals radar kontroluje v tomto behu: First každý n-tý beh, inak Business."""
+    dcfg = cfg.get("deals", {})
+    fc = dcfg.get("first_class") or {}
+    if not fc.get("enabled", False):
+        return "business"
+    every = max(1, int(fc.get("every_n_runs", 3) or 3))
+    runs_per_day = max(1, int(dcfg.get("runs_per_day", 3)))
+    now = now or now_utc()
+    run_idx = (0 if now.hour < 12 else 1) if runs_per_day >= 2 else 0
+    idx = today.toordinal() * runs_per_day + run_idx
+    return "first" if idx % every == 0 else "business"
+
+
 def plan_deal_origins(cfg: dict, state: dict, today: date,
                       now: datetime | None = None) -> list:
     """Rozdelí mesačný rozpočet medzi behy; pri tesnom rozpočte rotuje letiská podľa slotu."""
@@ -1904,13 +1938,24 @@ def carry_over_fields(deals: list, prev_payload: dict) -> None:
 
 
 def merge_deal_buckets(cfg: dict, buckets: dict, today: date | None = None) -> list:
-    """Spojí posledné snapshoty deals po letiskách (rotácia behov zachová všetky letiská)."""
+    """Spojí posledné snapshoty deals po letiskách (a kabínach) – rotácia behov zachová všetko."""
     out = []
-    for origin in [str(o).upper() for o in cfg.get("deals", {}).get("origins", [])]:
-        bucket = buckets.get(origin) or {}
+    allowed = {str(o).upper() for o in cfg.get("deals", {}).get("origins", [])}
+    seen: set = set()
+    for key, bucket in (buckets or {}).items():
+        if not isinstance(bucket, dict):
+            continue
+        origin = str(bucket.get("origin") or str(key).split("|")[0].split(":")[0]).upper()
+        if allowed and origin not in allowed:
+            continue
         for deal in bucket.get("deals") or []:
             if today is not None and not deal_is_valid(deal, today, cfg):
                 continue
+            did = deal.get("id")
+            if did and did in seen:
+                continue
+            if did:
+                seen.add(did)
             out.append(dict(deal))
     out.sort(key=lambda d: (-d.get("score", 0), d.get("price", 0)))
     return out
@@ -2036,8 +2081,9 @@ def main(argv: list | None = None) -> int:
             print(f"deals: rozpočet je tesný → tento beh letiská: {','.join(origins_plan)}")
         try:
             if origins_plan:
-                fresh_deals = fetch_deals(cfg, state, history, today, origins=origins_plan)
-                print(f"deals: {len(fresh_deals)} ponúk z {','.join(origins_plan)} "
+                deal_cabin = deal_cabin_for_run(cfg, today)
+                fresh_deals = fetch_deals(cfg, state, history, today, origins=origins_plan, cabin=deal_cabin)
+                print(f"deals: {len(fresh_deals)} ponúk z {','.join(origins_plan)} [{deal_cabin}] "
                       f"(requesty celkovo: {usage.get('requests')})")
                 if fresh_deals:
                     enriched = enrich_deals(fresh_deals, cfg, state, today)
@@ -2048,12 +2094,14 @@ def main(argv: list | None = None) -> int:
                     d["verdict"] = verdict_for(d, history_median(history, key),
                                                d.get("typical_low"), d.get("price_level"))
                     d["error_fare"] = is_error_fare(d)
-                # snapshot po letiskách: rotácia behov tak nezmaze deals ostatných letísk
+                # snapshot po letiskách a kabínach: rotácia behov tak nezmaze ostatné snapshoty
                 buckets = state.setdefault("deals_by_origin", {})
                 fetched_at = iso_now()
                 for origin in origins_plan:
-                    buckets[origin] = {"fetched_at": fetched_at,
-                                       "deals": [d for d in fresh_deals if d["origin"] == origin]}
+                    buckets.pop(origin, None)  # legacy kľúč bez kabíny (starý formát)
+                    buckets[f"{origin}|{deal_cabin}"] = {
+                        "origin": origin, "cabin": deal_cabin, "fetched_at": fetched_at,
+                        "deals": [d for d in fresh_deals if d["origin"] == origin]}
                 deals = merge_deal_buckets(cfg, buckets, today)
             else:
                 deals = prev_deals
