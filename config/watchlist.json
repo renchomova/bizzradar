@@ -17,23 +17,6 @@
   "weekday": 2
  },
  {
-  "id": "vie-jfk",
-  "label": "New York (JFK)",
-  "origin": "ANY",
-  "destination": "JFK",
-  "cabin": "business",
-  "max_price": 2000,
-  "trip_nights": [
-   6,
-   10
-  ],
-  "months_ahead": [
-   2,
-   4
-  ],
-  "weekday": 2
- },
- {
   "id": "bud-dps",
   "label": "Bali (Denpasar)",
   "origin": "ANY",
