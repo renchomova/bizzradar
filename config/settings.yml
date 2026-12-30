@@ -17,13 +17,11 @@ budget:
 deals:
   enabled: true
   cabins: [business]          # neskôr pridaj "economy" (pozor: každá kabína = +1 request/letisko)
-  # First class radar: pár extra callov mesačne popri dennom business behu (žiadny extra rozpočet).
-  # Zobrazí celú First letenku len v "super cene" okolo 3000 € (strop + min. zľava).
+  # Dedikovaný First class radar (travel_class=4) je VYPNUTÝ – šetríme API calls.
+  # First+Business kombinácie sa stále zobrazia, ak ich Google vráti v business výsledkoch
+  # (klasifikátor ich označí ako first_mix / „First + Business“).
   first_class:
-    enabled: true
-    max_calls_per_month: 4   # extra First class call (2. beh dňa) ~4×/mes; business beží každý deň
-    max_price: 3300           # € strop pre First class deal (super cena okolo 3000)
-    min_discount: 20          # % pod bežnou cenou pre First class
+    enabled: false
   daily_fresh: true           # 1 business deals call KAŽDÝ deň (rotácia VIE→BUD→PRG) + First extra dni
   enrich_calls_per_month: 8   # enrich 1 detail (3 req) v 8 dňoch v mesiaci = 24 req rozložených cez mesiac
   origins: [VIE, BUD, PRG]    # KSC má len krátke lety (< 5 h) → v deals nemá zmysel

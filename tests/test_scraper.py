@@ -838,6 +838,7 @@ class DailyFreshPlanTests(unittest.TestCase):
         cfg = test_cfg()
         cfg["budget"]["monthly_requests"] = 245
         cfg["budget"]["enrich_monthly"] = 24
+        cfg["deals"]["first_class"]["enabled"] = True
         self.assertEqual(scraper.deal_monthly_budget(cfg, date(2027, 1, 1)), 35)
         self.assertEqual(scraper.first_class_days_in_month(cfg, date(2027, 1, 1)), {4, 12, 19, 27})
         enrich_days = [d for d in range(1, 32) if scraper.enrich_slot_today(cfg, date(2027, 1, d))]
@@ -848,6 +849,7 @@ class DailyFreshPlanTests(unittest.TestCase):
         cfg = test_cfg()
         cfg["budget"]["monthly_requests"] = 245
         cfg["budget"]["enrich_monthly"] = 24
+        cfg["deals"]["first_class"]["enabled"] = True
         state = {}
         business = first = 0
         business_days = set()
@@ -887,6 +889,7 @@ class DailyFreshPlanTests(unittest.TestCase):
         self.assertEqual(state["usage"]["requests"], 245)
 
     def test_first_disabled_means_business_only_daily(self):
+        from datetime import timedelta
         cfg = test_cfg()
         cfg["budget"]["monthly_requests"] = 245
         cfg["budget"]["enrich_monthly"] = 24
@@ -897,6 +900,20 @@ class DailyFreshPlanTests(unittest.TestCase):
                                              datetime(2027, 1, 4, 18, 30, tzinfo=timezone.utc))
         self.assertIsNone(cab)
         self.assertEqual(origins, [])
+        # produkčný stav: business 1× každý deň, žiadne First calls
+        business = 0
+        today = date(2027, 1, 1)
+        while today <= date(2027, 1, 31):
+            for hour in (6, 18):
+                cab, _ = scraper.plan_deal_run(cfg, state, today, datetime(2027, 1, today.day, hour, 30, tzinfo=timezone.utc))
+                if cab == "business":
+                    business += 1
+                    scraper._usage(state, today)["requests"] += 1
+                self.assertNotEqual(cab, "first")
+            scraper._usage(state, today)["requests"] += 6
+            state["watch_last_run_date"] = today.isoformat()
+            today += timedelta(days=1)
+        self.assertEqual(business, 31)
 
 
 class DealValidityTests(unittest.TestCase):

@@ -2230,10 +2230,11 @@ def main(argv: list | None = None) -> int:
     max_items = int(cfg.get("notifications", {}).get("max_items", 8))
     alerts_to_send = alerts[:max_items]
 
-    # enrich (detaily/batožina) len v enrich slot dňoch – rozložené cez mesiac, nie na začiatku
-    if deals and enrich_slot_today(cfg, today):
+    # enrich (detaily/batožina) len v enrich slot dňoch – 1× za deň, rozložené cez mesiac
+    if deals and enrich_slot_today(cfg, today) and state.get("enrich_last_date") != today.isoformat():
         try:
             enriched = enrich_deals(deals, cfg, state, today)
+            state["enrich_last_date"] = today.isoformat()
             if enriched:
                 print(f"enrich: {enriched} nových detailov (requesty celkovo: {usage.get('requests')})")
         except BudgetExceeded as exc:
