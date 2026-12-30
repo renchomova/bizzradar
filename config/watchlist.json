@@ -83,5 +83,22 @@
    4
   ],
   "weekday": 2
+ },
+ {
+  "id": "any-auh",
+  "label": "Abu dhabi",
+  "origin": "ANY",
+  "destination": "AUH",
+  "cabin": "business",
+  "max_price": 2000,
+  "trip_nights": [
+   7,
+   15
+  ],
+  "months_ahead": [
+   2,
+   4
+  ],
+  "weekday": 2
  }
 ]
