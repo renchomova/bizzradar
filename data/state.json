@@ -2569,10 +2569,10 @@
    }
   }
  },
- "last_run_at": "2026-12-31T07:45:12Z",
+ "last_run_at": "2026-12-31T19:16:35Z",
  "last_modes": {
   "deals": true,
-  "watch": true
+  "watch": false
  },
  "last_debug": {
   "deals_raw": 30,
@@ -3116,59 +3116,6 @@
      "Edelweiss Air"
     ],
     "airline_label": "SWISS + Edelweiss Air"
-   }
-  },
-  "deal:VIE:IVL:2026-12-31:2027-01-07:business": {
-   "detail": {
-    "segments": [
-     {
-      "airline": "Finnair",
-      "flight_number": "AY 1476",
-      "airplane": "Boeing 737",
-      "from": "VIE",
-      "from_name": "Vienna International Airport",
-      "to": "HEL",
-      "to_name": "Helsinki Airport",
-      "departure": "2026-12-31 19:15",
-      "arrival": "2026-12-31 22:40",
-      "duration": 145,
-      "travel_class": "Business Class"
-     },
-     {
-      "airline": "Finnair",
-      "flight_number": "AY 601",
-      "airplane": "Airbus A321 (Sharklets)",
-      "from": "HEL",
-      "from_name": "Helsinki Airport",
-      "to": "IVL",
-      "to_name": "Ivalo Airport",
-      "departure": "2027-01-01 06:45",
-      "arrival": "2027-01-01 08:35",
-      "duration": 110,
-      "travel_class": "Economy"
-     }
-    ],
-    "layovers": [
-     {
-      "id": "HEL",
-      "name": "Helsinki Airport",
-      "duration": 485,
-      "overnight": false
-     }
-    ],
-    "total_duration": 740,
-    "price": 750,
-    "carbon_kg": 377,
-    "aircraft": [
-     "Boeing 737",
-     "Airbus A321 (Sharklets)"
-    ],
-    "aircraft_summary": "Boeing 737 · Airbus A321 (Sharklets)",
-    "fetched_at": "2026-12-27T21:53:03Z",
-    "airlines": [
-     "Finnair"
-    ],
-    "airline_label": "Finnair"
    }
   },
   "deal:PRG:FNC:2027-01-16:2027-01-23:business": {
