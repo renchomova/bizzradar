@@ -1,5 +1,5 @@
 {
- "updated_at": "2027-01-01T07:46:21Z",
+ "updated_at": "2027-01-01T19:18:32Z",
  "currency": "EUR",
  "demo": false,
  "cabin": "business",
@@ -189,7 +189,7 @@
    "preferred": true,
    "error_fare": false,
    "first_seen": "2027-01-01T07:45:40Z",
-   "prev_price": null
+   "prev_price": 548
   },
   {
    "id": "deal:PRG:ALA:2027-01-23:2027-01-29:business",
@@ -343,7 +343,7 @@
    "preferred": true,
    "error_fare": false,
    "first_seen": "2027-01-01T07:45:40Z",
-   "prev_price": null
+   "prev_price": 515
   },
   {
    "id": "deal:BUD:CKG:2027-03-02:2027-03-07:business",
@@ -375,7 +375,7 @@
    "preferred": false,
    "error_fare": false,
    "first_seen": "2027-01-01T07:45:40Z",
-   "prev_price": null
+   "prev_price": 1763
   },
   {
    "id": "deal:BUD:CHQ:2027-04-10:2027-04-17:business",
@@ -407,7 +407,7 @@
    "preferred": false,
    "error_fare": false,
    "first_seen": "2027-01-01T07:45:40Z",
-   "prev_price": null
+   "prev_price": 531
   },
   {
    "id": "deal:PRG:IBZ:2027-03-12:2027-03-20:business",
@@ -621,7 +621,7 @@
    "preferred": false,
    "error_fare": false,
    "first_seen": "2027-01-01T07:45:40Z",
-   "prev_price": null
+   "prev_price": 507
   },
   {
    "id": "deal:BUD:AYT:2027-06-12:2027-06-19:business",
@@ -653,7 +653,7 @@
    "preferred": false,
    "error_fare": false,
    "first_seen": "2027-01-01T07:45:40Z",
-   "prev_price": null
+   "prev_price": 513
   },
   {
    "id": "deal:PRG:FNC:2027-01-16:2027-01-23:business",
@@ -933,7 +933,7 @@
    "preferred": false,
    "error_fare": false,
    "first_seen": "2027-01-01T07:45:40Z",
-   "prev_price": null
+   "prev_price": 1334
   },
   {
    "id": "deal:PRG:GYD:2027-02-02:2027-02-08:business",
@@ -1085,7 +1085,7 @@
    "preferred": true,
    "error_fare": false,
    "first_seen": "2027-01-01T07:45:40Z",
-   "prev_price": null
+   "prev_price": 562
   },
   {
    "id": "deal:BUD:ICN:2027-04-14:2027-04-20:business",
@@ -1117,7 +1117,7 @@
    "preferred": true,
    "error_fare": false,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": 2040
+   "prev_price": 2055
   },
   {
    "id": "deal:PRG:KEF:2027-02-11:2027-02-18:business",
@@ -1213,7 +1213,7 @@
    "preferred": false,
    "error_fare": false,
    "first_seen": "2027-01-01T07:45:40Z",
-   "prev_price": null
+   "prev_price": 618
   },
   {
    "id": "deal:PRG:CAI:2027-02-11:2027-02-17:business",
@@ -1368,7 +1368,7 @@
    "preferred": true,
    "error_fare": false,
    "first_seen": "2027-01-01T07:45:40Z",
-   "prev_price": null
+   "prev_price": 614
   },
   {
    "id": "deal:VIE:YUL:2027-04-11:2027-04-24:business",
@@ -1464,7 +1464,7 @@
    "preferred": true,
    "error_fare": false,
    "first_seen": "2027-01-01T07:45:40Z",
-   "prev_price": null
+   "prev_price": 537
   },
   {
    "id": "deal:BUD:KEF:2027-04-07:2027-04-12:business",
@@ -1496,7 +1496,7 @@
    "preferred": false,
    "error_fare": false,
    "first_seen": "2027-01-01T07:45:40Z",
-   "prev_price": null
+   "prev_price": 540
   },
   {
    "id": "deal:VIE:BOS:2027-05-13:2027-05-24:business",
@@ -1624,7 +1624,7 @@
    "preferred": true,
    "error_fare": false,
    "first_seen": "2027-01-01T07:45:40Z",
-   "prev_price": null
+   "prev_price": 536
   },
   {
    "id": "deal:BUD:SHJ:2027-04-20:2027-04-25:business",
@@ -1656,7 +1656,7 @@
    "preferred": false,
    "error_fare": false,
    "first_seen": "2027-01-01T07:45:40Z",
-   "prev_price": null
+   "prev_price": 1104
   },
   {
    "id": "deal:VIE:ICN:2027-05-21:2027-05-31:business",
@@ -1875,7 +1875,7 @@
    "preferred": false,
    "error_fare": false,
    "first_seen": "2026-12-27T21:42:10Z",
-   "prev_price": 507
+   "prev_price": 511
   }
  ],
  "watch": [
